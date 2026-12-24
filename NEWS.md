@@ -1,1 +1,0 @@
-# imagerecipes (development version)
