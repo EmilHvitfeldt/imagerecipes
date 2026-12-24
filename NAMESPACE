@@ -10,6 +10,10 @@ S3method(prep,step_image_read)
 S3method(prep,step_image_resize)
 S3method(prep,step_image_summary)
 S3method(recipes::.get_data_types,imagerecipes_image)
+S3method(required_pkgs,step_image_normalize)
+S3method(required_pkgs,step_image_read)
+S3method(required_pkgs,step_image_resize)
+S3method(required_pkgs,step_image_summary)
 S3method(vec_cast,imagerecipes_image.character)
 S3method(vec_cast,imagerecipes_image.imagerecipes_image)
 S3method(vec_ptype2,imagerecipes_image.imagerecipes_image)
@@ -34,6 +38,7 @@ importFrom(recipes,
   print_step,
   rand_id,
   recipes_eval_select,
+  required_pkgs,
   step
 )
 importFrom(tibble,

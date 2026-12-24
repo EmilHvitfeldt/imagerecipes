@@ -11,6 +11,7 @@
 #' @importFrom recipes print_step
 #' @importFrom recipes rand_id
 #' @importFrom recipes recipes_eval_select
+#' @importFrom recipes required_pkgs
 #' @importFrom recipes step
 #' @importFrom tibble as_tibble
 #' @importFrom tibble tibble
