@@ -1,0 +1,34 @@
+#' S3 methods for tracking which additional packages are needed for steps.
+#'
+#' Recipe-adjacent packages always list themselves as a required package so that
+#' the steps can function properly within parallel processing schemes.
+#' @param x A recipe step
+#' @param ... Not used.
+#' @return A character vector
+#' @name required_pkgs.imagerecipes
+#' @keywords internal
+NULL
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_read <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_resize <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_normalize <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_summary <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
