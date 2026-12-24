@@ -16,7 +16,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/EmilHvitfeldt/imagerecipes/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -40,7 +39,7 @@
 <h3 id="the-image-class">The <code>image</code> class<a class="anchor" aria-label="anchor" href="#the-image-class"></a></h3>
 <p>Images live in a data frame column of class <code>imagerecipes_image</code>, a vctrs list vector. Each element is either a reference (a file path, nothing decoded) or pixels (an array with dim <code>height x width x channels</code> at its native depth: <code>raw</code> for 8-bit, <code>integer</code> for 16-bit, <code>double</code> only for float sources). <code>NULL</code> is the missing element, so <code><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na()</a></code> works on the column.</p>
 <ul><li>
-<code>step_image_read()</code> makes references and does not decode pixels.</li>
+<code><a href="reference/step_image_read.html">step_image_read()</a></code> makes references and does not decode pixels.</li>
 <li>The first transform step decodes one image at a time and stores pixels. Extraction steps decode for the duration of the step and drop the pixels again.</li>
 <li>Decode through <code>image_decode_one()</code> only, so every step sees the same representation.</li>
 <li>No <code>magick</code> object is ever stored in a column or a recipe, because it is an external pointer. Convert at the step boundary.</li>

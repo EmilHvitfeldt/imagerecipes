@@ -18,7 +18,8 @@ nothing decoded) or pixels (an array with dim
 missing element, so [`is.na()`](https://rdrr.io/r/base/NA.html) works on
 the column.
 
-- `step_image_read()` makes references and does not decode pixels.
+- [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
+  makes references and does not decode pixels.
 - The first transform step decodes one image at a time and stores
   pixels. Extraction steps decode for the duration of the step and drop
   the pixels again.
