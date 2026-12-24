@@ -1,0 +1,11 @@
+Extra preprocessing steps for image data to be used with the 'recipes'
+package.
+
+# Package index
+
+## Selectors
+
+- [`all_image()`](https://emilhvitfeldt.github.io/imagerecipes/reference/all_image.md)
+  [`all_image_predictors()`](https://emilhvitfeldt.github.io/imagerecipes/reference/all_image.md)
+  : Select image columns
+
