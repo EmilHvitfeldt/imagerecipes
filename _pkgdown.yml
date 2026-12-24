@@ -8,3 +8,6 @@ reference:
   - title: Selectors
     contents:
       - all_image
+  - title: Steps
+    contents:
+      - starts_with("step_image_")
