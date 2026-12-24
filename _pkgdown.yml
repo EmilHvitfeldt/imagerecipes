@@ -1,0 +1,10 @@
+url: https://emilhvitfeldt.github.io/imagerecipes/
+
+template:
+  bootstrap: 5
+  package: tidytemplate
+
+reference:
+  - title: Selectors
+    contents:
+      - all_image

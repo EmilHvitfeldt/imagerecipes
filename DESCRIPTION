@@ -1,0 +1,36 @@
+Package: imagerecipes
+Title: Image Preprocessing Steps for the 'recipes' Package
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Emil", "Hvitfeldt", , "emil.hvitfeldt@posit.co", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-0679-1945")),
+    person("Posit Software, PBC", role = c("cph", "fnd"),
+           comment = c(ROR = "03wc8by49"))
+  )
+Description: Extra preprocessing steps for image data to be used with the
+    'recipes' package.
+License: MIT + file LICENSE
+URL: https://github.com/EmilHvitfeldt/imagerecipes,
+    https://emilhvitfeldt.github.io/imagerecipes/
+BugReports: https://github.com/EmilHvitfeldt/imagerecipes/issues
+Depends:
+    R (>= 4.1),
+    recipes (>= 1.4.0)
+Imports:
+    cli,
+    generics (>= 0.1.0),
+    magick,
+    rlang (>= 1.1.0),
+    tibble,
+    vctrs
+Suggests:
+    covr,
+    dials (>= 1.2.0),
+    rsample,
+    testthat (>= 3.0.0),
+    withr
+Config/Needs/website: tidyverse/tidytemplate
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

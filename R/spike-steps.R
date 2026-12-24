@@ -1,0 +1,360 @@
+# SPIKE: throwaway prototypes of the four step kinds, used to test the `image`
+# class inside recipes. To be replaced by the real steps (step 2 and 3 of the
+# sequencing in the plan) and deleted.
+
+image_map <- function(x, f, ...) {
+  new_image(lapply(vctrs::vec_data(x), f, ...), norm = image_norm(x))
+}
+
+# Creation ---------------------------------------------------------------------
+
+#' @export
+step_image_read <- function(
+  recipe,
+  ...,
+  role = NA,
+  trained = FALSE,
+  columns = NULL,
+  skip = FALSE,
+  id = rand_id("image_read")
+) {
+  add_step(
+    recipe,
+    step_image_read_new(
+      terms = enquos(...),
+      role = role,
+      trained = trained,
+      columns = columns,
+      skip = skip,
+      id = id
+    )
+  )
+}
+
+step_image_read_new <- function(terms, role, trained, columns, skip, id) {
+  step(
+    subclass = "image_read",
+    terms = terms,
+    role = role,
+    trained = trained,
+    columns = columns,
+    skip = skip,
+    id = id
+  )
+}
+
+#' @export
+prep.step_image_read <- function(x, training, info = NULL, ...) {
+  col_names <- recipes_eval_select(x$terms, training, info)
+  # prep() turns strings into factors by default (strings_as_factors = TRUE),
+  # so the path column arrives as a factor and must be accepted.
+  recipes::check_type(training[, col_names], types = c("string", "factor"))
+  step_image_read_new(
+    terms = x$terms,
+    role = x$role,
+    trained = TRUE,
+    columns = col_names,
+    skip = x$skip,
+    id = x$id
+  )
+}
+
+#' @export
+bake.step_image_read <- function(object, new_data, ...) {
+  col_names <- object$columns
+  check_new_data(col_names, object, new_data)
+  for (col in col_names) {
+    new_data[[col]] <- image_ref(new_data[[col]])
+  }
+  new_data
+}
+
+# Transform --------------------------------------------------------------------
+
+#' @export
+step_image_resize <- function(
+  recipe,
+  ...,
+  role = NA,
+  trained = FALSE,
+  width = 32,
+  height = 32,
+  columns = NULL,
+  skip = FALSE,
+  id = rand_id("image_resize")
+) {
+  add_step(
+    recipe,
+    step_image_resize_new(
+      terms = enquos(...),
+      role = role,
+      trained = trained,
+      width = width,
+      height = height,
+      columns = columns,
+      skip = skip,
+      id = id
+    )
+  )
+}
+
+step_image_resize_new <- function(
+  terms,
+  role,
+  trained,
+  width,
+  height,
+  columns,
+  skip,
+  id
+) {
+  step(
+    subclass = "image_resize",
+    terms = terms,
+    role = role,
+    trained = trained,
+    width = width,
+    height = height,
+    columns = columns,
+    skip = skip,
+    id = id
+  )
+}
+
+#' @export
+prep.step_image_resize <- function(x, training, info = NULL, ...) {
+  col_names <- recipes_eval_select(x$terms, training, info)
+  step_image_resize_new(
+    terms = x$terms,
+    role = x$role,
+    trained = TRUE,
+    width = x$width,
+    height = x$height,
+    columns = col_names,
+    skip = x$skip,
+    id = x$id
+  )
+}
+
+resize_one <- function(el, width, height) {
+  px <- image_decode_one(el)
+  if (!is.array(px)) {
+    return(NULL)
+  }
+  img <- magick::image_resize(
+    pixels_to_magick(px),
+    paste0(width, "x", height, "!")
+  )
+  magick_to_pixels(img, path = attr(px, "path"))
+}
+
+#' @export
+bake.step_image_resize <- function(object, new_data, ...) {
+  col_names <- object$columns
+  check_new_data(col_names, object, new_data)
+  for (col in col_names) {
+    new_data[[col]] <- image_map(
+      new_data[[col]],
+      resize_one,
+      width = object$width,
+      height = object$height
+    )
+  }
+  new_data
+}
+
+# Transform, trained -----------------------------------------------------------
+
+#' @export
+step_image_normalize <- function(
+  recipe,
+  ...,
+  role = NA,
+  trained = FALSE,
+  stats = NULL,
+  columns = NULL,
+  skip = FALSE,
+  id = rand_id("image_normalize")
+) {
+  add_step(
+    recipe,
+    step_image_normalize_new(
+      terms = enquos(...),
+      role = role,
+      trained = trained,
+      stats = stats,
+      columns = columns,
+      skip = skip,
+      id = id
+    )
+  )
+}
+
+step_image_normalize_new <- function(
+  terms,
+  role,
+  trained,
+  stats,
+  columns,
+  skip,
+  id
+) {
+  step(
+    subclass = "image_normalize",
+    terms = terms,
+    role = role,
+    trained = trained,
+    stats = stats,
+    columns = columns,
+    skip = skip,
+    id = id
+  )
+}
+
+#' @export
+prep.step_image_normalize <- function(x, training, info = NULL, ...) {
+  col_names <- recipes_eval_select(x$terms, training, info)
+  stats <- lapply(col_names, \(col) {
+    # Stream one image at a time, keep running sums per channel.
+    n <- 0
+    s <- c(0, 0, 0)
+    ss <- c(0, 0, 0)
+    for (el in vctrs::vec_data(training[[col]])) {
+      px <- image_decode_one(el)
+      if (!is.array(px)) {
+        next
+      }
+      px <- pixels_as_double(px)
+      d <- dim(px)
+      m <- matrix(px, ncol = d[3])
+      n <- n + nrow(m)
+      s <- s + colSums(m)
+      ss <- ss + colSums(m^2)
+    }
+    mean <- s / n
+    # The one-pass variance can come out slightly negative for constant
+    # channels, so clamp it.
+    sd <- sqrt(pmax(ss / n - mean^2, 0))
+    # A constant channel is centered but not scaled. Rounding leaves a constant
+    # channel with an sd around 1e-8 rather than 0, so use a tolerance.
+    sd[sd < 1e-6] <- 1
+    list(mean = mean, sd = sd)
+  })
+  names(stats) <- col_names
+  step_image_normalize_new(
+    terms = x$terms,
+    role = x$role,
+    trained = TRUE,
+    stats = stats,
+    columns = col_names,
+    skip = x$skip,
+    id = x$id
+  )
+}
+
+#' @export
+bake.step_image_normalize <- function(object, new_data, ...) {
+  col_names <- object$columns
+  check_new_data(col_names, object, new_data)
+  # Only records the constants on the column. Nothing is decoded or rewritten,
+  # so references stay references and pixels stay at native depth.
+  for (col in col_names) {
+    new_data[[col]] <- new_image(
+      vctrs::vec_data(new_data[[col]]),
+      norm = object$stats[[col]]
+    )
+  }
+  new_data
+}
+
+# Extraction -------------------------------------------------------------------
+
+#' @export
+step_image_summary <- function(
+  recipe,
+  ...,
+  role = "predictor",
+  trained = FALSE,
+  columns = NULL,
+  keep_original_cols = TRUE,
+  skip = FALSE,
+  id = rand_id("image_summary")
+) {
+  add_step(
+    recipe,
+    step_image_summary_new(
+      terms = enquos(...),
+      role = role,
+      trained = trained,
+      columns = columns,
+      keep_original_cols = keep_original_cols,
+      skip = skip,
+      id = id
+    )
+  )
+}
+
+step_image_summary_new <- function(
+  terms,
+  role,
+  trained,
+  columns,
+  keep_original_cols,
+  skip,
+  id
+) {
+  step(
+    subclass = "image_summary",
+    terms = terms,
+    role = role,
+    trained = trained,
+    columns = columns,
+    keep_original_cols = keep_original_cols,
+    skip = skip,
+    id = id
+  )
+}
+
+#' @export
+prep.step_image_summary <- function(x, training, info = NULL, ...) {
+  col_names <- recipes_eval_select(x$terms, training, info)
+  step_image_summary_new(
+    terms = x$terms,
+    role = x$role,
+    trained = TRUE,
+    columns = col_names,
+    keep_original_cols = recipes::get_keep_original_cols(x),
+    skip = x$skip,
+    id = x$id
+  )
+}
+
+summary_one <- function(el, norm = NULL) {
+  # Decodes a reference for the duration of this call only, drops the pixels.
+  px <- image_decode_one(el)
+  if (!is.array(px)) {
+    return(c(NA_real_, NA_real_, NA_real_))
+  }
+  px <- pixels_for_use(px, norm)
+  colMeans(matrix(px, ncol = dim(px)[3]))
+}
+
+#' @export
+bake.step_image_summary <- function(object, new_data, ...) {
+  col_names <- object$columns
+  check_new_data(col_names, object, new_data)
+  for (col in col_names) {
+    m <- do.call(
+      rbind,
+      lapply(
+        vctrs::vec_data(new_data[[col]]),
+        summary_one,
+        norm = image_norm(new_data[[col]])
+      )
+    )
+    res <- tibble::as_tibble(m, .name_repair = "minimal")
+    names(res) <- paste0(col, "_mean_", c("r", "g", "b"))
+    new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
+  }
+  recipes::remove_original_cols(new_data, object, col_names)
+}
