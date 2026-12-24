@@ -18,7 +18,6 @@ Depends:
     recipes (>= 1.4.0)
 Imports:
     cli,
-    generics (>= 0.1.0),
     magick,
     rlang (>= 1.1.0),
     tibble,
