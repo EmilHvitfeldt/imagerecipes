@@ -72,3 +72,281 @@ test_that("a character vector can be cast to image", {
 
   expect_identical(vctrs::vec_cast(paths, new_image()), image_ref(paths))
 })
+
+test_that("image_ref() accepts factors", {
+  expect_identical(image_ref(factor(c("a.png", NA))), image_ref(c("a.png", NA)))
+})
+
+test_that("new_image() validates norm", {
+  expect_snapshot(new_image(norm = list(mean = 1)), error = TRUE)
+  expect_snapshot(
+    new_image(norm = list(mean = 1:2, sd = 1)),
+    error = TRUE
+  )
+})
+
+# as_image() -------------------------------------------------------------------
+
+test_that("as_image() converts paths and factors to references", {
+  expect_identical(as_image(c("a.png", NA)), image_ref(c("a.png", NA)))
+  expect_identical(as_image(factor("a.png")), image_ref("a.png"))
+})
+
+test_that("as_image() converts arrays and lists of arrays to pixels", {
+  px <- array(as.raw(1:12), dim = c(2, 2, 3))
+
+  expect_identical(format(as_image(px)), "px: 2x2x3 u8")
+  out <- as_image(list(px, NULL, "a.png", NA))
+  expect_identical(
+    format(out),
+    c("px: 2x2x3 u8", NA, "ref: a.png", NA)
+  )
+})
+
+test_that("as_image() errors on unsupported input", {
+  expect_snapshot(as_image(1), error = TRUE)
+  expect_snapshot(as_image(matrix(1:4, 2)), error = TRUE)
+  expect_snapshot(as_image(list(array("a", c(1, 1, 1)))), error = TRUE)
+})
+
+# vctrs ------------------------------------------------------------------------
+
+test_that("slicing keeps class, norm and element states", {
+  norm <- list(mean = c(0.1, 0.2, 0.3), sd = c(1, 1, 1))
+  px <- array(as.raw(1:12), dim = c(2, 2, 3))
+  x <- new_image(list("a.png", px, NULL), norm = norm)
+
+  expect_identical(
+    vctrs::vec_slice(x, c(3, 1)),
+    new_image(list(NULL, "a.png"), norm = norm)
+  )
+  expect_identical(x[2], new_image(list(px), norm = norm))
+  expect_identical(rev(x), new_image(list(NULL, px, "a.png"), norm = norm))
+  expect_identical(
+    vctrs::vec_rep(x[1], 2),
+    new_image(list("a.png", "a.png"), norm = norm)
+  )
+})
+
+test_that("combining with different norm is an error", {
+  a <- new_image(list("a.png"), norm = list(mean = 0, sd = 1))
+  b <- image_ref("b.png")
+
+  expect_snapshot(vctrs::vec_c(a, b), error = TRUE)
+  expect_snapshot(vctrs::vec_cast(a, b), error = TRUE)
+  expect_s3_class(
+    tryCatch(vctrs::vec_c(a, b), error = identity),
+    "imagerecipes_norm_mismatch"
+  )
+})
+
+test_that("combining keeps a shared norm and mixes depths", {
+  norm <- list(mean = c(0, 0, 0), sd = c(1, 1, 1))
+  u8 <- new_image(list(array(as.raw(1:3), c(1, 1, 3))), norm = norm)
+  i16 <- new_image(list(array(1:3, c(1, 1, 3))), norm = norm)
+  f64 <- new_image(list(array(c(0.1, 0.2, 0.3), c(1, 1, 3))), norm = norm)
+
+  out <- vctrs::vec_c(u8, i16, f64)
+
+  expect_identical(image_norm(out), norm)
+  expect_identical(
+    format(out),
+    c("px: 1x1x3 u8", "px: 1x1x3 i16", "px: 1x1x3 f64")
+  )
+})
+
+test_that("character vectors combine with images as references", {
+  expect_identical(
+    vctrs::vec_c(image_ref("a.png"), "b.png"),
+    image_ref(c("a.png", "b.png"))
+  )
+  expect_identical(
+    vctrs::vec_c("b.png", image_ref("a.png")),
+    image_ref(c("b.png", "a.png"))
+  )
+})
+
+test_that("rbind of tibbles needs matching norm", {
+  a <- tibble::tibble(
+    img = new_image(list("a.png"), norm = list(mean = 0, sd = 1))
+  )
+  b <- tibble::tibble(img = image_ref("b.png"))
+
+  expect_s3_class(
+    tryCatch(vctrs::vec_rbind(a, b), error = identity),
+    "imagerecipes_norm_mismatch"
+  )
+  expect_identical(nrow(vctrs::vec_rbind(a, a)), 2L)
+})
+
+test_that("images survive saveRDS()", {
+  paths <- local_image_files(1)
+  x <- vctrs::vec_c(
+    image_ref(paths),
+    new_image(list(image_decode_one(paths[[1]])), norm = NULL),
+    image_ref(NA)
+  )
+  file <- withr::local_tempfile(fileext = ".rds")
+
+  saveRDS(x, file)
+
+  expect_identical(readRDS(file), x)
+})
+
+test_that("images survive PSOCK workers", {
+  skip_on_cran()
+  paths <- local_image_files(1)
+  x <- vctrs::vec_c(
+    image_ref(paths),
+    new_image(list(image_decode_one(paths[[1]]))),
+    image_ref(NA)
+  )
+  cl <- parallel::makeCluster(2)
+  withr::defer(parallel::stopCluster(cl))
+
+  out <- parallel::parLapply(cl, 1:2, function(i, v) v[c(3, i)], v = x)
+
+  expect_identical(out[[1]], x[c(3, 1)])
+  expect_identical(out[[2]], x[c(3, 2)])
+})
+
+test_that("vec_unique() and vec_group_id() work on mixed columns", {
+  paths <- local_image_files(2)
+  px <- image_decode_one(paths[[1]])
+  x <- vctrs::vec_c(
+    image_ref(paths[[1]]),
+    new_image(list(px)),
+    image_ref(paths[[1]]),
+    new_image(list(px)),
+    image_ref(NA),
+    image_ref(NA)
+  )
+
+  expect_identical(as.vector(vctrs::vec_group_id(x)), c(1L, 2L, 1L, 2L, 3L, 3L))
+  expect_identical(vctrs::vec_size(vctrs::vec_unique(x)), 3L)
+})
+
+# Printing ---------------------------------------------------------------------
+
+test_that("images print a header and a summary per element", {
+  px <- array(as.raw(1:12), dim = c(2, 2, 3))
+  x <- new_image(list("dir/a.png", px, NULL, array(1:12, dim = c(2, 2, 3))))
+
+  expect_snapshot(print(x))
+  expect_snapshot(print(tibble::tibble(img = x)))
+})
+
+test_that("a set norm is noted in the header", {
+  x <- new_image(
+    list("a.png"),
+    norm = list(mean = c(0.4851, 0.4562, 0.4064), sd = c(0.2, 0.25, 0.3))
+  )
+
+  expect_snapshot(print(x))
+})
+
+# Decoding ---------------------------------------------------------------------
+
+test_that("16-bit files are decoded to integer pixels", {
+  px <- image_decode_one(local_image16_file())
+
+  expect_type(px, "integer")
+  expect_identical(dim(px), c(2L, 2L, 3L))
+  expect_identical(
+    as.vector(px),
+    as.integer(floor(local_image16_values() * 65535 + 0.5))
+  )
+})
+
+test_that("CMYK files are converted to sRGB", {
+  px <- image_decode_one(local_cmyk_file())
+
+  expect_type(px, "raw")
+  expect_identical(dim(px), c(3L, 4L, 3L))
+  expect_identical(as.integer(px[1, 1, ]), c(51L, 102L, 153L))
+})
+
+test_that("palette files are expanded to RGB", {
+  px <- image_decode_one(local_palette_file())
+
+  expect_type(px, "raw")
+  expect_identical(dim(px)[3], 3L)
+})
+
+test_that("multi-frame files warn with a class", {
+  px <- NULL
+  expect_warning(
+    px <- image_decode_one(local_multiframe_file()),
+    class = "imagerecipes_multiframe"
+  )
+  expect_identical(dim(px), c(3L, 4L, 3L))
+  expect_identical(as.integer(px[1, 1, ]), c(255L, 0L, 0L))
+})
+
+# Pixels for use ---------------------------------------------------------------
+
+test_that("pixels_as_double() uses the range of each depth", {
+  expect_identical(
+    as.vector(pixels_as_double(array(as.raw(c(0, 255)), c(1, 2, 1)))),
+    c(0, 1)
+  )
+  expect_identical(
+    as.vector(pixels_as_double(array(c(0L, 65535L), c(1, 2, 1)))),
+    c(0, 1)
+  )
+  expect_identical(
+    as.vector(pixels_as_double(array(c(0.25, 0.5), c(1, 2, 1)))),
+    c(0.25, 0.5)
+  )
+})
+
+test_that("pixels_for_use() applies norm per channel", {
+  px <- array(as.raw(c(255, 0, 255, 0, 255, 0)), dim = c(1, 2, 3))
+  norm <- list(mean = c(0.5, 0, 1), sd = c(0.5, 1, 0.5))
+
+  expect_identical(
+    as.vector(pixels_for_use(px, norm)),
+    c(1, -1, 1, 0, 0, -2)
+  )
+})
+
+test_that("pixels_for_use() errors on a channel mismatch", {
+  px <- array(as.raw(1:2), dim = c(1, 2, 1))
+
+  expect_snapshot(
+    pixels_for_use(px, list(mean = c(0, 0, 0), sd = c(1, 1, 1))),
+    error = TRUE
+  )
+})
+
+# image_array() ----------------------------------------------------------------
+
+test_that("image_array() stacks images as unit-range doubles", {
+  path <- local_image_files(2)
+  x <- image_ref(rep(path[[1]], 2))
+
+  out <- image_array(x)
+
+  expect_identical(dim(out), c(2L, 31L, 41L, 3L))
+  expect_identical(out[2, 5, 5, ], c(20, 235, 100) / 255)
+})
+
+test_that("image_array() applies norm", {
+  px <- array(as.raw(c(255, 0)), dim = c(1, 1, 2))
+  x <- new_image(list(px), norm = list(mean = c(0.5, 0.5), sd = c(0.5, 0.25)))
+
+  expect_identical(as.vector(image_array(x)), c(1, -2))
+})
+
+test_that("image_array() handles an empty vector", {
+  expect_identical(dim(image_array(new_image())), c(0L, 0L, 0L, 0L))
+})
+
+test_that("image_array() errors on missing or mismatched images", {
+  paths <- local_image_files(2)
+
+  expect_snapshot(image_array(image_ref(c(paths[[1]], NA))), error = TRUE)
+  expect_snapshot(image_array(image_ref(local_broken_file())), error = TRUE)
+  expect_snapshot(image_array(image_ref(paths)), error = TRUE)
+  expect_snapshot(image_array(1), error = TRUE)
+})
