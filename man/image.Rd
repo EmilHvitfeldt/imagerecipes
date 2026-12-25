@@ -2,28 +2,89 @@
 % Please edit documentation in R/image.R
 \name{image}
 \alias{image}
-\alias{new_image}
 \alias{image_ref}
+\alias{as_image}
 \alias{is_image}
+\alias{image_array}
 \title{Image vectors}
 \usage{
-new_image(x = list(), norm = NULL)
-
 image_ref(x)
 
+as_image(x, ...)
+
 is_image(x)
+
+image_array(x)
 }
 \arguments{
-\item{x}{A list for \code{new_image()}, a character vector of paths for
-\code{image_ref()}.}
+\item{x}{For \code{image_ref()}, a character vector of file paths or a factor of
+them. For \code{as_image()}, a character vector or factor of paths, a 3D array
+of pixels, or a list whose elements are \code{NULL}, a path, or a 3D array. For
+\code{image_array()} and \code{is_image()}, an image vector or any object.}
+
+\item{...}{Not used.}
 }
 \value{
-An \code{imagerecipes_image} vector.
+\code{image_ref()} and \code{as_image()} return an \code{imagerecipes_image}
+vector. \code{image_array()} returns a numeric array with dimensions
+\verb{n x height x width x channels}. \code{is_image()} returns \code{TRUE} or \code{FALSE}.
 }
 \description{
-An \code{image} vector holds one element per row. Each element is either a
-reference (a file path, nothing decoded) or pixels (an array with dimensions
-height, width and channels, stored at its native depth). \code{NA} is a missing
-image.
+An \code{image} vector holds one element per row of a data frame. Each element
+is one of:
 }
-\keyword{internal}
+\details{
+\itemize{
+\item A reference: a file path. Nothing is decoded.
+\item Pixels: an array with dimensions \verb{height x width x channels}, stored at its
+native depth. 8-bit images are \code{raw}, 16-bit images are \code{integer}, and
+\code{double} is only used for float sources, where the values are already on
+the unit range.
+\item \code{NULL}, the missing image. \code{is.na()} is \code{TRUE} for it, and it prints as
+\code{NA}.
+}
+
+Pixels keep the path they were decoded from as the \code{"path"} attribute when
+they came from a file.
+
+A vector can also carry a \code{norm} field with normalization constants: a list
+with per-channel \code{mean} and \code{sd}. The constants are recorded by
+normalization steps and applied at use time, never to the stored pixels, so
+the column stays at native depth. Combining image vectors with different
+\code{norm} fields is an error of class \code{imagerecipes_norm_mismatch}.
+
+\code{image_array()} exports an image vector for model input. It decodes
+references, converts pixels to unit-range doubles, applies \code{norm} if it is
+set, and stacks the result. All images must have the same size and number of
+channels, so resize first. It errors, with class \code{imagerecipes_array_size} or
+\code{imagerecipes_array_missing}, when they do not or when an image is missing
+or unreadable. It holds a full-size double copy of every image, so call it
+on a resized column.
+}
+\section{Decoding}{
+
+Files are decoded with magick, one image at a time, and the following
+rules apply:
+\itemize{
+\item Pixels are decoded to three channels. Grayscale is replicated to three
+channels and any alpha channel is dropped.
+\item CMYK and other color spaces are converted to sRGB. The conversion is lossy.
+\item Palette (indexed) images are expanded to RGB.
+\item 16-bit images are kept as 16-bit \code{integer}. Sources that are not 16-bit
+are stored as 8-bit \code{raw}. Float sources are read at the 16-bit quantum
+depth of ImageMagick and stored as 16-bit \code{integer}.
+\item Files with several frames (GIF, multi-page TIFF, animated PNG and WebP)
+use the first frame, with a warning of class \code{imagerecipes_multiframe}.
+\item A file that is missing or can't be read gives a missing image. Steps do
+not error on it.
+}
+}
+
+\examples{
+x <- image_ref(c("a.png", NA))
+x
+is.na(x)
+
+px <- array(as.raw(c(0, 128, 255, 10)), dim = c(2, 2, 1))
+as_image(list(px, "b.png"))
+}
