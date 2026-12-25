@@ -95,7 +95,10 @@ check_norm <- function(norm, arg, call = rlang::caller_env()) {
     length(norm$mean) == length(norm$sd)
   if (!ok) {
     cli::cli_abort(
-      "{.arg {arg}} must be {.code NULL} or a list with numeric {.field mean} and {.field sd} of the same length.",
+      c(
+        "{.arg {arg}} must be {.code NULL} or a list with numeric {.field mean} and {.field sd} of the same length.",
+        x = describe_norm_input(norm)
+      ),
       class = "imagerecipes_norm",
       call = call
     )
@@ -103,21 +106,60 @@ check_norm <- function(norm, arg, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
+describe_norm_input <- function(norm) {
+  if (!is.list(norm)) {
+    return(paste0("It is ", obj_type_friendly(norm), "."))
+  }
+  parts <- vapply(
+    names(norm) %||% character(),
+    function(nm) {
+      el <- norm[[nm]]
+      paste0("`", nm, "` is ", obj_type_friendly(el), " of length ", length(el))
+    },
+    character(1)
+  )
+  if (length(parts) == 0L) {
+    return("It is a list with no named elements.")
+  }
+  paste0("It is a list where ", paste(parts, collapse = ", "), ".")
+}
+
+# One line describing normalization constants, used in the header and errors.
+format_norm <- function(norm) {
+  if (is.null(norm)) {
+    return("none")
+  }
+  paste0(
+    "mean = (",
+    paste(round(norm$mean, 3), collapse = ", "),
+    "), sd = (",
+    paste(round(norm$sd, 3), collapse = ", "),
+    ")"
+  )
+}
+
 check_pixels <- function(x, arg = "x", call = rlang::caller_env()) {
-  ok <- (is.raw(x) || is.integer(x) || is.double(x)) &&
-    is.array(x) &&
-    length(dim(x)) == 3L
-  if (!ok) {
-    cli::cli_abort(
-      c(
-        "{.arg {arg}} must be a {.cls raw}, {.cls integer} or {.cls double} array with dimensions {.code height x width x channels}.",
-        i = "It is {.obj_type_friendly {x}}."
-      ),
-      class = "imagerecipes_pixels",
-      call = call
+  type_ok <- is.raw(x) || is.integer(x) || is.double(x)
+  if (type_ok && is.array(x) && length(dim(x)) == 3L) {
+    return(invisible(x))
+  }
+  if (!type_ok) {
+    msg <- c(
+      "{.arg {arg}} must have {.cls raw}, {.cls integer} or {.cls double} values.",
+      x = "It is {.obj_type_friendly {x}}."
+    )
+  } else if (is.null(dim(x))) {
+    msg <- c(
+      "{.arg {arg}} must be an array with dimensions {.code height x width x channels}.",
+      x = "It is {.obj_type_friendly {x}} with no dimensions."
+    )
+  } else {
+    msg <- c(
+      "{.arg {arg}} must have 3 dimensions: {.code height x width x channels}.",
+      x = "It has {length(dim(x))} dimension{?s}: {.code {paste(dim(x), collapse = ' x ')}}."
     )
   }
-  invisible(x)
+  cli::cli_abort(msg, class = "imagerecipes_pixels", call = call)
 }
 
 # Creators and converters ------------------------------------------------------
@@ -202,13 +244,12 @@ image_array <- function(x) {
   elements <- vctrs::vec_data(x)
   out <- NULL
   first_dim <- NULL
+  missing <- integer()
   for (i in seq_along(elements)) {
     px <- image_decode_one(elements[[i]])
     if (is.null(px)) {
-      cli::cli_abort(
-        "Image {i} is missing or can't be read.",
-        class = "imagerecipes_array_missing"
-      )
+      missing <- c(missing, i)
+      next
     }
     px <- pixels_for_use(px, norm)
     if (is.null(out)) {
@@ -226,10 +267,42 @@ image_array <- function(x) {
     }
     out[i, , , ] <- as.vector(px)
   }
+  if (length(missing) > 0L) {
+    abort_array_missing(elements, missing)
+  }
   if (is.null(out)) {
     return(array(numeric(), dim = c(0L, 0L, 0L, 0L)))
   }
   out
+}
+
+abort_array_missing <- function(elements, missing, call = rlang::caller_env()) {
+  shown <- utils::head(missing, 10L)
+  labels <- vapply(
+    shown,
+    function(i) {
+      el <- elements[[i]]
+      if (is.character(el)) {
+        paste0("Image ", i, ": `", el, "`")
+      } else {
+        paste0("Image ", i, ": a missing image")
+      }
+    },
+    character(1)
+  )
+  names(labels) <- rep("x", length(labels))
+  more <- length(missing) - length(shown)
+  if (more > 0L) {
+    labels <- c(labels, i = paste0("... and ", more, " more."))
+  }
+  cli::cli_abort(
+    c(
+      "{length(missing)} image{?s} {?is/are} missing or can't be read.",
+      labels
+    ),
+    class = "imagerecipes_array_missing",
+    call = call
+  )
 }
 
 # vctrs ------------------------------------------------------------------------
@@ -243,7 +316,11 @@ vec_ptype_full.imagerecipes_image <- function(x, ...) "image"
 check_same_norm <- function(x, y, call = rlang::caller_env()) {
   if (!identical(image_norm(x), image_norm(y))) {
     cli::cli_abort(
-      "Can't combine image vectors with different normalizations.",
+      c(
+        "Can't combine image vectors with different normalizations.",
+        x = "The first has norm: {format_norm(image_norm(x))}.",
+        x = "The second has norm: {format_norm(image_norm(y))}."
+      ),
       class = "imagerecipes_norm_mismatch",
       call = call
     )
@@ -288,7 +365,7 @@ format.imagerecipes_image <- function(x, ...) {
 
 format_image_element <- function(el) {
   if (is.null(el)) {
-    return(NA_character_)
+    return("NA")
   }
   if (is.character(el)) {
     return(paste0("ref: ", basename(el)))
@@ -303,14 +380,7 @@ obj_print_header.imagerecipes_image <- function(x, ...) {
   NextMethod()
   norm <- image_norm(x)
   if (!is.null(norm)) {
-    cat(
-      "norm: mean = (",
-      paste(round(norm$mean, 3), collapse = ", "),
-      "), sd = (",
-      paste(round(norm$sd, 3), collapse = ", "),
-      ")\n",
-      sep = ""
-    )
+    cat("norm: ", format_norm(norm), "\n", sep = "")
   }
   invisible(x)
 }

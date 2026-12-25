@@ -48,7 +48,7 @@ test_that("references and pixels can be combined in one vector", {
   expect_identical(length(x), 3L)
   expect_identical(
     format(x),
-    c("ref: img01.png", "px: 42x32x3 u8", NA)
+    c("ref: img01.png", "px: 42x32x3 u8", "NA")
   )
   expect_identical(
     vctrs::vec_slice(x, c(3, 1)),
@@ -83,6 +83,8 @@ test_that("new_image() validates norm", {
     new_image(norm = list(mean = 1:2, sd = 1)),
     error = TRUE
   )
+  expect_snapshot(new_image(norm = "imagenet"), error = TRUE)
+  expect_snapshot(new_image(norm = list(1, 2)), error = TRUE)
 })
 
 # as_image() -------------------------------------------------------------------
@@ -99,7 +101,7 @@ test_that("as_image() converts arrays and lists of arrays to pixels", {
   out <- as_image(list(px, NULL, "a.png", NA))
   expect_identical(
     format(out),
-    c("px: 2x2x3 u8", NA, "ref: a.png", NA)
+    c("px: 2x2x3 u8", "NA", "ref: a.png", "NA")
   )
 })
 
@@ -107,6 +109,8 @@ test_that("as_image() errors on unsupported input", {
   expect_snapshot(as_image(1), error = TRUE)
   expect_snapshot(as_image(matrix(1:4, 2)), error = TRUE)
   expect_snapshot(as_image(list(array("a", c(1, 1, 1)))), error = TRUE)
+  expect_snapshot(as_image(list(1:3)), error = TRUE)
+  expect_snapshot(as_image(array(1:16, c(2, 2, 2, 2))), error = TRUE)
 })
 
 # vctrs ------------------------------------------------------------------------
@@ -346,7 +350,15 @@ test_that("image_array() errors on missing or mismatched images", {
   paths <- local_image_files(2)
 
   expect_snapshot(image_array(image_ref(c(paths[[1]], NA))), error = TRUE)
-  expect_snapshot(image_array(image_ref(local_broken_file())), error = TRUE)
+  expect_snapshot(image_array(image_ref("does-not-exist.png")), error = TRUE)
+  expect_error(
+    image_array(image_ref(local_broken_file())),
+    class = "imagerecipes_array_missing"
+  )
+  expect_snapshot(
+    image_array(image_ref(c(NA, sprintf("missing-%02d.png", 1:12)))),
+    error = TRUE
+  )
   expect_snapshot(image_array(image_ref(paths)), error = TRUE)
   expect_snapshot(image_array(1), error = TRUE)
 })
