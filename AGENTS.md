@@ -217,6 +217,20 @@ desirability:
 - Order bullets alphabetically by function name. Put all bullets that
   don’t mention function names at the beginning.
 
+## Continuous integration
+
+`R-CMD-check` runs on macOS, Windows, and Ubuntu with R devel, release,
+and oldrel-1 to oldrel-4. This follows the tidyverse policy of
+supporting the last five R releases, so `oldrel-4` stays until the
+minimum supported R version moves past it.
+
+Record a note here for each backend, as each extra package is added.
+
+- magick (ImageMagick): No install step is needed.
+  `setup-r-dependencies` reads the system requirements of `magick` and
+  installs `libmagick++-dev` and `gsfonts` with apt on Ubuntu. macOS and
+  Windows use the binary builds of `magick`, which bundle ImageMagick.
+
 ## Specialized skills
 
 - Do you need to deprecate a function or argument? Read

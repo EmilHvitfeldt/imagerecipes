@@ -159,6 +159,12 @@
 </ul></div>
 </div>
 <div class="section level2">
+<h2 id="continuous-integration">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration"></a></h2>
+<p><code>R-CMD-check</code> runs on macOS, Windows, and Ubuntu with R devel, release, and oldrel-1 to oldrel-4. This follows the tidyverse policy of supporting the last five R releases, so <code>oldrel-4</code> stays until the minimum supported R version moves past it.</p>
+<p>Record a note here for each backend, as each extra package is added.</p>
+<ul><li>magick (ImageMagick): No install step is needed. <code>setup-r-dependencies</code> reads the system requirements of <code>magick</code> and installs <code>libmagick++-dev</code> and <code>gsfonts</code> with apt on Ubuntu. macOS and Windows use the binary builds of <code>magick</code>, which bundle ImageMagick.</li>
+</ul></div>
+<div class="section level2">
 <h2 id="specialized-skills">Specialized skills<a class="anchor" aria-label="anchor" href="#specialized-skills"></a></h2>
 <ul><li>Do you need to deprecate a function or argument? Read <code>usethis::learn_tidy_skill("deprecate")</code>.</li>
 <li>Are you adding input checking to an existing function or writing a new exported function? Read <code>usethis::learn_tidy_skill("arg-checking")</code>.</li>
