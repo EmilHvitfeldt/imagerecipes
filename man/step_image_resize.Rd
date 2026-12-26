@@ -11,6 +11,7 @@ step_image_resize(
   trained = FALSE,
   width = 32,
   height = 32,
+  background = "white",
   contracts = NULL,
   columns = NULL,
   skip = FALSE,
@@ -31,6 +32,9 @@ they be assigned? Steps that modify columns in place use \code{NA}.}
 have been estimated.}
 
 \item{width, height}{The width and height in pixels to resize to.}
+
+\item{background}{The color to composite alpha channels onto, any color R
+knows. Defaults to \code{"white"}. See \code{\link[=image_contract]{image_contract()}}.}
 
 \item{contracts}{A list of image contracts, one per column. This is a
 placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used. See

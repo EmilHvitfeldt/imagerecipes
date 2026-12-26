@@ -9,6 +9,7 @@ step_image_summary(
   ...,
   role = "predictor",
   trained = FALSE,
+  background = "white",
   contracts = NULL,
   columns = NULL,
   keep_original_cols = TRUE,
@@ -28,6 +29,9 @@ they be assigned? Defaults to \code{"predictor"}.}
 
 \item{trained}{A logical to indicate if the quantities for preprocessing
 have been estimated.}
+
+\item{background}{The color to composite alpha channels onto, any color R
+knows. Defaults to \code{"white"}. See \code{\link[=image_contract]{image_contract()}}.}
 
 \item{contracts}{A list of image contracts, one per column. This is a
 placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used. See

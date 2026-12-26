@@ -66,6 +66,27 @@ test_that("image_contract() checks its arguments", {
   expect_snapshot(image_contract(image_ref("a.png"), size = 1), error = TRUE)
 })
 
+test_that("a gray image with alpha on a colored background is color", {
+  path <- local_gray_alpha_file()
+
+  expect_identical(image_contract(image_ref(path))$channels, 1L)
+  expect_identical(
+    image_contract(image_ref(path), background = "red")$channels,
+    3L
+  )
+})
+
+test_that("the background must be a color", {
+  x <- image_ref("a.png")
+
+  expect_snapshot(image_contract(x, background = "not a color"), error = TRUE)
+  expect_snapshot(image_contract(x, background = 1), error = TRUE)
+  expect_snapshot(
+    check_image_contract(x, new_image_contract(3, "raw"), background = NA),
+    error = TRUE
+  )
+})
+
 test_that("contracts print", {
   x <- as_image(list(local_pixels_channels(3)))
 
@@ -184,12 +205,11 @@ test_that("alpha is composited onto white and then converted", {
   expect_identical(out[1, 1, ], as.raw(c(255, 0, 0)))
 })
 
-test_that("alpha is composited onto the background option", {
-  withr::local_options(imagerecipes.alpha_background = "black")
+test_that("alpha is composited onto the background", {
   px <- array(as.raw(c(100, 200, 50, 0)), dim = c(1, 1, 4))
   contract <- new_image_contract(3, "raw")
 
-  out <- coerce_pixels(px, contract, column = "x", row = 1)
+  out <- coerce_pixels(px, contract, "x", 1, background = "black")
 
   expect_identical(out[1, 1, ], as.raw(c(0, 0, 0)))
 })
@@ -323,6 +343,41 @@ test_that("the warning is not given when nothing is coerced", {
 
   expect_no_warning(
     map_contract(x, identity, new_image_contract(3, "raw"), column = "x")
+  )
+})
+
+test_that("a recipe composites alpha onto the background argument", {
+  path <- local_rgba_file()
+  rec <- recipes::recipe(~path, data = tibble::tibble(path = path)) |>
+    step_image_read(path) |>
+    step_image_summary(
+      path,
+      background = "black",
+      keep_original_cols = FALSE
+    ) |>
+    recipes::prep()
+
+  baked <- recipes::bake(rec, new_data = NULL)
+
+  expect_equal(baked$path_mean_r, 0.5, tolerance = 0.01)
+  expect_identical(baked$path_mean_g, 0)
+})
+
+test_that("the step background must be a color", {
+  rec <- recipes::recipe(~path, data = tibble::tibble(path = "a.png")) |>
+    step_image_read(path)
+
+  expect_snapshot(
+    recipes::prep(step_image_resize(rec, path, background = "nope")),
+    error = TRUE
+  )
+  expect_snapshot(
+    recipes::prep(step_image_normalize(rec, path, background = 1)),
+    error = TRUE
+  )
+  expect_snapshot(
+    recipes::prep(step_image_summary(rec, path, background = NA)),
+    error = TRUE
   )
 })
 

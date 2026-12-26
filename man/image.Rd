@@ -67,9 +67,9 @@ Files are decoded with magick, one image at a time, and the following
 rules apply:
 \itemize{
 \item Grayscale files are decoded to one channel and all other files to three.
-An alpha channel is composited onto a background, white by default. Set
-\code{options(imagerecipes.alpha_background = "black")} (any color R knows) to
-change it. Use \code{\link[=image_contract]{image_contract()}} to make a column consistent.
+An alpha channel is composited onto a background, white by default. Steps
+have a \code{background} argument to change it. Use \code{\link[=image_contract]{image_contract()}} to make
+a column consistent.
 \item CMYK and other color spaces are converted to sRGB. The conversion is lossy.
 \item Palette (indexed) images are expanded to RGB.
 \item 16-bit images are kept as 16-bit \code{integer}. Sources that are not 16-bit

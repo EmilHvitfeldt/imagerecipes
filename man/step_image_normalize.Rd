@@ -9,6 +9,7 @@ step_image_normalize(
   ...,
   role = NA,
   trained = FALSE,
+  background = "white",
   stats = NULL,
   contracts = NULL,
   columns = NULL,
@@ -28,6 +29,9 @@ they be assigned? Steps that modify columns in place use \code{NA}.}
 
 \item{trained}{A logical to indicate if the quantities for preprocessing
 have been estimated.}
+
+\item{background}{The color to composite alpha channels onto, any color R
+knows. Defaults to \code{"white"}. See \code{\link[=image_contract]{image_contract()}}.}
 
 \item{stats}{A list of per-column means and standard deviations. This is
 a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}

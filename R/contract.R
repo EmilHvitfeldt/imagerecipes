@@ -13,9 +13,8 @@
 #' * Grayscale to color replicates the channel.
 #' * Color to grayscale uses the Rec. 709 luma weights, `0.2126 R + 0.7152 G +
 #'   0.0722 B`.
-#' * An alpha channel (two or four channels) is composited onto a background,
-#'   white by default. Set `options(imagerecipes.alpha_background = "black")`
-#'   (any color R knows) to change it. A contract never has an alpha channel.
+#' * An alpha channel (two or four channels) is composited onto `background`,
+#'   white by default. A contract never has an alpha channel.
 #'
 #' @section Depth:
 #' Pixels are rescaled to the depth of the contract (`"raw"` for 8-bit,
@@ -39,6 +38,8 @@
 #' @param contract An image contract made by `image_contract()`.
 #' @param size Record the size of the images? If the images differ in size, the
 #'   most common size is used.
+#' @param background The color to composite alpha channels onto, any color R
+#'   knows. Steps have a `background` argument too.
 #' @param arg The name of `x` to use in errors.
 #'
 #' @details
@@ -67,13 +68,14 @@ NULL
 
 #' @rdname image_contract
 #' @export
-image_contract <- function(x, size = FALSE, arg = "x") {
+image_contract <- function(x, size = FALSE, background = "white", arg = "x") {
   check_image_arg(x, arg = arg)
   check_bool(size)
+  check_background(background)
   heads <- purrr::map(
     vctrs::vec_data(x),
     image_header,
-    background = alpha_background()
+    background = background
   )
   heads <- purrr::compact(heads)
   channels <- purrr::map_int(heads, "channels")
@@ -103,10 +105,15 @@ image_contract <- function(x, size = FALSE, arg = "x") {
 
 #' @rdname image_contract
 #' @export
-check_image_contract <- function(x, contract, arg = "x") {
+check_image_contract <- function(
+  x,
+  contract,
+  background = "white",
+  arg = "x"
+) {
   check_image_arg(x, arg = arg)
   check_contract(contract)
-  background <- alpha_background()
+  check_background(background)
   for (i in seq_along(x)) {
     head <- image_header(vctrs::vec_data(x)[[i]], background)
     if (!is.null(head)) {
@@ -295,19 +302,22 @@ abort_contract_mismatch <- function(
 
 # Coercion ---------------------------------------------------------------------
 
-alpha_background <- function(call = rlang::caller_env()) {
-  bg <- getOption("imagerecipes.alpha_background", "white")
-  valid <- is.character(bg) &&
-    length(bg) == 1L &&
-    !is.na(bg) &&
-    !is.null(tryCatch(grDevices::col2rgb(bg), error = \(e) NULL))
+check_background <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  valid <- is.character(x) &&
+    length(x) == 1L &&
+    !is.na(x) &&
+    !is.null(tryCatch(grDevices::col2rgb(x), error = \(e) NULL))
   if (!valid) {
     cli::cli_abort(
-      "{.code options(imagerecipes.alpha_background)} must be a color R knows, not {.obj_type_friendly {bg}}.",
+      "{.arg {arg}} must be a single color R knows, not {.obj_type_friendly {x}}.",
       call = call
     )
   }
-  bg
+  invisible(x)
 }
 
 is_gray_color <- function(color) {
@@ -328,7 +338,14 @@ contract_mode <- function(call = rlang::caller_env()) {
 
 # Pixels coerced to the contract. `tally` is an environment that counts the
 # images that had to change.
-coerce_pixels <- function(px, contract, column, row, tally = NULL) {
+coerce_pixels <- function(
+  px,
+  contract,
+  column,
+  row,
+  tally = NULL,
+  background = "white"
+) {
   head <- image_header(px, background = "white")
   check_header(head, contract, column = column, row = row)
   channels <- head$raw_channels
@@ -342,17 +359,17 @@ coerce_pixels <- function(px, contract, column, row, tally = NULL) {
   }
   path <- attr(px, "path")
   out <- pixels_as_double(px)
-  out <- convert_channels(out, target)
+  out <- convert_channels(out, target, background)
   out <- convert_depth(out, contract$depth)
   attr(out, "path") <- path
   out
 }
 
-convert_channels <- function(px, target) {
+convert_channels <- function(px, target, background) {
   d <- dim(px)
   channels <- d[3]
   if (channels %in% c(2L, 4L)) {
-    px <- composite_alpha(px)
+    px <- composite_alpha(px, background)
     channels <- dim(px)[3]
   }
   if (channels == target) {
@@ -366,11 +383,11 @@ convert_channels <- function(px, target) {
   array(gray, dim = c(d[1:2], 1L))
 }
 
-composite_alpha <- function(px) {
+composite_alpha <- function(px, background) {
   d <- dim(px)
   k <- d[3] - 1L
   alpha <- px[,, d[3]]
-  bg <- grDevices::col2rgb(alpha_background())[, 1] / 255
+  bg <- grDevices::col2rgb(background)[, 1] / 255
   bg <- if (k == 1L) sum(bg * c(0.2126, 0.7152, 0.0722)) else bg
   out <- array(0, dim = c(d[1:2], k))
   for (j in seq_len(k)) {
@@ -394,24 +411,45 @@ convert_depth <- function(px, depth) {
 
 # Decodes one element for a step, and coerces it to the contract. A missing or
 # unreadable image gives NULL.
-decode_for_contract <- function(el, contract, column, row, tally = NULL) {
-  px <- image_decode_one(el)
+decode_for_contract <- function(
+  el,
+  contract,
+  column,
+  row,
+  tally = NULL,
+  background = "white"
+) {
+  px <- image_decode_one(el, background = background)
   if (is.null(px)) {
     return(NULL)
   }
-  coerce_pixels(px, contract, column = column, row = row, tally = tally)
+  coerce_pixels(
+    px,
+    contract,
+    column = column,
+    row = row,
+    tally = tally,
+    background = background
+  )
 }
 
 # Applies `f` to every image of `x`, decoded one at a time and coerced to the
 # contract. Missing images give NULL. Warns once at the end, when the option
 # asks for it and some images had to be coerced.
-map_contract <- function(x, f, contract, column, ...) {
+map_contract <- function(x, f, contract, column, background = "white", ...) {
   tally <- new.env(parent = emptyenv())
   tally$n <- 0L
   elements <- vctrs::vec_data(x)
   out <- vector("list", length(elements))
   for (i in seq_along(elements)) {
-    px <- decode_for_contract(elements[[i]], contract, column, i, tally)
+    px <- decode_for_contract(
+      elements[[i]],
+      contract,
+      column,
+      i,
+      tally,
+      background = background
+    )
     if (!is.null(px)) {
       out[i] <- list(f(px, ...))
     }
@@ -434,9 +472,9 @@ modal <- function(x) {
 }
 
 # Contracts of the selected columns of a training set.
-image_contracts <- function(training, col_names) {
+image_contracts <- function(training, col_names, background = "white") {
   contracts <- lapply(col_names, \(col) {
-    image_contract(training[[col]], arg = col)
+    image_contract(training[[col]], background = background, arg = col)
   })
   names(contracts) <- col_names
   contracts

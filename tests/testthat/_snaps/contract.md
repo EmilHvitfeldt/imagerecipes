@@ -23,6 +23,30 @@
       Error in `image_contract()`:
       ! `size` must be `TRUE` or `FALSE`, not the number 1.
 
+# the background must be a color
+
+    Code
+      image_contract(x, background = "not a color")
+    Condition
+      Error in `image_contract()`:
+      ! `background` must be a single color R knows, not a string.
+
+---
+
+    Code
+      image_contract(x, background = 1)
+    Condition
+      Error in `image_contract()`:
+      ! `background` must be a single color R knows, not a number.
+
+---
+
+    Code
+      check_image_contract(x, new_image_contract(3, "raw"), background = NA)
+    Condition
+      Error in `check_image_contract()`:
+      ! `background` must be a single color R knows, not `NA`.
+
 # contracts print
 
     Code
@@ -83,6 +107,33 @@
       Warning:
       Coerced 2 images in x to the image contract.
       i The contract is 3 channels, raw depth.
+
+# the step background must be a color
+
+    Code
+      recipes::prep(step_image_resize(rec, path, background = "nope"))
+    Condition
+      Error in `step_image_resize()`:
+      Caused by error in `prep()`:
+      ! `background` must be a single color R knows, not a string.
+
+---
+
+    Code
+      recipes::prep(step_image_normalize(rec, path, background = 1))
+    Condition
+      Error in `step_image_normalize()`:
+      Caused by error in `prep()`:
+      ! `background` must be a single color R knows, not a number.
+
+---
+
+    Code
+      recipes::prep(step_image_summary(rec, path, background = NA))
+    Condition
+      Error in `step_image_summary()`:
+      Caused by error in `prep()`:
+      ! `background` must be a single color R knows, not `NA`.
 
 # a bad contract option is an error
 

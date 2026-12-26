@@ -117,6 +117,8 @@ bake.step_image_read <- function(object, new_data, ...) {
 #'   by [recipes::bake()]?
 #' @param id A character string that is unique to this step to identify it.
 #' @param width,height The width and height in pixels to resize to.
+#' @param background The color to composite alpha channels onto, any color R
+#'   knows. Defaults to `"white"`. See [image_contract()].
 #' @param contracts A list of image contracts, one per column. This is a
 #'   placeholder and will be populated once [recipes::prep()] is used. See
 #'   [image_contract()].
@@ -131,6 +133,7 @@ step_image_resize <- function(
   trained = FALSE,
   width = 32,
   height = 32,
+  background = "white",
   contracts = NULL,
   columns = NULL,
   skip = FALSE,
@@ -144,6 +147,7 @@ step_image_resize <- function(
       trained = trained,
       width = width,
       height = height,
+      background = background,
       contracts = contracts,
       columns = columns,
       skip = skip,
@@ -158,6 +162,7 @@ step_image_resize_new <- function(
   trained,
   width,
   height,
+  background,
   contracts,
   columns,
   skip,
@@ -170,6 +175,7 @@ step_image_resize_new <- function(
     trained = trained,
     width = width,
     height = height,
+    background = background,
     contracts = contracts,
     columns = columns,
     skip = skip,
@@ -180,13 +186,15 @@ step_image_resize_new <- function(
 #' @export
 prep.step_image_resize <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
+  check_background(x$background, arg = "background")
   step_image_resize_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
     width = x$width,
     height = x$height,
-    contracts = image_contracts(training, col_names),
+    background = x$background,
+    contracts = image_contracts(training, col_names, x$background),
     columns = col_names,
     skip = x$skip,
     id = x$id
@@ -211,6 +219,7 @@ bake.step_image_resize <- function(object, new_data, ...) {
       resize_one,
       contract = object$contracts[[col]],
       column = col,
+      background = object$background,
       width = object$width,
       height = object$height
     )
@@ -248,6 +257,8 @@ bake.step_image_resize <- function(object, new_data, ...) {
 #' @param id A character string that is unique to this step to identify it.
 #' @param stats A list of per-column means and standard deviations. This is
 #'   a placeholder and will be populated once [recipes::prep()] is used.
+#' @param background The color to composite alpha channels onto, any color R
+#'   knows. Defaults to `"white"`. See [image_contract()].
 #' @param contracts A list of image contracts, one per column. This is a
 #'   placeholder and will be populated once [recipes::prep()] is used. See
 #'   [image_contract()].
@@ -260,6 +271,7 @@ step_image_normalize <- function(
   ...,
   role = NA,
   trained = FALSE,
+  background = "white",
   stats = NULL,
   contracts = NULL,
   columns = NULL,
@@ -272,6 +284,7 @@ step_image_normalize <- function(
       terms = enquos(...),
       role = role,
       trained = trained,
+      background = background,
       stats = stats,
       contracts = contracts,
       columns = columns,
@@ -285,6 +298,7 @@ step_image_normalize_new <- function(
   terms,
   role,
   trained,
+  background,
   stats,
   contracts,
   columns,
@@ -296,6 +310,7 @@ step_image_normalize_new <- function(
     terms = terms,
     role = role,
     trained = trained,
+    background = background,
     stats = stats,
     contracts = contracts,
     columns = columns,
@@ -307,7 +322,8 @@ step_image_normalize_new <- function(
 #' @export
 prep.step_image_normalize <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
-  contracts <- image_contracts(training, col_names)
+  check_background(x$background, arg = "background")
+  contracts <- image_contracts(training, col_names, x$background)
   stats <- lapply(col_names, \(col) {
     # Stream one image at a time, keep running sums per channel.
     sums <- map_contract(
@@ -317,7 +333,8 @@ prep.step_image_normalize <- function(x, training, info = NULL, ...) {
         list(n = nrow(m), s = colSums(m), ss = colSums(m^2))
       },
       contract = contracts[[col]],
-      column = col
+      column = col,
+      background = x$background
     )
     sums <- purrr::compact(sums)
     channels <- contracts[[col]]$channels
@@ -341,6 +358,7 @@ prep.step_image_normalize <- function(x, training, info = NULL, ...) {
     terms = x$terms,
     role = x$role,
     trained = TRUE,
+    background = x$background,
     stats = stats,
     contracts = contracts,
     columns = col_names,
@@ -390,6 +408,8 @@ bake.step_image_normalize <- function(object, new_data, ...) {
 #' @param skip A logical. Should the step be skipped when the recipe is baked
 #'   by [recipes::bake()]?
 #' @param id A character string that is unique to this step to identify it.
+#' @param background The color to composite alpha channels onto, any color R
+#'   knows. Defaults to `"white"`. See [image_contract()].
 #' @param contracts A list of image contracts, one per column. This is a
 #'   placeholder and will be populated once [recipes::prep()] is used. See
 #'   [image_contract()].
@@ -404,6 +424,7 @@ step_image_summary <- function(
   ...,
   role = "predictor",
   trained = FALSE,
+  background = "white",
   contracts = NULL,
   columns = NULL,
   keep_original_cols = TRUE,
@@ -416,6 +437,7 @@ step_image_summary <- function(
       terms = enquos(...),
       role = role,
       trained = trained,
+      background = background,
       contracts = contracts,
       columns = columns,
       keep_original_cols = keep_original_cols,
@@ -429,6 +451,7 @@ step_image_summary_new <- function(
   terms,
   role,
   trained,
+  background,
   contracts,
   columns,
   keep_original_cols,
@@ -440,6 +463,7 @@ step_image_summary_new <- function(
     terms = terms,
     role = role,
     trained = trained,
+    background = background,
     contracts = contracts,
     columns = columns,
     keep_original_cols = keep_original_cols,
@@ -451,11 +475,13 @@ step_image_summary_new <- function(
 #' @export
 prep.step_image_summary <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
+  check_background(x$background, arg = "background")
   step_image_summary_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
-    contracts = image_contracts(training, col_names),
+    background = x$background,
+    contracts = image_contracts(training, col_names, x$background),
     columns = col_names,
     keep_original_cols = recipes::get_keep_original_cols(x),
     skip = x$skip,
@@ -482,6 +508,7 @@ bake.step_image_summary <- function(object, new_data, ...) {
       summary_one,
       contract = object$contracts[[col]],
       column = col,
+      background = object$background,
       norm = image_norm(new_data[[col]])
     )
     means <- purrr::map(means, \(m) {

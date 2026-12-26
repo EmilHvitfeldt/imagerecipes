@@ -5,15 +5,18 @@
 \alias{check_image_contract}
 \title{The image contract}
 \usage{
-image_contract(x, size = FALSE, arg = "x")
+image_contract(x, size = FALSE, background = "white", arg = "x")
 
-check_image_contract(x, contract, arg = "x")
+check_image_contract(x, contract, background = "white", arg = "x")
 }
 \arguments{
 \item{x}{An image vector.}
 
 \item{size}{Record the size of the images? If the images differ in size, the
 most common size is used.}
+
+\item{background}{The color to composite alpha channels onto, any color R
+knows. Steps have a \code{background} argument too.}
 
 \item{arg}{The name of \code{x} to use in errors.}
 
@@ -47,9 +50,8 @@ are coerced to it like this:
 \itemize{
 \item Grayscale to color replicates the channel.
 \item Color to grayscale uses the Rec. 709 luma weights, \verb{0.2126 R + 0.7152 G + 0.0722 B}.
-\item An alpha channel (two or four channels) is composited onto a background,
-white by default. Set \code{options(imagerecipes.alpha_background = "black")}
-(any color R knows) to change it. A contract never has an alpha channel.
+\item An alpha channel (two or four channels) is composited onto \code{background},
+white by default. A contract never has an alpha channel.
 }
 }
 

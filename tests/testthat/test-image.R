@@ -402,9 +402,8 @@ test_that("alpha is composited onto white by default", {
   expect_equal(as.vector(px[,, 3]), rep(0.5, 12), tolerance = 0.01)
 })
 
-test_that("alpha is composited onto the background option", {
-  withr::local_options(imagerecipes.alpha_background = "black")
-  px <- pixels_as_double(image_decode_one(local_rgba_file()))
+test_that("alpha is composited onto the background", {
+  px <- pixels_as_double(image_decode_one(local_rgba_file(), "black"))
 
   expect_equal(as.vector(px[,, 1]), rep(0.5, 12), tolerance = 0.01)
   expect_all_equal(as.vector(px[,, 2]), 0)
@@ -419,17 +418,11 @@ test_that("grayscale with alpha is decoded to one channel", {
 })
 
 test_that("grayscale with alpha on a colored background is decoded to color", {
-  withr::local_options(imagerecipes.alpha_background = "red")
-  px <- pixels_as_double(image_decode_one(local_gray_alpha_file()))
+  px <- pixels_as_double(image_decode_one(local_gray_alpha_file(), "red"))
 
   expect_identical(dim(px), c(3L, 4L, 3L))
   expect_equal(as.vector(px[,, 1]), rep(0.75, 12), tolerance = 0.01)
   expect_equal(as.vector(px[,, 2]), rep(0.25, 12), tolerance = 0.01)
-})
-
-test_that("a bad alpha background option is an error", {
-  withr::local_options(imagerecipes.alpha_background = "not a color")
-  expect_snapshot(alpha_background(), error = TRUE)
 })
 
 test_that("decode_rgb_bytes() keeps 8-bit samples as raw", {
