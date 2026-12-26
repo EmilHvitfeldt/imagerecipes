@@ -88,6 +88,35 @@ local_float_file <- function(env = parent.frame()) {
   path
 }
 
+# A 2 x 3 8-bit PNG where every sample differs, so any flip or transpose of
+# rows, columns or channels changes the result. `local_pixels8()` is the
+# expected raw array.
+local_pixels8 <- function() {
+  array(as.raw(seq(10L, by = 13L, length.out = 18L)), dim = c(2, 3, 3))
+}
+
+local_pixels8_unit <- function() {
+  px <- local_pixels8()
+  array(as.integer(px) / 255, dim = dim(px))
+}
+
+local_pixels8_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_read(local_pixels8_unit())
+  magick::image_write(img, path, format = "png")
+  path
+}
+
+# A 16-bit PNG whose samples are all exact 8-bit values, so nothing is lost
+# when it is stored as 8-bit.
+local_image16_as8_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_read(local_pixels8_unit())
+  img <- magick::image_convert(img, type = "TrueColor")
+  magick::image_write(img, path, format = "png", depth = 16)
+  path
+}
+
 # Starts two workers that have imagerecipes loaded, from source when the tests
 # run under `load_all()`.
 local_psock_cluster <- function(env = parent.frame()) {

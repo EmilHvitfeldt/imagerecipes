@@ -16,6 +16,14 @@ test_that("image_decode_one() gives native-depth pixels with a path", {
   expect_identical(attr(px, "path"), paths[[1]])
 })
 
+test_that("is.na() is FALSE for pixels and references, TRUE for NULL", {
+  px <- local_pixels8()
+  x <- new_image(list(px, "a.png", NULL))
+
+  expect_identical(is.na(x), c(FALSE, FALSE, TRUE))
+  expect_identical(vctrs::vec_detect_missing(x), c(FALSE, FALSE, TRUE))
+})
+
 test_that("image_decode_one() gives NULL for unreadable files", {
   expect_null(image_decode_one(local_broken_file()))
   expect_null(image_decode_one("does-not-exist.png"))
@@ -32,11 +40,28 @@ test_that("grayscale files are decoded to three channels", {
   expect_identical(dim(image_decode_one(path)), c(8L, 10L, 3L))
 })
 
+test_that("image_decode_one() keeps rows, columns and channels in place", {
+  px <- image_decode_one(local_pixels8_file())
+
+  expect_identical(as.vector(px), as.vector(local_pixels8()))
+  expect_identical(dim(px), c(2L, 3L, 3L))
+  expect_identical(px[1, 3, 2], local_pixels8()[1, 3, 2])
+  expect_identical(px[2, 1, 3], local_pixels8()[2, 1, 3])
+})
+
+test_that("image_decode_one() passes pixels and NULL through untouched", {
+  px <- local_pixels8()
+
+  expect_identical(image_decode_one(px), px)
+  expect_null(image_decode_one(NULL))
+})
+
 test_that("pixels survive a trip through magick", {
-  px <- image_decode_one(local_image_files(1)[[1]])
+  px <- image_decode_one(local_pixels8_file())
   back <- magick_to_pixels(pixels_to_magick(px))
 
   expect_identical(as.vector(back), as.vector(px))
+  expect_identical(dim(back), dim(px))
 })
 
 test_that("references and pixels can be combined in one vector", {
@@ -117,7 +142,19 @@ test_that("as_image() converts paths and factors to references", {
 test_that("as_image() converts arrays and lists of arrays to pixels", {
   px <- array(as.raw(1:12), dim = c(2, 2, 3))
 
-  expect_identical(format(as_image(px)), "px: 2x2x3 u8")
+  expect_identical(as_image(px), new_image(list(px)))
+  expect_identical(
+    as_image(array(1:12, c(2, 2, 3))),
+    new_image(list(array(1:12, c(2, 2, 3))))
+  )
+  expect_identical(
+    as_image(array(c(0.1, 0.2), c(1, 2, 1))),
+    new_image(list(array(c(0.1, 0.2), c(1, 2, 1))))
+  )
+  expect_identical(
+    as_image(list(px, "a.png")),
+    new_image(list(px, "a.png"))
+  )
   out <- as_image(list(px, NULL, "a.png", NA))
   expect_identical(
     format(out),
@@ -269,6 +306,10 @@ test_that("vec_unique() and vec_group_id() work on mixed columns", {
 
 # Printing ---------------------------------------------------------------------
 
+test_that("format_image_element() has a fallback for other types", {
+  expect_identical(format_image_element(array(TRUE, c(1, 1, 1))), "px: 1x1x1 ?")
+})
+
 test_that("images print a header and a summary per element", {
   px <- array(as.raw(1:12), dim = c(2, 2, 3))
   x <- new_image(list("dir/a.png", px, NULL, array(1:12, dim = c(2, 2, 3))))
@@ -298,6 +339,26 @@ test_that("16-bit files are decoded to integer pixels", {
     as.vector(px),
     as.integer(floor(local_image16_values() * 65535 + 0.5))
   )
+})
+
+test_that("16-bit files with only 8-bit values are stored as raw", {
+  skip_if_not(magick_has_16bit())
+  px <- image_decode_one(local_image16_as8_file())
+
+  expect_type(px, "raw")
+  expect_identical(as.vector(px), as.vector(local_pixels8()))
+})
+
+test_that("16-bit files keep rows, columns and channels in place", {
+  skip_if_not(magick_has_16bit())
+  px <- image_decode_one(local_image16_file())
+  expected <- array(
+    as.integer(floor(local_image16_values() * 65535 + 0.5)),
+    dim = c(2, 2, 3)
+  )
+
+  expect_identical(px[1, 2, ], expected[1, 2, ])
+  expect_identical(px[2, 1, ], expected[2, 1, ])
 })
 
 test_that("CMYK files are converted to sRGB", {
@@ -428,6 +489,54 @@ test_that("image_array() stacks images as unit-range doubles", {
 
   expect_identical(dim(out), c(2L, 31L, 41L, 3L))
   expect_identical(out[2, 5, 5, ], c(20, 235, 100) / 255)
+})
+
+test_that("image_array() keeps each image's pixels in place", {
+  gradient <- local_pixels8_file()
+  x <- vctrs::vec_c(image_ref(gradient), image_ref(gradient))
+
+  out <- image_array(x)
+
+  expect_identical(dim(out), c(2L, 2L, 3L, 3L))
+  expect_identical(out[1, , , ], local_pixels8_unit())
+  expect_identical(out[2, , , ], local_pixels8_unit())
+})
+
+test_that("image_array() orders images by position", {
+  first <- local_pixels8()
+  second <- array(as.raw(255L - as.integer(first)), dim(first))
+  x <- new_image(list(first, second))
+
+  out <- image_array(x)
+  swapped <- image_array(rev(x))
+
+  expect_identical(out[1, , , ], swapped[2, , , ])
+  expect_identical(out[2, , , ], swapped[1, , , ])
+  expect_identical(out[1, , , ], local_pixels8_unit())
+})
+
+test_that("image_array() of a 16-bit file matches its samples", {
+  skip_if_not(magick_has_16bit())
+  out <- image_array(image_ref(local_image16_file()))
+
+  expect_equal(
+    as.vector(out),
+    floor(local_image16_values() * 65535 + 0.5) / 65535,
+    tolerance = 1e-12
+  )
+})
+
+test_that("image_array() applies norm to decoded files", {
+  norm <- list(mean = c(0.1, 0.2, 0.3), sd = c(0.5, 0.25, 2))
+  x <- new_image(list(local_pixels8_file()), norm = norm)
+
+  out <- image_array(x)[1, , , ]
+
+  expected <- local_pixels8_unit()
+  for (k in 1:3) {
+    expected[,, k] <- (expected[,, k] - norm$mean[[k]]) / norm$sd[[k]]
+  }
+  expect_equal(out, expected, tolerance = 1e-12)
 })
 
 test_that("image_array() applies norm", {
