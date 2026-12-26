@@ -85,9 +85,29 @@ test_that("new_image() validates norm", {
   )
   expect_snapshot(new_image(norm = "imagenet"), error = TRUE)
   expect_snapshot(new_image(norm = list(1, 2)), error = TRUE)
+  expect_snapshot(new_image(norm = list(mean = "a", sd = 1)), error = TRUE)
+})
+
+test_that("is_image() identifies image vectors", {
+  expect_identical(is_image(image_ref("a.png")), TRUE)
+  expect_identical(is_image("a.png"), FALSE)
+  expect_identical(is_image(NULL), FALSE)
+})
+
+test_that("empty inputs give empty image vectors", {
+  expect_identical(image_ref(character()), new_image())
+  expect_identical(as_image(character()), new_image())
+  expect_identical(as_image(list()), new_image())
+  expect_snapshot(print(new_image()))
 })
 
 # as_image() -------------------------------------------------------------------
+
+test_that("as_image() returns an image vector unchanged", {
+  x <- new_image(list("a.png", NULL), norm = list(mean = 0, sd = 1))
+
+  expect_identical(as_image(x), x)
+})
 
 test_that("as_image() converts paths and factors to references", {
   expect_identical(as_image(c("a.png", NA)), image_ref(c("a.png", NA)))
@@ -166,6 +186,18 @@ test_that("character vectors combine with images as references", {
   )
 })
 
+test_that("combining with character keeps norm", {
+  norm <- list(mean = 0, sd = 1)
+  x <- new_image(list("a.png"), norm = norm)
+
+  expect_identical(image_norm(vctrs::vec_c(x, "b.png")), norm)
+  expect_identical(image_norm(vctrs::vec_c("b.png", x)), norm)
+  expect_identical(
+    vctrs::vec_cast("b.png", x),
+    new_image(list("b.png"), norm = norm)
+  )
+})
+
 test_that("rbind of tibbles needs matching norm", {
   a <- tibble::tibble(
     img = new_image(list("a.png"), norm = list(mean = 0, sd = 1))
@@ -198,13 +230,25 @@ test_that("images survive PSOCK workers", {
     new_image(list(image_decode_one(paths[[1]]))),
     image_ref(NA)
   )
-  cl <- parallel::makeCluster(2)
-  withr::defer(parallel::stopCluster(cl))
+  skip_if_not_installed("pkgload")
+  cl <- local_psock_cluster()
+  worker <- function(i, v) {
+    list(v[c(3, i)], format(v[c(3, i)]), imagerecipes::is_image(v))
+  }
+  environment(worker) <- globalenv()
 
-  out <- parallel::parLapply(cl, 1:2, function(i, v) v[c(3, i)], v = x)
+  out <- parallel::parLapply(
+    cl,
+    1:2,
+    worker,
+    v = x
+  )
 
-  expect_identical(out[[1]], x[c(3, 1)])
-  expect_identical(out[[2]], x[c(3, 2)])
+  expect_identical(out[[1]][[1]], x[c(3, 1)])
+  expect_identical(out[[2]][[1]], x[c(3, 2)])
+  expect_identical(out[[1]][[2]], format(x[c(3, 1)]))
+  expect_identical(out[[2]][[2]], format(x[c(3, 2)]))
+  expect_identical(out[[1]][[3]], TRUE)
 })
 
 test_that("vec_unique() and vec_group_id() work on mixed columns", {
@@ -245,6 +289,7 @@ test_that("a set norm is noted in the header", {
 # Decoding ---------------------------------------------------------------------
 
 test_that("16-bit files are decoded to integer pixels", {
+  skip_if_not(magick_has_16bit())
   px <- image_decode_one(local_image16_file())
 
   expect_type(px, "integer")
@@ -274,6 +319,67 @@ test_that("multi-frame files use the first frame with a warning", {
   expect_snapshot(px <- image_decode_one(local_multiframe_file()))
   expect_identical(dim(px), c(3L, 4L, 3L))
   expect_identical(as.integer(px[1, 1, ]), c(255L, 0L, 0L))
+})
+
+test_that("float files are read at 16-bit depth", {
+  skip_if_not(magick_has_16bit())
+  px <- image_decode_one(local_float_file())
+
+  expect_type(px, "integer")
+  expect_identical(
+    as.vector(px),
+    as.integer(floor(local_image16_values() * 65535 + 0.5))
+  )
+})
+
+test_that("alpha is dropped and the color channels are kept", {
+  px <- image_decode_one(local_rgba_file())
+
+  expect_type(px, "raw")
+  expect_identical(dim(px), c(3L, 4L, 3L))
+  expect_all_equal(as.vector(px[,, 1]), as.raw(255))
+  expect_all_equal(as.vector(px[,, 2]), as.raw(0))
+  expect_all_equal(as.vector(px[,, 3]), as.raw(0))
+})
+
+test_that("grayscale with alpha is decoded to three channels", {
+  px <- image_decode_one(local_gray_alpha_file())
+
+  expect_identical(dim(px), c(3L, 4L, 3L))
+  expect_all_equal(as.vector(px), as.raw(128))
+})
+
+test_that("decode_rgb_bytes() keeps 8-bit samples as raw", {
+  px <- decode_rgb_bytes(as.raw(1:6), width = 2, height = 1)
+
+  expect_identical(dim(px), c(1L, 2L, 3L))
+  expect_identical(px[1, 1, ], as.raw(1:3))
+  expect_identical(px[1, 2, ], as.raw(4:6))
+})
+
+test_that("decode_rgb_bytes() stores equal-byte 16-bit samples as raw", {
+  bytes <- as.raw(c(10, 10, 20, 20, 30, 30, 1, 1, 2, 2, 3, 3))
+
+  px <- decode_rgb_bytes(bytes, width = 2, height = 1)
+
+  expect_type(px, "raw")
+  expect_identical(px[1, 1, ], as.raw(c(10, 20, 30)))
+  expect_identical(px[1, 2, ], as.raw(1:3))
+})
+
+test_that("decode_rgb_bytes() reads 16-bit samples in native byte order", {
+  values <- c(0L, 256L, 65535L, 1L, 513L, 40000L)
+  bytes <- writeBin(values, raw(), size = 2L, endian = .Platform$endian)
+
+  px <- decode_rgb_bytes(bytes, width = 2, height = 1)
+
+  expect_type(px, "integer")
+  expect_identical(px[1, 1, ], values[1:3])
+  expect_identical(px[1, 2, ], values[4:6])
+})
+
+test_that("decode_rgb_bytes() errors on an unexpected size", {
+  expect_snapshot(decode_rgb_bytes(raw(5), width = 2, height = 1), error = TRUE)
 })
 
 # Pixels for use ---------------------------------------------------------------
@@ -331,6 +437,26 @@ test_that("image_array() applies norm", {
   expect_identical(as.vector(image_array(x)), c(1, -2))
 })
 
+test_that("image_array() mixes references and pixels", {
+  path <- local_image_files(1)
+  x <- vctrs::vec_c(
+    image_ref(path),
+    new_image(list(image_decode_one(path[[1]])))
+  )
+
+  out <- image_array(x)
+
+  expect_identical(dim(out), c(2L, 31L, 41L, 3L))
+  expect_identical(out[1, , , ], out[2, , , ])
+})
+
+test_that("image_array() errors when norm has the wrong channel count", {
+  px <- array(as.raw(1:2), dim = c(1, 2, 1))
+  x <- new_image(list(px), norm = list(mean = c(0, 0, 0), sd = c(1, 1, 1)))
+
+  expect_snapshot(image_array(x), error = TRUE)
+})
+
 test_that("image_array() handles an empty vector", {
   expect_identical(dim(image_array(new_image())), c(0L, 0L, 0L, 0L))
 })
@@ -346,4 +472,8 @@ test_that("image_array() errors on missing or mismatched images", {
   )
   expect_snapshot(image_array(image_ref(paths)), error = TRUE)
   expect_snapshot(image_array(1), error = TRUE)
+
+  px <- new_image(list(image_decode_one(paths[[1]])))
+  broken <- vctrs::vec_c(px, image_ref("does-not-exist.png"), px)
+  expect_snapshot(image_array(broken), error = TRUE)
 })

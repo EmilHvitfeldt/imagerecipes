@@ -33,6 +33,21 @@
       ! `norm` must be a list with elements mean and sd.
       x It is missing mean and sd.
 
+---
+
+    Code
+      new_image(norm = list(mean = "a", sd = 1))
+    Condition
+      Error:
+      ! mean in `norm` must be numeric, not a string.
+
+# empty inputs give empty image vectors
+
+    Code
+      print(new_image())
+    Output
+      <image[0]>
+
 # as_image() errors on unsupported input
 
     Code
@@ -145,12 +160,28 @@
       Warning:
       'frames.gif' has 2 frames. Using the first.
 
+# decode_rgb_bytes() errors on an unexpected size
+
+    Code
+      decode_rgb_bytes(raw(5), width = 2, height = 1)
+    Condition
+      Error in `decode_rgb_bytes()`:
+      ! Unexpected number of bytes from magick.
+
 # pixels_for_use() errors on a channel mismatch
 
     Code
       pixels_for_use(px, list(mean = c(0, 0, 0), sd = c(1, 1, 1)))
     Condition
       Error:
+      ! The normalization has 3 channels, but the image has 1.
+
+# image_array() errors when norm has the wrong channel count
+
+    Code
+      image_array(x)
+    Condition
+      Error in `image_array()`:
       ! The normalization has 3 channels, but the image has 1.
 
 # image_array() errors on missing or mismatched images
@@ -200,4 +231,14 @@
     Condition
       Error in `image_array()`:
       ! `x` must be an <image> vector, not a number.
+
+---
+
+    Code
+      image_array(broken)
+    Condition
+      Error in `image_array()`:
+      ! 1 image is missing or can't be read.
+      x Positions: 2.
+      x Paths: 'does-not-exist.png'.
 

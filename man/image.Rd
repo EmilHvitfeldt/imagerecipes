@@ -19,7 +19,8 @@ image_array(x)
 \arguments{
 \item{x}{For \code{image_ref()}, a character vector of file paths or a factor of
 them. For \code{as_image()}, a character vector or factor of paths, a 3D array
-of pixels, or a list whose elements are \code{NULL}, a path, or a 3D array. For
+of pixels, a list whose elements are \code{NULL}, a path, or a 3D array, or an
+image vector, which is returned unchanged. For
 \code{image_array()} and \code{is_image()}, an image vector or any object.}
 
 \item{...}{Not used.}
@@ -70,8 +71,9 @@ channels and any alpha channel is dropped.
 \item CMYK and other color spaces are converted to sRGB. The conversion is lossy.
 \item Palette (indexed) images are expanded to RGB.
 \item 16-bit images are kept as 16-bit \code{integer}. Sources that are not 16-bit
-are stored as 8-bit \code{raw}. Float sources are read at the 16-bit quantum
-depth of ImageMagick and stored as 16-bit \code{integer}.
+are stored as 8-bit \code{raw}, and so is a 16-bit image whose samples are all
+exactly 8-bit values, since nothing is lost. Float sources are read at the
+16-bit quantum depth of ImageMagick and stored as 16-bit \code{integer}.
 \item Files with several frames (GIF, multi-page TIFF, animated PNG and WebP)
 use the first frame, with a warning.
 \item A file that is missing or can't be read gives a missing image. Steps do

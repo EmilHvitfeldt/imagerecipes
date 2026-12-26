@@ -59,3 +59,48 @@ local_multiframe_file <- function(env = parent.frame()) {
   magick::image_write(magick::image_animate(frames), path)
   path
 }
+
+# TRUE when ImageMagick can give 16 bits per sample. A Q8 build ignores `depth`.
+magick_has_16bit <- function() {
+  img <- magick::image_blank(1, 1, color = "#336699")
+  length(magick::image_write(img, format = "rgb", depth = 16)) == 6L
+}
+
+local_rgba_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_blank(4, 3, color = "#ff000080")
+  magick::image_write(img, path, format = "png32")
+  path
+}
+
+local_gray_alpha_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_blank(4, 3, color = "#80808080")
+  img <- magick::image_convert(img, type = "GrayscaleMatte")
+  magick::image_write(img, path, format = "png")
+  path
+}
+
+local_float_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".tif", .local_envir = env)
+  img <- magick::image_read(array(local_image16_values(), dim = c(2, 2, 3)))
+  magick::image_write(img, path, format = "tiff", depth = 32)
+  path
+}
+
+# Starts two workers that have imagerecipes loaded, from source when the tests
+# run under `load_all()`.
+local_psock_cluster <- function(env = parent.frame()) {
+  cl <- parallel::makeCluster(2)
+  withr::defer(parallel::stopCluster(cl), envir = env)
+  dev <- "pkgload" %in%
+    loadedNamespaces() &&
+    pkgload::is_dev_package("imagerecipes")
+  if (dev) {
+    path <- getNamespaceInfo("imagerecipes", "path")
+    parallel::clusterCall(cl, pkgload::load_all, path, quiet = TRUE)
+  } else {
+    parallel::clusterEvalQ(cl, library(imagerecipes))
+  }
+  cl
+}

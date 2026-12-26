@@ -29,8 +29,9 @@
 #' * CMYK and other color spaces are converted to sRGB. The conversion is lossy.
 #' * Palette (indexed) images are expanded to RGB.
 #' * 16-bit images are kept as 16-bit `integer`. Sources that are not 16-bit
-#'   are stored as 8-bit `raw`. Float sources are read at the 16-bit quantum
-#'   depth of ImageMagick and stored as 16-bit `integer`.
+#'   are stored as 8-bit `raw`, and so is a 16-bit image whose samples are all
+#'   exactly 8-bit values, since nothing is lost. Float sources are read at the
+#'   16-bit quantum depth of ImageMagick and stored as 16-bit `integer`.
 #' * Files with several frames (GIF, multi-page TIFF, animated PNG and WebP)
 #'   use the first frame, with a warning.
 #' * A file that is missing or can't be read gives a missing image. Steps do
@@ -38,7 +39,8 @@
 #'
 #' @param x For `image_ref()`, a character vector of file paths or a factor of
 #'   them. For `as_image()`, a character vector or factor of paths, a 3D array
-#'   of pixels, or a list whose elements are `NULL`, a path, or a 3D array. For
+#'   of pixels, a list whose elements are `NULL`, a path, or a 3D array, or an
+#'   image vector, which is returned unchanged. For
 #'   `image_array()` and `is_image()`, an image vector or any object.
 #' @param ... Not used.
 #'
@@ -193,6 +195,13 @@ as_image.factor <- function(x, ...) {
 as_image.array <- function(x, ...) {
   check_pixels(x)
   new_image(list(x))
+}
+
+# An image vector is a list underneath, so it needs its own method or it would
+# be rebuilt element by element and lose `norm`.
+#' @export
+as_image.imagerecipes_image <- function(x, ...) {
+  x
 }
 
 #' @export
@@ -466,13 +475,6 @@ pixels_for_use <- function(px, norm = NULL, call = rlang::caller_env()) {
   m <- sweep(m, 2, norm$mean, "-")
   m <- sweep(m, 2, norm$sd, "/")
   out <- array(m, dim = d)
-  attr(out, "path") <- attr(px, "path")
-  out
-}
-
-# Back to native 8-bit storage.
-pixels_as_raw <- function(px) {
-  out <- array(as.raw(round(pmin(pmax(px, 0), 1) * 255)), dim = dim(px))
   attr(out, "path") <- attr(px, "path")
   out
 }
