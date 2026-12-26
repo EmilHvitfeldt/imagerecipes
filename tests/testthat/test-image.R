@@ -29,7 +29,7 @@ test_that("image_decode_one() gives NULL for unreadable files", {
   expect_null(image_decode_one("does-not-exist.png"))
 })
 
-test_that("grayscale files are decoded to three channels", {
+test_that("grayscale files are decoded to one channel", {
   path <- withr::local_tempfile(fileext = ".png")
   img <- magick::image_convert(
     magick::image_blank(10, 8, color = "gray50"),
@@ -37,7 +37,7 @@ test_that("grayscale files are decoded to three channels", {
   )
   magick::image_write(img, path, format = "png")
 
-  expect_identical(dim(image_decode_one(path)), c(8L, 10L, 3L))
+  expect_identical(dim(image_decode_one(path)), c(8L, 10L, 1L))
 })
 
 test_that("image_decode_one() keeps rows, columns and channels in place", {
@@ -393,21 +393,36 @@ test_that("float files are read at 16-bit depth", {
   )
 })
 
-test_that("alpha is dropped and the color channels are kept", {
-  px <- image_decode_one(local_rgba_file())
+test_that("alpha is composited onto white by default", {
+  px <- pixels_as_double(image_decode_one(local_rgba_file()))
 
-  expect_type(px, "raw")
   expect_identical(dim(px), c(3L, 4L, 3L))
-  expect_all_equal(as.vector(px[,, 1]), as.raw(255))
-  expect_all_equal(as.vector(px[,, 2]), as.raw(0))
-  expect_all_equal(as.vector(px[,, 3]), as.raw(0))
+  expect_all_equal(as.vector(px[,, 1]), 1)
+  expect_equal(as.vector(px[,, 2]), rep(0.5, 12), tolerance = 0.01)
+  expect_equal(as.vector(px[,, 3]), rep(0.5, 12), tolerance = 0.01)
 })
 
-test_that("grayscale with alpha is decoded to three channels", {
-  px <- image_decode_one(local_gray_alpha_file())
+test_that("alpha is composited onto the background", {
+  px <- pixels_as_double(image_decode_one(local_rgba_file(), "black"))
+
+  expect_equal(as.vector(px[,, 1]), rep(0.5, 12), tolerance = 0.01)
+  expect_all_equal(as.vector(px[,, 2]), 0)
+  expect_all_equal(as.vector(px[,, 3]), 0)
+})
+
+test_that("grayscale with alpha is decoded to one channel", {
+  px <- pixels_as_double(image_decode_one(local_gray_alpha_file()))
+
+  expect_identical(dim(px), c(3L, 4L, 1L))
+  expect_equal(as.vector(px), rep(0.75, 12), tolerance = 0.01)
+})
+
+test_that("grayscale with alpha on a colored background is decoded to color", {
+  px <- pixels_as_double(image_decode_one(local_gray_alpha_file(), "red"))
 
   expect_identical(dim(px), c(3L, 4L, 3L))
-  expect_all_equal(as.vector(px), as.raw(128))
+  expect_equal(as.vector(px[,, 1]), rep(0.75, 12), tolerance = 0.01)
+  expect_equal(as.vector(px[,, 2]), rep(0.25, 12), tolerance = 0.01)
 })
 
 test_that("decode_rgb_bytes() keeps 8-bit samples as raw", {
@@ -416,6 +431,14 @@ test_that("decode_rgb_bytes() keeps 8-bit samples as raw", {
   expect_identical(dim(px), c(1L, 2L, 3L))
   expect_identical(px[1, 1, ], as.raw(1:3))
   expect_identical(px[1, 2, ], as.raw(4:6))
+})
+
+test_that("decode_rgb_bytes() reads one channel", {
+  px <- decode_rgb_bytes(as.raw(1:6), width = 3, height = 2, channels = 1L)
+
+  expect_identical(dim(px), c(2L, 3L, 1L))
+  expect_identical(as.vector(px[1, , 1]), as.raw(c(1, 2, 3)))
+  expect_identical(as.vector(px[2, , 1]), as.raw(c(4, 5, 6)))
 })
 
 test_that("decode_rgb_bytes() stores equal-byte 16-bit samples as raw", {

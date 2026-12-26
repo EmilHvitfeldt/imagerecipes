@@ -11,6 +11,9 @@ step_image_resize(
   trained = FALSE,
   width = 32,
   height = 32,
+  background = "white",
+  coercion = c("silent", "warn"),
+  contracts = NULL,
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_resize")
@@ -31,6 +34,17 @@ have been estimated.}
 
 \item{width, height}{The width and height in pixels to resize to.}
 
+\item{background}{The color to composite alpha channels onto, any color R
+knows. Defaults to \code{"white"}. See \code{\link[=image_contract]{image_contract()}}.}
+
+\item{coercion}{What to do when images are coerced to the contract:
+\code{"silent"} (the default) or \code{"warn"} for one warning per column. See
+\code{\link[=image_contract]{image_contract()}}.}
+
+\item{contracts}{A list of image contracts, one per column. This is a
+placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used. See
+\code{\link[=image_contract]{image_contract()}}.}
+
 \item{columns}{A character string of the selected variable names. This
 field is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is
 used.}
@@ -49,7 +63,9 @@ sequence of any existing operations.
 size. The aspect ratio is not preserved.
 }
 \details{
-A missing or unreadable image gives a missing image for that row.
+A missing or unreadable image gives a missing image for that row. Images
+are coerced to the contract learned from the training set, see
+\code{\link[=image_contract]{image_contract()}}.
 }
 \seealso{
 Other image steps:

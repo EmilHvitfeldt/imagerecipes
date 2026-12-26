@@ -9,6 +9,9 @@ step_image_summary(
   ...,
   role = "predictor",
   trained = FALSE,
+  background = "white",
+  coercion = c("silent", "warn"),
+  contracts = NULL,
   columns = NULL,
   keep_original_cols = TRUE,
   skip = FALSE,
@@ -27,6 +30,17 @@ they be assigned? Defaults to \code{"predictor"}.}
 
 \item{trained}{A logical to indicate if the quantities for preprocessing
 have been estimated.}
+
+\item{background}{The color to composite alpha channels onto, any color R
+knows. Defaults to \code{"white"}. See \code{\link[=image_contract]{image_contract()}}.}
+
+\item{coercion}{What to do when images are coerced to the contract:
+\code{"silent"} (the default) or \code{"warn"} for one warning per column. See
+\code{\link[=image_contract]{image_contract()}}.}
+
+\item{contracts}{A list of image contracts, one per column. This is a
+placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used. See
+\code{\link[=image_contract]{image_contract()}}.}
 
 \item{columns}{A character string of the selected variable names. This
 field is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is
@@ -50,7 +64,9 @@ red, green and blue channels of each image.
 }
 \details{
 The new columns are named \verb{<column>_mean_r}, \verb{<column>_mean_g} and
-\verb{<column>_mean_b}. A missing or unreadable image gives \code{NA} for that row.
+\verb{<column>_mean_b}, or just \verb{<column>_mean_gray} when the contract learned
+from the training set is grayscale, see \code{\link[=image_contract]{image_contract()}}. A missing or
+unreadable image gives \code{NA} for that row.
 }
 \seealso{
 Other image steps:

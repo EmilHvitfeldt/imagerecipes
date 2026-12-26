@@ -9,7 +9,10 @@ step_image_normalize(
   ...,
   role = NA,
   trained = FALSE,
+  background = "white",
+  coercion = c("silent", "warn"),
   stats = NULL,
+  contracts = NULL,
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_normalize")
@@ -28,8 +31,19 @@ they be assigned? Steps that modify columns in place use \code{NA}.}
 \item{trained}{A logical to indicate if the quantities for preprocessing
 have been estimated.}
 
+\item{background}{The color to composite alpha channels onto, any color R
+knows. Defaults to \code{"white"}. See \code{\link[=image_contract]{image_contract()}}.}
+
+\item{coercion}{What to do when images are coerced to the contract:
+\code{"silent"} (the default) or \code{"warn"} for one warning per column. See
+\code{\link[=image_contract]{image_contract()}}.}
+
 \item{stats}{A list of per-column means and standard deviations. This is
 a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
+
+\item{contracts}{A list of image contracts, one per column. This is a
+placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used. See
+\code{\link[=image_contract]{image_contract()}}.}
 
 \item{columns}{A character string of the selected variable names. This
 field is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is
@@ -51,7 +65,9 @@ constants are recorded on the column and applied when the pixels are used
 by later steps. A constant channel is centered but not scaled.
 }
 \details{
-Missing or unreadable images are ignored when estimating the constants.
+Missing or unreadable images are ignored when estimating the constants. The
+constants have one value per channel of the contract learned from the
+training set, see \code{\link[=image_contract]{image_contract()}}.
 }
 \seealso{
 Other image steps:

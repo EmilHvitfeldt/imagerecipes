@@ -2,10 +2,6 @@
 # class inside recipes. To be replaced by the real steps (step 2 and 3 of the
 # sequencing in the plan) and deleted.
 
-image_map <- function(x, f, ...) {
-  new_image(lapply(vctrs::vec_data(x), f, ...), norm = image_norm(x))
-}
-
 # Creation ---------------------------------------------------------------------
 
 #' Read images from file paths
@@ -102,7 +98,9 @@ bake.step_image_read <- function(object, new_data, ...) {
 #' `step_image_resize()` creates a recipe step that resizes images to a fixed
 #' size. The aspect ratio is not preserved.
 #'
-#' A missing or unreadable image gives a missing image for that row.
+#' A missing or unreadable image gives a missing image for that row. Images
+#' are coerced to the contract learned from the training set, see
+#' [image_contract()].
 #'
 #' @param recipe A recipe object. The step will be added to the sequence of
 #'   operations for this recipe.
@@ -119,6 +117,14 @@ bake.step_image_read <- function(object, new_data, ...) {
 #'   by [recipes::bake()]?
 #' @param id A character string that is unique to this step to identify it.
 #' @param width,height The width and height in pixels to resize to.
+#' @param background The color to composite alpha channels onto, any color R
+#'   knows. Defaults to `"white"`. See [image_contract()].
+#' @param coercion What to do when images are coerced to the contract:
+#'   `"silent"` (the default) or `"warn"` for one warning per column. See
+#'   [image_contract()].
+#' @param contracts A list of image contracts, one per column. This is a
+#'   placeholder and will be populated once [recipes::prep()] is used. See
+#'   [image_contract()].
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of any existing operations.
 #' @family image steps
@@ -130,10 +136,14 @@ step_image_resize <- function(
   trained = FALSE,
   width = 32,
   height = 32,
+  background = "white",
+  coercion = c("silent", "warn"),
+  contracts = NULL,
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_resize")
 ) {
+  coercion <- rlang::arg_match(coercion)
   add_step(
     recipe,
     step_image_resize_new(
@@ -142,6 +152,9 @@ step_image_resize <- function(
       trained = trained,
       width = width,
       height = height,
+      background = background,
+      coercion = coercion,
+      contracts = contracts,
       columns = columns,
       skip = skip,
       id = id
@@ -155,6 +168,9 @@ step_image_resize_new <- function(
   trained,
   width,
   height,
+  background,
+  coercion,
+  contracts,
   columns,
   skip,
   id
@@ -166,6 +182,9 @@ step_image_resize_new <- function(
     trained = trained,
     width = width,
     height = height,
+    background = background,
+    coercion = coercion,
+    contracts = contracts,
     columns = columns,
     skip = skip,
     id = id
@@ -175,23 +194,23 @@ step_image_resize_new <- function(
 #' @export
 prep.step_image_resize <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
+  check_background(x$background, arg = "background")
   step_image_resize_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
     width = x$width,
     height = x$height,
+    background = x$background,
+    coercion = x$coercion,
+    contracts = image_contracts(training, col_names, x$background),
     columns = col_names,
     skip = x$skip,
     id = x$id
   )
 }
 
-resize_one <- function(el, width, height) {
-  px <- image_decode_one(el)
-  if (!is.array(px)) {
-    return(NULL)
-  }
+resize_one <- function(px, width, height) {
   img <- magick::image_resize(
     pixels_to_magick(px),
     paste0(width, "x", height, "!")
@@ -204,12 +223,17 @@ bake.step_image_resize <- function(object, new_data, ...) {
   col_names <- object$columns
   check_new_data(col_names, object, new_data)
   for (col in col_names) {
-    new_data[[col]] <- image_map(
+    resized <- map_contract(
       new_data[[col]],
       resize_one,
+      contract = object$contracts[[col]],
+      column = col,
+      background = object$background,
+      coercion = object$coercion,
       width = object$width,
       height = object$height
     )
+    new_data[[col]] <- new_image(resized, norm = image_norm(new_data[[col]]))
   }
   new_data
 }
@@ -223,7 +247,9 @@ bake.step_image_resize <- function(object, new_data, ...) {
 #' constants are recorded on the column and applied when the pixels are used
 #' by later steps. A constant channel is centered but not scaled.
 #'
-#' Missing or unreadable images are ignored when estimating the constants.
+#' Missing or unreadable images are ignored when estimating the constants. The
+#' constants have one value per channel of the contract learned from the
+#' training set, see [image_contract()].
 #'
 #' @param recipe A recipe object. The step will be added to the sequence of
 #'   operations for this recipe.
@@ -241,6 +267,14 @@ bake.step_image_resize <- function(object, new_data, ...) {
 #' @param id A character string that is unique to this step to identify it.
 #' @param stats A list of per-column means and standard deviations. This is
 #'   a placeholder and will be populated once [recipes::prep()] is used.
+#' @param background The color to composite alpha channels onto, any color R
+#'   knows. Defaults to `"white"`. See [image_contract()].
+#' @param coercion What to do when images are coerced to the contract:
+#'   `"silent"` (the default) or `"warn"` for one warning per column. See
+#'   [image_contract()].
+#' @param contracts A list of image contracts, one per column. This is a
+#'   placeholder and will be populated once [recipes::prep()] is used. See
+#'   [image_contract()].
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of any existing operations.
 #' @family image steps
@@ -250,18 +284,25 @@ step_image_normalize <- function(
   ...,
   role = NA,
   trained = FALSE,
+  background = "white",
+  coercion = c("silent", "warn"),
   stats = NULL,
+  contracts = NULL,
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_normalize")
 ) {
+  coercion <- rlang::arg_match(coercion)
   add_step(
     recipe,
     step_image_normalize_new(
       terms = enquos(...),
       role = role,
       trained = trained,
+      background = background,
+      coercion = coercion,
       stats = stats,
+      contracts = contracts,
       columns = columns,
       skip = skip,
       id = id
@@ -273,7 +314,10 @@ step_image_normalize_new <- function(
   terms,
   role,
   trained,
+  background,
+  coercion,
   stats,
+  contracts,
   columns,
   skip,
   id
@@ -283,7 +327,10 @@ step_image_normalize_new <- function(
     terms = terms,
     role = role,
     trained = trained,
+    background = background,
+    coercion = coercion,
     stats = stats,
+    contracts = contracts,
     columns = columns,
     skip = skip,
     id = id
@@ -293,23 +340,29 @@ step_image_normalize_new <- function(
 #' @export
 prep.step_image_normalize <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
+  check_background(x$background, arg = "background")
+  contracts <- image_contracts(training, col_names, x$background)
   stats <- lapply(col_names, \(col) {
     # Stream one image at a time, keep running sums per channel.
-    n <- 0
-    s <- c(0, 0, 0)
-    ss <- c(0, 0, 0)
-    for (el in vctrs::vec_data(training[[col]])) {
-      px <- image_decode_one(el)
-      if (!is.array(px)) {
-        next
-      }
-      px <- pixels_as_double(px)
-      d <- dim(px)
-      m <- matrix(px, ncol = d[3])
-      n <- n + nrow(m)
-      s <- s + colSums(m)
-      ss <- ss + colSums(m^2)
+    sums <- map_contract(
+      training[[col]],
+      \(px) {
+        m <- matrix(pixels_as_double(px), ncol = dim(px)[3])
+        list(n = nrow(m), s = colSums(m), ss = colSums(m^2))
+      },
+      contract = contracts[[col]],
+      column = col,
+      background = x$background,
+      coercion = x$coercion
+    )
+    sums <- purrr::compact(sums)
+    channels <- contracts[[col]]$channels
+    if (is.na(channels)) {
+      channels <- 3L
     }
+    n <- sum(purrr::map_dbl(sums, "n"))
+    s <- Reduce(`+`, purrr::map(sums, "s"), rep(0, channels))
+    ss <- Reduce(`+`, purrr::map(sums, "ss"), rep(0, channels))
     mean <- s / n
     # The one-pass variance can come out slightly negative for constant
     # channels, so clamp it.
@@ -324,7 +377,10 @@ prep.step_image_normalize <- function(x, training, info = NULL, ...) {
     terms = x$terms,
     role = x$role,
     trained = TRUE,
+    background = x$background,
+    coercion = x$coercion,
     stats = stats,
+    contracts = contracts,
     columns = col_names,
     skip = x$skip,
     id = x$id
@@ -354,7 +410,9 @@ bake.step_image_normalize <- function(object, new_data, ...) {
 #' red, green and blue channels of each image.
 #'
 #' The new columns are named `<column>_mean_r`, `<column>_mean_g` and
-#' `<column>_mean_b`. A missing or unreadable image gives `NA` for that row.
+#' `<column>_mean_b`, or just `<column>_mean_gray` when the contract learned
+#' from the training set is grayscale, see [image_contract()]. A missing or
+#' unreadable image gives `NA` for that row.
 #'
 #' @param recipe A recipe object. The step will be added to the sequence of
 #'   operations for this recipe.
@@ -370,6 +428,14 @@ bake.step_image_normalize <- function(object, new_data, ...) {
 #' @param skip A logical. Should the step be skipped when the recipe is baked
 #'   by [recipes::bake()]?
 #' @param id A character string that is unique to this step to identify it.
+#' @param background The color to composite alpha channels onto, any color R
+#'   knows. Defaults to `"white"`. See [image_contract()].
+#' @param coercion What to do when images are coerced to the contract:
+#'   `"silent"` (the default) or `"warn"` for one warning per column. See
+#'   [image_contract()].
+#' @param contracts A list of image contracts, one per column. This is a
+#'   placeholder and will be populated once [recipes::prep()] is used. See
+#'   [image_contract()].
 #' @param keep_original_cols A logical to keep the original variables in the
 #'   output. Defaults to `TRUE`.
 #' @return An updated version of `recipe` with the new step added to the
@@ -381,17 +447,24 @@ step_image_summary <- function(
   ...,
   role = "predictor",
   trained = FALSE,
+  background = "white",
+  coercion = c("silent", "warn"),
+  contracts = NULL,
   columns = NULL,
   keep_original_cols = TRUE,
   skip = FALSE,
   id = rand_id("image_summary")
 ) {
+  coercion <- rlang::arg_match(coercion)
   add_step(
     recipe,
     step_image_summary_new(
       terms = enquos(...),
       role = role,
       trained = trained,
+      background = background,
+      coercion = coercion,
+      contracts = contracts,
       columns = columns,
       keep_original_cols = keep_original_cols,
       skip = skip,
@@ -404,6 +477,9 @@ step_image_summary_new <- function(
   terms,
   role,
   trained,
+  background,
+  coercion,
+  contracts,
   columns,
   keep_original_cols,
   skip,
@@ -414,6 +490,9 @@ step_image_summary_new <- function(
     terms = terms,
     role = role,
     trained = trained,
+    background = background,
+    coercion = coercion,
+    contracts = contracts,
     columns = columns,
     keep_original_cols = keep_original_cols,
     skip = skip,
@@ -424,10 +503,14 @@ step_image_summary_new <- function(
 #' @export
 prep.step_image_summary <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
+  check_background(x$background, arg = "background")
   step_image_summary_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
+    background = x$background,
+    coercion = x$coercion,
+    contracts = image_contracts(training, col_names, x$background),
     columns = col_names,
     keep_original_cols = recipes::get_keep_original_cols(x),
     skip = x$skip,
@@ -435,12 +518,7 @@ prep.step_image_summary <- function(x, training, info = NULL, ...) {
   )
 }
 
-summary_one <- function(el, norm = NULL) {
-  # Decodes a reference for the duration of this call only, drops the pixels.
-  px <- image_decode_one(el)
-  if (!is.array(px)) {
-    return(c(NA_real_, NA_real_, NA_real_))
-  }
+summary_one <- function(px, norm = NULL) {
   px <- pixels_for_use(px, norm)
   colMeans(matrix(px, ncol = dim(px)[3]))
 }
@@ -450,16 +528,28 @@ bake.step_image_summary <- function(object, new_data, ...) {
   col_names <- object$columns
   check_new_data(col_names, object, new_data)
   for (col in col_names) {
-    m <- do.call(
-      rbind,
-      lapply(
-        vctrs::vec_data(new_data[[col]]),
-        summary_one,
-        norm = image_norm(new_data[[col]])
-      )
+    channels <- object$contracts[[col]]$channels
+    if (is.na(channels)) {
+      channels <- 3L
+    }
+    means <- map_contract(
+      new_data[[col]],
+      summary_one,
+      contract = object$contracts[[col]],
+      column = col,
+      background = object$background,
+      coercion = object$coercion,
+      norm = image_norm(new_data[[col]])
     )
-    res <- tibble::as_tibble(m, .name_repair = "minimal")
-    names(res) <- paste0(col, "_mean_", c("r", "g", "b"))
+    means <- purrr::map(means, \(m) {
+      if (is.null(m)) rep(NA_real_, channels) else m
+    })
+    res <- tibble::as_tibble(do.call(rbind, means), .name_repair = "minimal")
+    names(res) <- paste0(
+      col,
+      "_mean_",
+      if (channels == 1L) "gray" else c("r", "g", "b")
+    )
     new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
   }
   recipes::remove_original_cols(new_data, object, col_names)
