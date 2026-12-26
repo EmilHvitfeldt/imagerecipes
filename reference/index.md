@@ -6,6 +6,14 @@
   [`all_image_predictors()`](https://emilhvitfeldt.github.io/imagerecipes/reference/all_image.md)
   : Select image columns
 
+## Image vectors
+
+- [`image_ref()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
+  [`as_image()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
+  [`is_image()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
+  [`image_array()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
+  : Image vectors
+
 ## Steps
 
 - [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
