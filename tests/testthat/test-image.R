@@ -98,6 +98,22 @@ test_that("a character vector can be cast to image", {
   expect_identical(vctrs::vec_cast(paths, new_image()), image_ref(paths))
 })
 
+test_that("image_ref(orient = FALSE) decodes without the EXIF orientation", {
+  path <- local_exif_file()
+
+  expect_identical(
+    dim(image_decode_one(vctrs::vec_data(image_ref(path))[[1]]))[1:2],
+    c(4L, 2L)
+  )
+  expect_identical(
+    dim(image_decode_one(vctrs::vec_data(image_ref(path, orient = FALSE))[[
+      1
+    ]]))[1:2],
+    c(2L, 4L)
+  )
+  expect_snapshot(image_ref(path, orient = NA), error = TRUE)
+})
+
 test_that("image_ref() accepts factors", {
   expect_identical(image_ref(factor(c("a.png", NA))), image_ref(c("a.png", NA)))
 })
