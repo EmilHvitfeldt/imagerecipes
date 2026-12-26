@@ -5,6 +5,8 @@
     Condition
       Warning:
       The images in `x` have different numbers of channels.
+      * 1 image with 1 channel
+      * 2 images with 3 channels
       i Using the most common, 3.
 
 # image_contract() checks its arguments

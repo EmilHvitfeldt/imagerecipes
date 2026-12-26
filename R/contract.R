@@ -81,9 +81,18 @@ image_contract <- function(x, size = FALSE, background = "white", arg = "x") {
   heads <- purrr::compact(heads)
   channels <- purrr::map_int(heads, "channels")
   if (length(unique(channels)) > 1L) {
+    counts <- table(channels)
+    lines <- sprintf(
+      "%d image%s with %s channel%s",
+      as.integer(counts),
+      ifelse(counts == 1L, "", "s"),
+      names(counts),
+      ifelse(names(counts) == "1", "", "s")
+    )
     cli::cli_warn(
       c(
         "The images in {.arg {arg}} have different numbers of channels.",
+        stats::setNames(lines, rep("*", length(lines))),
         i = "Using the most common, {modal(channels)}."
       ),
       class = "imagerecipes_contract_mixed"
