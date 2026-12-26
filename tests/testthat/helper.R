@@ -21,3 +21,115 @@ local_broken_file <- function(env = parent.frame()) {
   writeLines("not an image", path)
   path
 }
+
+# A 2 x 2 PNG written at 16-bit. `local_image16_values()` are the samples.
+local_image16_values <- function() {
+  c(0, 0.5, 1, 0.25, 0.123456, 0.9, 0.3, 0.6, 0.7, 0.1, 0.2, 0.8)
+}
+
+local_image16_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_read(array(local_image16_values(), dim = c(2, 2, 3)))
+  img <- magick::image_convert(img, type = "TrueColor")
+  magick::image_write(img, path, format = "png", depth = 16)
+  path
+}
+
+local_cmyk_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".tif", .local_envir = env)
+  img <- magick::image_blank(4, 3, color = "#336699")
+  img <- magick::image_convert(img, colorspace = "CMYK")
+  magick::image_write(img, path, format = "tiff")
+  path
+}
+
+local_palette_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_read("rose:")
+  magick::image_write(magick::image_quantize(img, max = 8), path, "png8")
+  path
+}
+
+local_multiframe_file <- function(env = parent.frame()) {
+  path <- file.path(withr::local_tempdir(.local_envir = env), "frames.gif")
+  frames <- magick::image_join(
+    magick::image_blank(4, 3, color = "red"),
+    magick::image_blank(4, 3, color = "blue")
+  )
+  magick::image_write(magick::image_animate(frames), path)
+  path
+}
+
+# TRUE when ImageMagick can give 16 bits per sample. A Q8 build ignores `depth`.
+magick_has_16bit <- function() {
+  img <- magick::image_blank(1, 1, color = "#336699")
+  length(magick::image_write(img, format = "rgb", depth = 16)) == 6L
+}
+
+local_rgba_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_blank(4, 3, color = "#ff000080")
+  magick::image_write(img, path, format = "png32")
+  path
+}
+
+local_gray_alpha_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_blank(4, 3, color = "#80808080")
+  img <- magick::image_convert(img, type = "GrayscaleMatte")
+  magick::image_write(img, path, format = "png")
+  path
+}
+
+local_float_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".tif", .local_envir = env)
+  img <- magick::image_read(array(local_image16_values(), dim = c(2, 2, 3)))
+  magick::image_write(img, path, format = "tiff", depth = 32)
+  path
+}
+
+# A 2 x 3 8-bit PNG where every sample differs, so any flip or transpose of
+# rows, columns or channels changes the result. `local_pixels8()` is the
+# expected raw array.
+local_pixels8 <- function() {
+  array(as.raw(seq(10L, by = 13L, length.out = 18L)), dim = c(2, 3, 3))
+}
+
+local_pixels8_unit <- function() {
+  px <- local_pixels8()
+  array(as.integer(px) / 255, dim = dim(px))
+}
+
+local_pixels8_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_read(local_pixels8_unit())
+  magick::image_write(img, path, format = "png")
+  path
+}
+
+# A 16-bit PNG whose samples are all exact 8-bit values, so nothing is lost
+# when it is stored as 8-bit.
+local_image16_as8_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
+  img <- magick::image_read(local_pixels8_unit())
+  img <- magick::image_convert(img, type = "TrueColor")
+  magick::image_write(img, path, format = "png", depth = 16)
+  path
+}
+
+# Starts two workers that have imagerecipes loaded, from source when the tests
+# run under `load_all()`.
+local_psock_cluster <- function(env = parent.frame()) {
+  cl <- parallel::makeCluster(2)
+  withr::defer(parallel::stopCluster(cl), envir = env)
+  dev <- "pkgload" %in%
+    loadedNamespaces() &&
+    pkgload::is_dev_package("imagerecipes")
+  if (dev) {
+    path <- getNamespaceInfo("imagerecipes", "path")
+    parallel::clusterCall(cl, pkgload::load_all, path, quiet = TRUE)
+  } else {
+    parallel::clusterEvalQ(cl, library(imagerecipes))
+  }
+  cl
+}

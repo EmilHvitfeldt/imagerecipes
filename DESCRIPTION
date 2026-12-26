@@ -19,12 +19,14 @@ Depends:
 Imports:
     cli,
     magick,
+    purrr,
     rlang (>= 1.1.0),
     tibble,
     vctrs
 Suggests:
     covr,
     dials (>= 1.2.0),
+    pkgload,
     rsample,
     testthat (>= 3.0.0),
     withr

@@ -108,7 +108,7 @@ test_that("image vectors with different normalizations do not combine", {
     norm = list(mean = c(0, 0, 0), sd = c(1, 1, 1))
   )
 
-  expect_error(vctrs::vec_c(a, b), class = "imagerecipes_norm_mismatch")
+  expect_snapshot(vctrs::vec_c(a, b), error = TRUE)
 })
 
 test_that("prepped recipes survive saveRDS()", {
