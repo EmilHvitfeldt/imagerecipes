@@ -51,14 +51,13 @@ A vector can also carry a \code{norm} field with normalization constants: a list
 with per-channel \code{mean} and \code{sd}. The constants are recorded by
 normalization steps and applied at use time, never to the stored pixels, so
 the column stays at native depth. Combining image vectors with different
-\code{norm} fields is an error of class \code{imagerecipes_norm_mismatch}.
+\code{norm} fields is an error.
 
 \code{image_array()} exports an image vector for model input. It decodes
 references, converts pixels to unit-range doubles, applies \code{norm} if it is
 set, and stacks the result. All images must have the same size and number of
-channels, so resize first. It errors, with class \code{imagerecipes_array_size} or
-\code{imagerecipes_array_missing}, when they do not or when an image is missing
-or unreadable. It holds a full-size double copy of every image, so call it
+channels, so resize first. It errors when they do not, or when an image is
+missing or unreadable. It holds a full-size double copy of every image, so call it
 on a resized column.
 }
 \section{Decoding}{
@@ -74,7 +73,7 @@ channels and any alpha channel is dropped.
 are stored as 8-bit \code{raw}. Float sources are read at the 16-bit quantum
 depth of ImageMagick and stored as 16-bit \code{integer}.
 \item Files with several frames (GIF, multi-page TIFF, animated PNG and WebP)
-use the first frame, with a warning of class \code{imagerecipes_multiframe}.
+use the first frame, with a warning.
 \item A file that is missing or can't be read gives a missing image. Steps do
 not error on it.
 }

@@ -51,7 +51,7 @@ local_palette_file <- function(env = parent.frame()) {
 }
 
 local_multiframe_file <- function(env = parent.frame()) {
-  path <- withr::local_tempfile(fileext = ".gif", .local_envir = env)
+  path <- file.path(withr::local_tempdir(.local_envir = env), "frames.gif")
   frames <- magick::image_join(
     magick::image_blank(4, 3, color = "red"),
     magick::image_blank(4, 3, color = "blue")

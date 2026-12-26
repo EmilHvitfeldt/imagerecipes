@@ -18,7 +18,7 @@
 #' with per-channel `mean` and `sd`. The constants are recorded by
 #' normalization steps and applied at use time, never to the stored pixels, so
 #' the column stays at native depth. Combining image vectors with different
-#' `norm` fields is an error of class `imagerecipes_norm_mismatch`.
+#' `norm` fields is an error.
 #'
 #' @section Decoding:
 #' Files are decoded with magick, one image at a time, and the following
@@ -32,7 +32,7 @@
 #'   are stored as 8-bit `raw`. Float sources are read at the 16-bit quantum
 #'   depth of ImageMagick and stored as 16-bit `integer`.
 #' * Files with several frames (GIF, multi-page TIFF, animated PNG and WebP)
-#'   use the first frame, with a warning of class `imagerecipes_multiframe`.
+#'   use the first frame, with a warning.
 #' * A file that is missing or can't be read gives a missing image. Steps do
 #'   not error on it.
 #'
@@ -50,9 +50,8 @@
 #' `image_array()` exports an image vector for model input. It decodes
 #' references, converts pixels to unit-range doubles, applies `norm` if it is
 #' set, and stacks the result. All images must have the same size and number of
-#' channels, so resize first. It errors, with class `imagerecipes_array_size` or
-#' `imagerecipes_array_missing`, when they do not or when an image is missing
-#' or unreadable. It holds a full-size double copy of every image, so call it
+#' channels, so resize first. It errors when they do not, or when an image is
+#' missing or unreadable. It holds a full-size double copy of every image, so call it
 #' on a resized column.
 #'
 #' @examples
@@ -88,54 +87,52 @@ check_norm <- function(norm, arg, call = rlang::caller_env()) {
   if (is.null(norm)) {
     return(invisible(NULL))
   }
-  ok <- is.list(norm) &&
-    identical(sort(names(norm)), c("mean", "sd")) &&
-    is.numeric(norm$mean) &&
-    is.numeric(norm$sd) &&
-    length(norm$mean) == length(norm$sd)
-  if (!ok) {
+  if (!is.list(norm)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be {.code NULL} or a list, not {.obj_type_friendly {norm}}.",
+      call = call
+    )
+  }
+  absent <- setdiff(c("mean", "sd"), names(norm))
+  if (length(absent) > 0) {
     cli::cli_abort(
       c(
-        "{.arg {arg}} must be {.code NULL} or a list with numeric {.field mean} and {.field sd} of the same length.",
-        x = describe_norm_input(norm)
+        "{.arg {arg}} must be a list with elements {.field mean} and {.field sd}.",
+        x = "It is missing {.field {absent}}."
       ),
-      class = "imagerecipes_norm",
+      call = call
+    )
+  }
+  for (nm in c("mean", "sd")) {
+    if (!is.numeric(norm[[nm]])) {
+      cli::cli_abort(
+        "{.field {nm}} in {.arg {arg}} must be numeric, not {.obj_type_friendly {norm[[nm]]}}.",
+        call = call
+      )
+    }
+  }
+  if (length(norm$mean) != length(norm$sd)) {
+    cli::cli_abort(
+      c(
+        "{.field mean} and {.field sd} in {.arg {arg}} must have the same length.",
+        x = "{.field mean} has length {length(norm$mean)} and {.field sd} has length {length(norm$sd)}."
+      ),
       call = call
     )
   }
   invisible(NULL)
 }
 
-describe_norm_input <- function(norm) {
-  if (!is.list(norm)) {
-    return(paste0("It is ", obj_type_friendly(norm), "."))
-  }
-  parts <- vapply(
-    names(norm) %||% character(),
-    function(nm) {
-      el <- norm[[nm]]
-      paste0("`", nm, "` is ", obj_type_friendly(el), " of length ", length(el))
-    },
-    character(1)
-  )
-  if (length(parts) == 0L) {
-    return("It is a list with no named elements.")
-  }
-  paste0("It is a list where ", paste(parts, collapse = ", "), ".")
-}
-
-# One line describing normalization constants, used in the header and errors.
+# A one-line description of normalization constants, used in the header and in
+# errors.
 format_norm <- function(norm) {
   if (is.null(norm)) {
     return("none")
   }
-  paste0(
-    "mean = (",
-    paste(round(norm$mean, 3), collapse = ", "),
-    "), sd = (",
-    paste(round(norm$sd, 3), collapse = ", "),
-    ")"
-  )
+  style <- list("vec-sep" = ", ", "vec-sep2" = ", ", "vec-last" = ", ")
+  means <- cli::cli_vec(round(norm$mean, 3), style)
+  sds <- cli::cli_vec(round(norm$sd, 3), style)
+  cli::format_inline("mean = ({means}), sd = ({sds})")
 }
 
 check_pixels <- function(x, arg = "x", call = rlang::caller_env()) {
@@ -154,12 +151,16 @@ check_pixels <- function(x, arg = "x", call = rlang::caller_env()) {
       x = "It is {.obj_type_friendly {x}} with no dimensions."
     )
   } else {
+    dims <- cli::cli_vec(
+      dim(x),
+      list("vec-sep" = " x ", "vec-sep2" = " x ", "vec-last" = " x ")
+    )
     msg <- c(
       "{.arg {arg}} must have 3 dimensions: {.code height x width x channels}.",
-      x = "It has {length(dim(x))} dimension{?s}: {.code {paste(dim(x), collapse = ' x ')}}."
+      x = "It has {length(dim(x))} dimension{?s}: {dims}."
     )
   }
-  cli::cli_abort(msg, class = "imagerecipes_pixels", call = call)
+  cli::cli_abort(msg, call = call)
 }
 
 # Creators and converters ------------------------------------------------------
@@ -169,7 +170,7 @@ check_pixels <- function(x, arg = "x", call = rlang::caller_env()) {
 image_ref <- function(x) {
   x <- as.character(x)
   # vctrs treats NULL as the missing element of a list vector
-  new_image(lapply(x, \(p) if (is.na(p)) NULL else p))
+  new_image(purrr::map(x, \(p) if (is.na(p)) NULL else p))
 }
 
 #' @rdname image
@@ -221,7 +222,6 @@ as_image.list <- function(x, ...) {
 as_image.default <- function(x, ..., call = rlang::caller_env()) {
   cli::cli_abort(
     "Can't convert {.obj_type_friendly {x}} to an {.cls image} vector.",
-    class = "imagerecipes_as_image",
     call = call
   )
 }
@@ -261,8 +261,7 @@ image_array <- function(x) {
           "All images must have the same size and number of channels.",
           x = "Image 1 is {first_dim[2]}x{first_dim[1]}x{first_dim[3]}, but image {i} is {dim(px)[2]}x{dim(px)[1]}x{dim(px)[3]}.",
           i = "Use {.fn step_image_resize} first."
-        ),
-        class = "imagerecipes_array_size"
+        )
       )
     }
     out[i, , , ] <- as.vector(px)
@@ -278,31 +277,18 @@ image_array <- function(x) {
 
 abort_array_missing <- function(elements, missing, call = rlang::caller_env()) {
   shown <- utils::head(missing, 10L)
-  labels <- vapply(
-    shown,
-    function(i) {
-      el <- elements[[i]]
-      if (is.character(el)) {
-        paste0("Image ", i, ": `", el, "`")
-      } else {
-        paste0("Image ", i, ": a missing image")
-      }
-    },
-    character(1)
+  msg <- c(
+    "{length(missing)} image{?s} {?is/are} missing or can't be read.",
+    x = "Positions: {shown}."
   )
-  names(labels) <- rep("x", length(labels))
-  more <- length(missing) - length(shown)
-  if (more > 0L) {
-    labels <- c(labels, i = paste0("... and ", more, " more."))
+  paths <- unlist(purrr::keep(elements[shown], is.character))
+  if (length(paths) > 0L) {
+    msg <- c(msg, x = "Paths: {.file {paths}}.")
   }
-  cli::cli_abort(
-    c(
-      "{length(missing)} image{?s} {?is/are} missing or can't be read.",
-      labels
-    ),
-    class = "imagerecipes_array_missing",
-    call = call
-  )
+  if (length(missing) > length(shown)) {
+    msg <- c(msg, i = "Showing the first {length(shown)} of {length(missing)}.")
+  }
+  cli::cli_abort(msg, call = call)
 }
 
 # vctrs ------------------------------------------------------------------------
@@ -321,7 +307,6 @@ check_same_norm <- function(x, y, call = rlang::caller_env()) {
         x = "The first has norm: {format_norm(image_norm(x))}.",
         x = "The second has norm: {format_norm(image_norm(y))}."
       ),
-      class = "imagerecipes_norm_mismatch",
       call = call
     )
   }
@@ -360,7 +345,7 @@ vec_cast.imagerecipes_image.character <- function(x, to, ...) {
 
 #' @export
 format.imagerecipes_image <- function(x, ...) {
-  vapply(vctrs::vec_data(x), format_image_element, character(1))
+  purrr::map_chr(vctrs::vec_data(x), format_image_element)
 }
 
 format_image_element <- function(el) {
@@ -399,8 +384,7 @@ image_decode_one <- function(el) {
       img <- magick::image_read(el)
       if (length(img) > 1L) {
         cli::cli_warn(
-          "{.file {basename(el)}} has {length(img)} frames. Using the first.",
-          class = "imagerecipes_multiframe"
+          "{.file {basename(el)}} has {length(img)} frames. Using the first."
         )
       }
       img <- magick::image_convert(
@@ -475,7 +459,6 @@ pixels_for_use <- function(px, norm = NULL, call = rlang::caller_env()) {
   if (length(norm$mean) != d[3]) {
     cli::cli_abort(
       "The normalization has {length(norm$mean)} channel{?s}, but the image has {d[3]}.",
-      class = "imagerecipes_norm_channels",
       call = call
     )
   }

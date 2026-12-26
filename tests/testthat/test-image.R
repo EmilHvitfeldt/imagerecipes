@@ -138,10 +138,6 @@ test_that("combining with different norm is an error", {
 
   expect_snapshot(vctrs::vec_c(a, b), error = TRUE)
   expect_snapshot(vctrs::vec_cast(a, b), error = TRUE)
-  expect_s3_class(
-    tryCatch(vctrs::vec_c(a, b), error = identity),
-    "imagerecipes_norm_mismatch"
-  )
 })
 
 test_that("combining keeps a shared norm and mixes depths", {
@@ -176,10 +172,7 @@ test_that("rbind of tibbles needs matching norm", {
   )
   b <- tibble::tibble(img = image_ref("b.png"))
 
-  expect_s3_class(
-    tryCatch(vctrs::vec_rbind(a, b), error = identity),
-    "imagerecipes_norm_mismatch"
-  )
+  expect_snapshot(vctrs::vec_rbind(a, b), error = TRUE)
   expect_identical(nrow(vctrs::vec_rbind(a, a)), 2L)
 })
 
@@ -277,12 +270,8 @@ test_that("palette files are expanded to RGB", {
   expect_identical(dim(px)[3], 3L)
 })
 
-test_that("multi-frame files warn with a class", {
-  px <- NULL
-  expect_warning(
-    px <- image_decode_one(local_multiframe_file()),
-    class = "imagerecipes_multiframe"
-  )
+test_that("multi-frame files use the first frame with a warning", {
+  expect_snapshot(px <- image_decode_one(local_multiframe_file()))
   expect_identical(dim(px), c(3L, 4L, 3L))
   expect_identical(as.integer(px[1, 1, ]), c(255L, 0L, 0L))
 })
@@ -351,10 +340,6 @@ test_that("image_array() errors on missing or mismatched images", {
 
   expect_snapshot(image_array(image_ref(c(paths[[1]], NA))), error = TRUE)
   expect_snapshot(image_array(image_ref("does-not-exist.png")), error = TRUE)
-  expect_error(
-    image_array(image_ref(local_broken_file())),
-    class = "imagerecipes_array_missing"
-  )
   expect_snapshot(
     image_array(image_ref(c(NA, sprintf("missing-%02d.png", 1:12)))),
     error = TRUE

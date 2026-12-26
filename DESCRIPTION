@@ -19,6 +19,7 @@ Depends:
 Imports:
     cli,
     magick,
+    purrr,
     rlang (>= 1.1.0),
     tibble,
     vctrs

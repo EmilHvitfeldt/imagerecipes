@@ -4,8 +4,8 @@
       new_image(norm = list(mean = 1))
     Condition
       Error:
-      ! `norm` must be `NULL` or a list with numeric mean and sd of the same length.
-      x It is a list where `mean` is the number 1 of length 1.
+      ! `norm` must be a list with elements mean and sd.
+      x It is missing sd.
 
 ---
 
@@ -13,8 +13,8 @@
       new_image(norm = list(mean = 1:2, sd = 1))
     Condition
       Error:
-      ! `norm` must be `NULL` or a list with numeric mean and sd of the same length.
-      x It is a list where `mean` is an integer vector of length 2, `sd` is the number 1 of length 1.
+      ! mean and sd in `norm` must have the same length.
+      x mean has length 2 and sd has length 1.
 
 ---
 
@@ -22,8 +22,7 @@
       new_image(norm = "imagenet")
     Condition
       Error:
-      ! `norm` must be `NULL` or a list with numeric mean and sd of the same length.
-      x It is the string "imagenet".
+      ! `norm` must be `NULL` or a list, not a string.
 
 ---
 
@@ -31,8 +30,8 @@
       new_image(norm = list(1, 2))
     Condition
       Error:
-      ! `norm` must be `NULL` or a list with numeric mean and sd of the same length.
-      x It is a list with no named elements.
+      ! `norm` must be a list with elements mean and sd.
+      x It is missing mean and sd.
 
 # as_image() errors on unsupported input
 
@@ -49,7 +48,7 @@
     Condition
       Error in `as_image()`:
       ! `x` must have 3 dimensions: `height x width x channels`.
-      x It has 2 dimensions: `2 x 2`.
+      x It has 2 dimensions: 2 x 2.
 
 ---
 
@@ -76,7 +75,7 @@
     Condition
       Error in `as_image()`:
       ! `x` must have 3 dimensions: `height x width x channels`.
-      x It has 4 dimensions: `2 x 2 x 2 x 2`.
+      x It has 4 dimensions: 2 x 2 x 2 x 2.
 
 # combining with different norm is an error
 
@@ -94,6 +93,16 @@
       vctrs::vec_cast(a, b)
     Condition
       Error in `vec_cast.imagerecipes_image.imagerecipes_image()`:
+      ! Can't combine image vectors with different normalizations.
+      x The first has norm: mean = (0), sd = (1).
+      x The second has norm: none.
+
+# rbind of tibbles needs matching norm
+
+    Code
+      vctrs::vec_rbind(a, b)
+    Condition
+      Error in `vec_ptype2.imagerecipes_image.imagerecipes_image()`:
       ! Can't combine image vectors with different normalizations.
       x The first has norm: mean = (0), sd = (1).
       x The second has norm: none.
@@ -128,6 +137,14 @@
       norm: mean = (0.485, 0.456, 0.406), sd = (0.2, 0.25, 0.3)
       [1] ref: a.png
 
+# multi-frame files use the first frame with a warning
+
+    Code
+      px <- image_decode_one(local_multiframe_file())
+    Condition
+      Warning:
+      'frames.gif' has 2 frames. Using the first.
+
 # pixels_for_use() errors on a channel mismatch
 
     Code
@@ -143,7 +160,7 @@
     Condition
       Error in `image_array()`:
       ! 1 image is missing or can't be read.
-      x Image 2: a missing image
+      x Positions: 2.
 
 ---
 
@@ -152,7 +169,8 @@
     Condition
       Error in `image_array()`:
       ! 1 image is missing or can't be read.
-      x Image 1: `does-not-exist.png`
+      x Positions: 1.
+      x Paths: 'does-not-exist.png'.
 
 ---
 
@@ -161,17 +179,9 @@
     Condition
       Error in `image_array()`:
       ! 13 images are missing or can't be read.
-      x Image 1: a missing image
-      x Image 2: `missing-01.png`
-      x Image 3: `missing-02.png`
-      x Image 4: `missing-03.png`
-      x Image 5: `missing-04.png`
-      x Image 6: `missing-05.png`
-      x Image 7: `missing-06.png`
-      x Image 8: `missing-07.png`
-      x Image 9: `missing-08.png`
-      x Image 10: `missing-09.png`
-      i ... and 3 more.
+      x Positions: 1, 2, 3, 4, 5, 6, 7, 8, 9, and 10.
+      x Paths: 'missing-01.png', 'missing-02.png', 'missing-03.png', 'missing-04.png', 'missing-05.png', 'missing-06.png', 'missing-07.png', 'missing-08.png', and 'missing-09.png'.
+      i Showing the first 10 of 13.
 
 ---
 
