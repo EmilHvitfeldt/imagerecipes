@@ -68,8 +68,11 @@ every image, so call it on a resized column.
 Files are decoded with magick, one image at a time, and the following
 rules apply:
 
-- Pixels are decoded to three channels. Grayscale is replicated to three
-  channels and any alpha channel is dropped.
+- Grayscale files are decoded to one channel and all other files to
+  three. An alpha channel is composited onto a background, white by
+  default. Steps have a `background` argument to change it. Use
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md)
+  to make a column consistent.
 
 - CMYK and other color spaces are converted to sRGB. The conversion is
   lossy.

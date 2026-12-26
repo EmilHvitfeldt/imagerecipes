@@ -14,6 +14,12 @@
   [`image_array()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
   : Image vectors
 
+## Image contract
+
+- [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md)
+  [`check_image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md)
+  : The image contract
+
 ## Steps
 
 - [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)

@@ -11,6 +11,9 @@ step_image_summary(
   ...,
   role = "predictor",
   trained = FALSE,
+  background = "white",
+  coercion = c("silent", "warn"),
+  contracts = NULL,
   columns = NULL,
   keep_original_cols = TRUE,
   skip = FALSE,
@@ -42,6 +45,26 @@ step_image_summary(
   A logical to indicate if the quantities for preprocessing have been
   estimated.
 
+- background:
+
+  The color to composite alpha channels onto, any color R knows.
+  Defaults to `"white"`. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
+- coercion:
+
+  What to do when images are coerced to the contract: `"silent"` (the
+  default) or `"warn"` for one warning per column. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
+- contracts:
+
+  A list of image contracts, one per column. This is a placeholder and
+  will be populated once
+  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
+  is used. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
 - columns:
 
   A character string of the selected variable names. This field is a
@@ -71,8 +94,10 @@ of any existing operations.
 ## Details
 
 The new columns are named `<column>_mean_r`, `<column>_mean_g` and
-`<column>_mean_b`. A missing or unreadable image gives `NA` for that
-row.
+`<column>_mean_b`, or just `<column>_mean_gray` when the contract
+learned from the training set is grayscale, see
+[`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+A missing or unreadable image gives `NA` for that row.
 
 ## See also
 

@@ -13,6 +13,9 @@ step_image_resize(
   trained = FALSE,
   width = 32,
   height = 32,
+  background = "white",
+  coercion = c("silent", "warn"),
+  contracts = NULL,
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_resize")
@@ -47,6 +50,26 @@ step_image_resize(
 
   The width and height in pixels to resize to.
 
+- background:
+
+  The color to composite alpha channels onto, any color R knows.
+  Defaults to `"white"`. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
+- coercion:
+
+  What to do when images are coerced to the contract: `"silent"` (the
+  default) or `"warn"` for one warning per column. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
+- contracts:
+
+  A list of image contracts, one per column. This is a placeholder and
+  will be populated once
+  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
+  is used. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
 - columns:
 
   A character string of the selected variable names. This field is a
@@ -70,7 +93,9 @@ of any existing operations.
 
 ## Details
 
-A missing or unreadable image gives a missing image for that row.
+A missing or unreadable image gives a missing image for that row. Images
+are coerced to the contract learned from the training set, see
+[`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
 
 ## See also
 

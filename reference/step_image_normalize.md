@@ -13,7 +13,10 @@ step_image_normalize(
   ...,
   role = NA,
   trained = FALSE,
+  background = "white",
+  coercion = c("silent", "warn"),
   stats = NULL,
+  contracts = NULL,
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_normalize")
@@ -44,12 +47,32 @@ step_image_normalize(
   A logical to indicate if the quantities for preprocessing have been
   estimated.
 
+- background:
+
+  The color to composite alpha channels onto, any color R knows.
+  Defaults to `"white"`. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
+- coercion:
+
+  What to do when images are coerced to the contract: `"silent"` (the
+  default) or `"warn"` for one warning per column. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+
 - stats:
 
   A list of per-column means and standard deviations. This is a
   placeholder and will be populated once
   [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
   is used.
+
+- contracts:
+
+  A list of image contracts, one per column. This is a placeholder and
+  will be populated once
+  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
+  is used. See
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
 
 - columns:
 
@@ -75,6 +98,9 @@ of any existing operations.
 ## Details
 
 Missing or unreadable images are ignored when estimating the constants.
+The constants have one value per channel of the contract learned from
+the training set, see
+[`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
 
 ## See also
 
