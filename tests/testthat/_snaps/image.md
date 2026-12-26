@@ -160,6 +160,14 @@
       Warning:
       'frames.gif' has 2 frames. Using the first.
 
+# a bad alpha background option is an error
+
+    Code
+      alpha_background()
+    Condition
+      Error:
+      ! `options(imagerecipes.alpha_background)` must be a color R knows, not a string.
+
 # decode_rgb_bytes() errors on an unexpected size
 
     Code

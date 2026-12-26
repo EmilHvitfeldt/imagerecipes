@@ -10,6 +10,7 @@ step_image_normalize(
   role = NA,
   trained = FALSE,
   stats = NULL,
+  contracts = NULL,
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_normalize")
@@ -31,6 +32,10 @@ have been estimated.}
 \item{stats}{A list of per-column means and standard deviations. This is
 a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
 
+\item{contracts}{A list of image contracts, one per column. This is a
+placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used. See
+\code{\link[=image_contract]{image_contract()}}.}
+
 \item{columns}{A character string of the selected variable names. This
 field is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is
 used.}
@@ -51,7 +56,9 @@ constants are recorded on the column and applied when the pixels are used
 by later steps. A constant channel is centered but not scaled.
 }
 \details{
-Missing or unreadable images are ignored when estimating the constants.
+Missing or unreadable images are ignored when estimating the constants. The
+constants have one value per channel of the contract learned from the
+training set, see \code{\link[=image_contract]{image_contract()}}.
 }
 \seealso{
 Other image steps:

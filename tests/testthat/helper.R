@@ -133,3 +133,25 @@ local_psock_cluster <- function(env = parent.frame()) {
   }
   cl
 }
+
+# Writes small solid gray PNG files, which decode to one channel.
+local_gray_files <- function(n = 3, env = parent.frame()) {
+  dir <- withr::local_tempdir(.local_envir = env)
+  paths <- file.path(dir, sprintf("gray%02d.png", seq_len(n)))
+  for (i in seq_len(n)) {
+    img <- magick::image_blank(8 + i, 6 + i, color = sprintf("gray%d", i * 20))
+    img <- magick::image_convert(img, colorspace = "gray")
+    magick::image_write(img, paths[[i]], format = "png")
+  }
+  paths
+}
+
+# An 8-bit pixel array with the given number of channels, whose samples all
+# differ.
+local_pixels_channels <- function(channels, height = 2, width = 3) {
+  n <- height * width * channels
+  array(
+    as.raw(seq(20L, by = 7L, length.out = n) %% 256L),
+    dim = c(height, width, channels)
+  )
+}

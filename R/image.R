@@ -24,8 +24,10 @@
 #' Files are decoded with magick, one image at a time, and the following
 #' rules apply:
 #'
-#' * Pixels are decoded to three channels. Grayscale is replicated to three
-#'   channels and any alpha channel is dropped.
+#' * Grayscale files are decoded to one channel and all other files to three.
+#'   An alpha channel is composited onto a background, white by default. Set
+#'   `options(imagerecipes.alpha_background = "black")` (any color R knows) to
+#'   change it. Use [image_contract()] to make a column consistent.
 #' * CMYK and other color spaces are converted to sRGB. The conversion is lossy.
 #' * Palette (indexed) images are expanded to RGB.
 #' * 16-bit images are kept as 16-bit `integer`. Sources that are not 16-bit
@@ -383,8 +385,9 @@ obj_print_header.imagerecipes_image <- function(x, ...) {
 
 # Returns pixels at native depth with dim c(height, width, channels), or NULL
 # when the file cannot be read. Pixels pass through untouched. This is the one
-# decode function every step uses.
-image_decode_one <- function(el) {
+# decode function every step uses. Grayscale files give one channel and all
+# others give three, with any alpha channel composited onto `background`.
+image_decode_one <- function(el, background = alpha_background()) {
   if (!is.character(el)) {
     return(el)
   }
@@ -396,16 +399,32 @@ image_decode_one <- function(el) {
           "{.file {basename(el)}} has {length(img)} frames. Using the first."
         )
       }
-      img <- magick::image_convert(
-        img[1],
-        colorspace = "sRGB",
-        type = "TrueColor"
-      )
+      img <- flatten_alpha(img[1], background)
+      if (is_gray_image(img)) {
+        channels <- 1L
+        img <- magick::image_convert(
+          img,
+          colorspace = "Gray",
+          type = "Grayscale"
+        )
+      } else {
+        channels <- 3L
+        img <- magick::image_convert(
+          img,
+          colorspace = "sRGB",
+          type = "TrueColor"
+        )
+      }
       info <- magick::image_info(img)
       px <- decode_rgb_bytes(
-        magick::image_write(img, format = "rgb", depth = 16),
+        magick::image_write(
+          img,
+          format = if (channels == 1L) "gray" else "rgb",
+          depth = 16
+        ),
         width = info$width,
-        height = info$height
+        height = info$height,
+        channels = channels
       )
       attr(px, "path") <- el
       px
@@ -415,11 +434,27 @@ image_decode_one <- function(el) {
   out
 }
 
-# `bytes` holds interleaved 16-bit RGB samples. A source that is not 16-bit has
+is_gray_image <- function(img) {
+  identical(as.character(magick::image_info(img)$colorspace), "Gray")
+}
+
+# Composites the alpha channel of a magick image onto `background`. A gray image
+# with a colored background becomes a color image.
+flatten_alpha <- function(img, background) {
+  if (!isTRUE(magick::image_info(img)$matte)) {
+    return(img)
+  }
+  if (is_gray_image(img) && !is_gray_color(background)) {
+    img <- magick::image_convert(img, colorspace = "sRGB")
+  }
+  magick::image_background(img, background, flatten = TRUE)
+}
+
+# `bytes` holds interleaved 16-bit samples. A source that is not 16-bit has
 # equal low and high bytes, and is stored as 8-bit `raw`. A Q8 build of
 # ImageMagick ignores the depth and gives 8-bit samples directly.
-decode_rgb_bytes <- function(bytes, width, height) {
-  n <- width * height * 3L
+decode_rgb_bytes <- function(bytes, width, height, channels = 3L) {
+  n <- width * height * channels
   if (length(bytes) == n) {
     px <- bytes
   } else if (length(bytes) == 2L * n) {
@@ -440,7 +475,7 @@ decode_rgb_bytes <- function(bytes, width, height) {
   } else {
     cli::cli_abort("Unexpected number of bytes from magick.")
   }
-  px <- array(px, dim = c(3L, width, height))
+  px <- array(px, dim = c(channels, width, height))
   aperm(px, c(3L, 2L, 1L))
 }
 
@@ -486,7 +521,8 @@ pixels_to_magick <- function(px) {
 }
 
 magick_to_pixels <- function(img, path = NULL) {
-  data <- magick::image_data(img, channels = "rgb")
+  channels <- if (is_gray_image(img)) "gray" else "rgb"
+  data <- magick::image_data(img, channels = channels)
   px <- aperm(unclass(data), c(3, 2, 1))
   attr(px, "path") <- path
   px
