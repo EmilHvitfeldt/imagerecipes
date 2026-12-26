@@ -10,6 +10,7 @@ step_image_normalize(
   role = NA,
   trained = FALSE,
   background = "white",
+  coercion = c("silent", "warn"),
   stats = NULL,
   contracts = NULL,
   columns = NULL,
@@ -32,6 +33,10 @@ have been estimated.}
 
 \item{background}{The color to composite alpha channels onto, any color R
 knows. Defaults to \code{"white"}. See \code{\link[=image_contract]{image_contract()}}.}
+
+\item{coercion}{What to do when images are coerced to the contract:
+\code{"silent"} (the default) or \code{"warn"} for one warning per column. See
+\code{\link[=image_contract]{image_contract()}}.}
 
 \item{stats}{A list of per-column means and standard deviations. This is
 a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}

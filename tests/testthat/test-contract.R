@@ -323,7 +323,6 @@ test_that("coercion is silent by default", {
 })
 
 test_that("coercion warns once per column when asked to", {
-  withr::local_options(imagerecipes.contract = "warn")
   x <- as_image(list(
     local_pixels_channels(1),
     local_pixels_channels(3),
@@ -332,17 +331,28 @@ test_that("coercion warns once per column when asked to", {
   ))
 
   expect_snapshot(
-    out <- map_contract(x, identity, new_image_contract(3, "raw"), column = "x")
+    out <- map_contract(
+      x,
+      identity,
+      new_image_contract(3, "raw"),
+      column = "x",
+      coercion = "warn"
+    )
   )
   expect_identical(lengths(out), c(18L, 18L, 18L, 0L))
 })
 
 test_that("the warning is not given when nothing is coerced", {
-  withr::local_options(imagerecipes.contract = "warn")
   x <- as_image(list(local_pixels_channels(3)))
 
   expect_no_warning(
-    map_contract(x, identity, new_image_contract(3, "raw"), column = "x")
+    map_contract(
+      x,
+      identity,
+      new_image_contract(3, "raw"),
+      column = "x",
+      coercion = "warn"
+    )
   )
 })
 
@@ -381,14 +391,13 @@ test_that("the step background must be a color", {
   )
 })
 
-test_that("a bad contract option is an error", {
-  withr::local_options(imagerecipes.contract = "loud")
-  x <- as_image(list(local_pixels_channels(1)))
+test_that("the step coercion must be silent or warn", {
+  rec <- recipes::recipe(~path, data = tibble::tibble(path = "a.png")) |>
+    step_image_read(path)
 
-  expect_snapshot(
-    map_contract(x, identity, new_image_contract(3, "raw"), column = "x"),
-    error = TRUE
-  )
+  expect_snapshot(step_image_resize(rec, path, coercion = "loud"), error = TRUE)
+  expect_snapshot(step_image_normalize(rec, path, coercion = 1), error = TRUE)
+  expect_snapshot(step_image_summary(rec, path, coercion = NA), error = TRUE)
 })
 
 # Steps ------------------------------------------------------------------------
@@ -442,13 +451,12 @@ test_that("normalization has one constant per channel of the contract", {
 })
 
 test_that("a recipe warns about coercion when asked to", {
-  withr::local_options(imagerecipes.contract = "warn")
   rec <- recipes::recipe(
     ~path,
     data = tibble::tibble(path = local_image_files(3))
   ) |>
     step_image_read(path) |>
-    step_image_resize(path, width = 4, height = 4) |>
+    step_image_resize(path, width = 4, height = 4, coercion = "warn") |>
     recipes::prep()
 
   expect_warning(

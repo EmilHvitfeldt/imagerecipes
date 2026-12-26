@@ -28,8 +28,9 @@
 #' to have it, and [check_image_contract()] then errors on a different size.
 #'
 #' @section Warnings:
-#' Coercion is silent by default. Set `options(imagerecipes.contract = "warn")`
-#' to get one warning per column when images had to be coerced.
+#' Coercion is silent by default. Steps have a `coercion` argument, and
+#' `coercion = "warn"` gives one warning per column when images had to be
+#' coerced.
 #'
 #' @section Missing images:
 #' Missing and unreadable images are skipped. They stay missing.
@@ -325,17 +326,6 @@ is_gray_color <- function(color) {
   rgb[1] == rgb[2] && rgb[2] == rgb[3]
 }
 
-contract_mode <- function(call = rlang::caller_env()) {
-  mode <- getOption("imagerecipes.contract", "coerce")
-  if (!identical(mode, "coerce") && !identical(mode, "warn")) {
-    cli::cli_abort(
-      "{.code options(imagerecipes.contract)} must be {.val coerce} or {.val warn}, not {.obj_type_friendly {mode}}.",
-      call = call
-    )
-  }
-  mode
-}
-
 # Pixels coerced to the contract. `tally` is an environment that counts the
 # images that had to change.
 coerce_pixels <- function(
@@ -434,9 +424,17 @@ decode_for_contract <- function(
 }
 
 # Applies `f` to every image of `x`, decoded one at a time and coerced to the
-# contract. Missing images give NULL. Warns once at the end, when the option
-# asks for it and some images had to be coerced.
-map_contract <- function(x, f, contract, column, background = "white", ...) {
+# contract. Missing images give NULL. Warns once at the end, when `coercion` is
+# "warn" and some images had to be coerced.
+map_contract <- function(
+  x,
+  f,
+  contract,
+  column,
+  background = "white",
+  coercion = "silent",
+  ...
+) {
   tally <- new.env(parent = emptyenv())
   tally$n <- 0L
   elements <- vctrs::vec_data(x)
@@ -454,7 +452,7 @@ map_contract <- function(x, f, contract, column, background = "white", ...) {
       out[i] <- list(f(px, ...))
     }
   }
-  if (tally$n > 0L && identical(contract_mode(), "warn")) {
+  if (tally$n > 0L && identical(coercion, "warn")) {
     cli::cli_warn(
       c(
         "Coerced {tally$n} image{?s} in {.field {column}} to the image contract.",

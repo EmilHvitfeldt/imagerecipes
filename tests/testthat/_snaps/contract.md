@@ -102,7 +102,8 @@
 # coercion warns once per column when asked to
 
     Code
-      out <- map_contract(x, identity, new_image_contract(3, "raw"), column = "x")
+      out <- map_contract(x, identity, new_image_contract(3, "raw"), column = "x",
+      coercion = "warn")
     Condition
       Warning:
       Coerced 2 images in x to the image contract.
@@ -135,11 +136,27 @@
       Caused by error in `prep()`:
       ! `background` must be a single color R knows, not `NA`.
 
-# a bad contract option is an error
+# the step coercion must be silent or warn
 
     Code
-      map_contract(x, identity, new_image_contract(3, "raw"), column = "x")
+      step_image_resize(rec, path, coercion = "loud")
     Condition
-      Error in `map_contract()`:
-      ! `options(imagerecipes.contract)` must be "coerce" or "warn", not a string.
+      Error in `step_image_resize()`:
+      ! `coercion` must be one of "silent" or "warn", not "loud".
+
+---
+
+    Code
+      step_image_normalize(rec, path, coercion = 1)
+    Condition
+      Error in `step_image_normalize()`:
+      ! `coercion` must be a character vector, not the number 1.
+
+---
+
+    Code
+      step_image_summary(rec, path, coercion = NA)
+    Condition
+      Error in `step_image_summary()`:
+      ! `coercion` must be a character vector, not `NA`.
 

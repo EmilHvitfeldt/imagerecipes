@@ -72,8 +72,9 @@ to have it, and \code{\link[=check_image_contract]{check_image_contract()}} then
 
 \section{Warnings}{
 
-Coercion is silent by default. Set \code{options(imagerecipes.contract = "warn")}
-to get one warning per column when images had to be coerced.
+Coercion is silent by default. Steps have a \code{coercion} argument, and
+\code{coercion = "warn"} gives one warning per column when images had to be
+coerced.
 }
 
 \section{Missing images}{
