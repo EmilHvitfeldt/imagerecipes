@@ -107,7 +107,6 @@ test_that("on_error = 'error' errors with the rows and paths", {
   rec <- recipe(y ~ path, data = dat) |>
     step_image_read(path, on_error = "error")
 
-  expect_error(prep(rec), class = "imagerecipes_read_error")
   expect_snapshot(prep(rec), error = TRUE)
 })
 
@@ -371,7 +370,6 @@ test_that("on_error = 'error' also errors when baking new data", {
     step_image_read(path, on_error = "error") |>
     prep()
 
-  expect_error(bake(rec, new_data = new), class = "imagerecipes_read_error")
   expect_snapshot(bake(rec, new_data = new), error = TRUE)
 })
 

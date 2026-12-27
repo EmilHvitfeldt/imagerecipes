@@ -220,7 +220,7 @@ abort_read <- function(paths, rows, column, call = rlang::caller_env()) {
   if (length(rows) > length(shown)) {
     msg <- c(msg, i = "Showing the first {length(shown)} of {length(rows)}.")
   }
-  cli::cli_abort(msg, class = "imagerecipes_read_error", call = call)
+  cli::cli_abort(msg, call = call)
 }
 
 # The size as c(width, height), or NULL. A single number is used for both.
