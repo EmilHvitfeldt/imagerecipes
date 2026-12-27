@@ -114,3 +114,19 @@ test_that("the tiles set is 50 color 64 x 64 images", {
   })
   expect_all_equal(dims, "64x64x3")
 })
+
+test_that("the sprites set is 20 images of different sizes with alpha", {
+  out <- image_example_data("sprites")
+  expect_identical(nrow(out), 20L)
+  expect_all_equal(as.integer(table(out$label)), 4L)
+  expect_identical(
+    levels(out$label),
+    c("enemies", "lasers", "meteors", "power_ups", "ships")
+  )
+  info <- purrr::map(out$path, \(p) magick::image_info(magick::image_read(p)))
+  expect_all_true(purrr::map_lgl(info, \(x) x$matte))
+  expect_gt(
+    length(unique(purrr::map_chr(info, \(x) paste(x$width, x$height)))),
+    1L
+  )
+})

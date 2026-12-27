@@ -292,9 +292,61 @@ build_tiles <- function(per_class = 5, seed = 51) {
   write_sources("tiles", sources)
 }
 
+# sprites ----------------------------------------------------------------------
+#
+# "Space Shooter (Redux, plus fonts and sounds)" by Kenney Vleugels
+# (https://www.kenney.nl), CC0, from OpenGameArt:
+# https://opengameart.org/content/space-shooter-redux. The `license.txt` in the
+# zip says CC0 and that credit is appreciated but not required.
+#
+# 4 images of each of 5 groups, drawn at random with a fixed seed. The groups are
+# the folders of the pack: enemies, lasers, meteors and power-ups, plus the
+# ships in the top folder (`PNG/`). The PNG files are copied as they are, with
+# an alpha channel, so the sizes differ and both palette and true-color PNG
+# files are included.
+
+build_sprites <- function(per_class = 4, seed = 51) {
+  zip <- fetch(
+    "https://opengameart.org/sites/default/files/SpaceShooterRedux.zip",
+    file.path(cache_dir, "SpaceShooterRedux.zip")
+  )
+  members <- grep(
+    "^PNG/.*[.]png$",
+    utils::unzip(zip, list = TRUE)$Name,
+    value = TRUE
+  )
+  members <- members[order(members, method = "radix")]
+  groups <- c(
+    enemies = "^PNG/Enemies/[^/]+$",
+    lasers = "^PNG/Lasers/[^/]+$",
+    meteors = "^PNG/Meteors/[^/]+$",
+    power_ups = "^PNG/Power-ups/[^/]+$",
+    ships = "^PNG/[^/]+$"
+  )
+
+  set.seed(seed)
+  dir <- new_set_dir("sprites")
+  extracted <- tempfile("kenney")
+  sources <- NULL
+  for (label in names(groups)) {
+    pool <- grep(groups[[label]], members, value = TRUE)
+    for (member in sort(sample(pool, per_class))) {
+      utils::unzip(zip, member, exdir = extracted)
+      file <- file.path(label, basename(member))
+      dir.create(file.path(dir, label), showWarnings = FALSE)
+      file.copy(file.path(extracted, member), file.path(dir, file))
+      sources <- rbind(
+        sources,
+        data.frame(file = file, original_file = member)
+      )
+    }
+  }
+  write_sources("sprites", sources)
+}
+
 # Run -------------------------------------------------------------------------
 
-sets_to_build <- c("tiles")
+sets_to_build <- c("sprites")
 
 for (set in sets_to_build) {
   get(paste0("build_", set))()

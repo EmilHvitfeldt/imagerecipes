@@ -49,6 +49,7 @@ bake(prep(rec), new_data = NULL)
 Other example data:
 \code{\link[=image_example_data]{image_example_data()}},
 \code{\link{image_example_nature}},
+\code{\link{image_example_sprites}},
 \code{\link{image_example_tiles}}
 }
 \concept{example data}
