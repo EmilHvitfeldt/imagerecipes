@@ -47,7 +47,8 @@ bake(prep(rec), new_data = NULL)
 }
 \seealso{
 Other example data:
-\code{\link[=image_example_data]{image_example_data()}}
+\code{\link[=image_example_data]{image_example_data()}},
+\code{\link{image_example_nature}}
 }
 \concept{example data}
 \keyword{datasets}

@@ -92,3 +92,14 @@ test_that("the fashion set is 50 gray 28 x 28 images", {
   })
   expect_all_equal(dims, "28x28x1")
 })
+
+test_that("the nature set is 24 color images of different sizes", {
+  out <- image_example_data("nature")
+  expect_identical(nrow(out), 24L)
+  expect_all_equal(as.integer(table(out$label)), 6L)
+  expect_identical(levels(out$label), c("birds", "fungi", "insects", "plants"))
+  dims <- purrr::map(out$path, \(p) dim(image_decode_one(p)))
+  expect_all_equal(purrr::map_int(dims, 3), 3L)
+  expect_gt(length(unique(dims)), 1L)
+  expect_all_equal(purrr::map_int(dims, \(d) max(d[1:2])), 200L)
+})

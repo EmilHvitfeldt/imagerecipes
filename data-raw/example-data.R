@@ -115,9 +115,130 @@ write_gray_png <- function(px, path) {
   magick::image_write(img, path, format = "png", depth = 8)
 }
 
+# nature -----------------------------------------------------------------------
+#
+# Photos from iNaturalist (https://www.inaturalist.org), through the open API
+# with the filters `license=cc0` and `photo_license=cc0`, so both the
+# observation and the photo are CC0 (no rights reserved). Every kept photo is
+# checked again to be `cc0`. Only research grade observations are used.
+#
+# 6 photos of each of 4 groups (birds, plants, insects, fungi). The candidates
+# are the 50 newest observations below each of four fixed observation ids
+# (100, 200, 300 and 400 million), so they are spread over time, with at most
+# one for each observer, so the photos are not near-duplicates from one outing
+# (one observer can upload many). 6 are drawn from them with a fixed seed: 3
+# landscape (wider than tall) and 3 others, since most photos are portrait.
+# Photos are downloaded in the `large` size, resized to fit in 200 x 200 pixels
+# (so the shape of each photo is kept and the sizes differ), stripped of all
+# metadata (EXIF, so no location) and written as JPEG. `sources.csv` has the
+# photo and observation ids, no user names and no coordinates.
+
+build_nature <- function(
+  per_class = 6,
+  seed = 51,
+  id_below = c(1e8, 2e8, 3e8, 4e8),
+  per_page = 50
+) {
+  taxa <- c(birds = 3, plants = 47126, insects = 47158, fungi = 47170)
+  dir <- new_set_dir("nature")
+  sources <- NULL
+  set.seed(seed)
+  for (label in names(taxa)) {
+    pool <- do.call(
+      rbind,
+      lapply(id_below, \(bound) {
+        nature_candidates(taxa[[label]], bound, per_page)
+      })
+    )
+    pool <- pool[!duplicated(pool$user_id), ]
+    # most photos are portrait, so draw half from the landscape ones to get a
+    # mix of shapes
+    wide <- which(pool$width > pool$height)
+    other <- which(!(pool$width > pool$height))
+    n_wide <- per_class %/% 2
+    stopifnot(length(wide) >= n_wide, length(other) >= per_class - n_wide)
+    chosen <- c(
+      wide[sample.int(length(wide), n_wide)],
+      other[sample.int(length(other), per_class - n_wide)]
+    )
+    for (i in sort(chosen)) {
+      photo <- pool[i, ]
+      stopifnot(photo$photo_license == "cc0", photo$license == "cc0")
+      url <- sub("/square[.]", "/large.", photo$url)
+      cached <- file.path(
+        cache_dir,
+        "nature",
+        paste0(photo$photo_id, "_", basename(url))
+      )
+      img <- magick::image_read(fetch(url, cached))
+      img <- magick::image_resize(img, "200x200")
+      img <- magick::image_strip(img)
+      file <- sprintf("%s/%s_%.0f.jpg", label, label, photo$photo_id)
+      dir.create(file.path(dir, label), showWarnings = FALSE)
+      magick::image_write(
+        img,
+        file.path(dir, file),
+        format = "jpeg",
+        quality = 85
+      )
+      sources <- rbind(
+        sources,
+        data.frame(
+          file = file,
+          photo_id = photo$photo_id,
+          observation_id = photo$observation_id,
+          taxon = photo$taxon,
+          license = photo$license,
+          source_width = photo$width,
+          source_height = photo$height
+        )
+      )
+      Sys.sleep(0.5)
+    }
+  }
+  write_sources("nature", sources)
+}
+
+# CC0 research grade observations of a taxon, below an observation id, one row
+# for each observation with its first CC0 photo of at least 500 pixels wide.
+nature_candidates <- function(taxon_id, id_below, per_page) {
+  query <- paste0(
+    "https://api.inaturalist.org/v1/observations",
+    "?photo_license=cc0&license=cc0&quality_grade=research&photos=true",
+    "&taxon_id=",
+    taxon_id,
+    "&id_below=",
+    format(id_below, scientific = FALSE),
+    "&order_by=id&order=desc&per_page=",
+    per_page
+  )
+  res <- jsonlite::fromJSON(query)$results
+  Sys.sleep(1)
+  rows <- lapply(seq_len(nrow(res)), function(i) {
+    photo <- res$photos[[i]]
+    photo <- photo[photo$license_code %in% "cc0" & !photo$hidden, ]
+    photo <- photo[photo$original_dimensions$width >= 500, ]
+    if (nrow(photo) == 0L || !identical(res$license_code[[i]], "cc0")) {
+      return(NULL)
+    }
+    data.frame(
+      observation_id = res$id[[i]],
+      user_id = res$user$id[[i]],
+      taxon = res$taxon$name[[i]],
+      license = res$license_code[[i]],
+      photo_id = photo$id[[1]],
+      photo_license = photo$license_code[[1]],
+      url = photo$url[[1]],
+      width = photo$original_dimensions$width[[1]],
+      height = photo$original_dimensions$height[[1]]
+    )
+  })
+  do.call(rbind, rows)
+}
+
 # Run -------------------------------------------------------------------------
 
-sets_to_build <- c("fashion")
+sets_to_build <- c("nature")
 
 for (set in sets_to_build) {
   get(paste0("build_", set))()
