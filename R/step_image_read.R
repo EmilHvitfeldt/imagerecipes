@@ -163,42 +163,43 @@ bake.step_image_read <- function(object, new_data, ...) {
       orient = object$orient,
       size = size
     )
-    new_data[[col]] <- check_references(
-      refs,
-      new_data[[col]],
-      column = col,
-      on_error = object$on_error
-    )
+    if (identical(object$on_error, "error")) {
+      check_references(refs, new_data[[col]], column = col)
+    }
+    new_data[[col]] <- drop_unreadable(refs)
   }
   new_data
 }
 
-# Checks that every reference points at a file that exists and is readable,
-# without opening it. An `NA` path, or one that can't be opened, becomes a
-# missing image, or an error with `on_error = "error"`.
+# `NA` paths and paths that can't be opened.
+unreadable_references <- function(refs) {
+  elements <- vctrs::vec_data(refs)
+  vapply(
+    seq_along(elements),
+    \(i) is.null(elements[[i]]) || !can_open(ref_path(elements[[i]])),
+    logical(1)
+  )
+}
+
+# Errors if any reference points at a file that doesn't exist or isn't
+# readable. The files are not opened.
 check_references <- function(
   refs,
   paths,
   column,
-  on_error,
   call = rlang::caller_env()
 ) {
+  bad <- unreadable_references(refs)
+  if (any(bad)) {
+    abort_read(as.character(paths), which(bad), column, call = call)
+  }
+  invisible(NULL)
+}
+
+# Replaces the references that can't be read with missing images.
+drop_unreadable <- function(refs) {
   elements <- vctrs::vec_data(refs)
-  paths <- as.character(paths)
-  bad <- vapply(
-    seq_along(elements),
-    \(i) {
-      is.null(elements[[i]]) || !can_open(ref_path(elements[[i]]))
-    },
-    logical(1)
-  )
-  if (!any(bad)) {
-    return(refs)
-  }
-  if (identical(on_error, "error")) {
-    abort_read(paths, which(bad), column, call = call)
-  }
-  elements[bad] <- list(NULL)
+  elements[unreadable_references(refs)] <- list(NULL)
   new_image(elements)
 }
 
@@ -236,7 +237,7 @@ check_image_size <- function(
   call = rlang::caller_env()
 ) {
   if (is.null(size)) {
-    return(invisible(size))
+    return(invisible(NULL))
   }
   valid <- is.numeric(size) &&
     length(size) %in% 1:2 &&
@@ -254,7 +255,7 @@ check_image_size <- function(
       call = call
     )
   }
-  invisible(size)
+  invisible(NULL)
 }
 
 format_image_size <- function(size) {
