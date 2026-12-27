@@ -188,21 +188,36 @@ Other image steps:
 ``` r
 library(recipes)
 
-paths <- tempfile(fileext = c(".png", ".png"))
-magick::image_write(magick::image_blank(40, 30, color = "tomato"), paths[[1]])
-magick::image_write(magick::image_blank(20, 30, color = "steelblue"), paths[[2]])
-dat <- data.frame(path = c(paths, NA), y = 1:3)
+nature <- image_example_data("nature")
+image_plot(nature$path, labels = nature$label, ncol = 6, max = 24)
 
-rec <- recipe(y ~ path, data = dat) |>
+
+rec <- recipe(label ~ path, data = nature) |>
   step_image_read(path) |>
-  step_image_resize(path, width = 16, height = 16, fit = "pad")
+  step_image_resize(
+    path,
+    width = 32,
+    height = 32,
+    fit = "pad",
+    background = "grey70"
+  )
 
-prep(rec) |>
+resized <- prep(rec) |>
   bake(new_data = NULL)
-#> # A tibble: 3 × 2
-#>             path     y
-#>            <img> <int>
-#> 1 px: 16x16x3 u8     1
-#> 2 px: 16x16x3 u8     2
-#> 3             NA     3
+resized
+#> # A tibble: 24 × 2
+#>              path label
+#>             <img> <fct>
+#>  1 px: 32x32x3 u8 birds
+#>  2 px: 32x32x3 u8 birds
+#>  3 px: 32x32x3 u8 birds
+#>  4 px: 32x32x3 u8 birds
+#>  5 px: 32x32x3 u8 birds
+#>  6 px: 32x32x3 u8 birds
+#>  7 px: 32x32x3 u8 fungi
+#>  8 px: 32x32x3 u8 fungi
+#>  9 px: 32x32x3 u8 fungi
+#> 10 px: 32x32x3 u8 fungi
+#> # ℹ 14 more rows
+image_plot(resized$path, labels = resized$label, ncol = 6, max = 24)
 ```

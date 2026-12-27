@@ -158,22 +158,30 @@ Other image steps:
 ``` r
 library(recipes)
 
-paths <- tempfile(fileext = c(".png", ".png"))
-magick::image_write(magick::image_blank(8, 6, color = "tomato"), paths[[1]])
-magick::image_write(magick::image_blank(8, 6, color = "steelblue"), paths[[2]])
-dat <- data.frame(path = c(paths, NA), y = 1:3)
+tiles <- image_example_data("tiles")
 
-rec <- recipe(y ~ path, data = dat) |>
+# A missing path gives missing summaries
+tiles$path[2] <- NA
+
+rec <- recipe(label ~ path, data = tiles) |>
   step_image_read(path) |>
   step_image_summary(path, stats = c("mean", "percentile"), probs = 0.5)
 
 prep(rec) |>
   bake(new_data = NULL)
-#> # A tibble: 3 × 7
-#>       y path_r_mean path_r_p50 path_g_mean path_g_p50 path_b_mean
-#>   <int>       <dbl>      <dbl>       <dbl>      <dbl>       <dbl>
-#> 1     1       1          1           0.388      0.388       0.278
-#> 2     2       0.275      0.275       0.510      0.510       0.706
-#> 3     3      NA         NA          NA         NA          NA    
+#> # A tibble: 50 × 7
+#>    label      path_r_mean path_r_p50 path_g_mean path_g_p50 path_b_mean
+#>    <fct>            <dbl>      <dbl>       <dbl>      <dbl>       <dbl>
+#>  1 annual_cr…       0.714      0.8         0.622      0.667       0.578
+#>  2 annual_cr…      NA         NA          NA         NA          NA    
+#>  3 annual_cr…       0.490      0.498       0.445      0.447       0.449
+#>  4 annual_cr…       0.448      0.467       0.409      0.412       0.393
+#>  5 annual_cr…       0.307      0.227       0.344      0.310       0.374
+#>  6 forest           0.164      0.161       0.253      0.251       0.320
+#>  7 forest           0.173      0.165       0.291      0.286       0.316
+#>  8 forest           0.159      0.157       0.244      0.243       0.307
+#>  9 forest           0.113      0.110       0.196      0.192       0.253
+#> 10 forest           0.178      0.176       0.310      0.310       0.305
+#> # ℹ 40 more rows
 #> # ℹ 1 more variable: path_b_p50 <dbl>
 ```

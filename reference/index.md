@@ -20,6 +20,24 @@
   [`check_image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md)
   : The image contract
 
+## Example data
+
+- [`image_example_data()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_data.md)
+  [`image_example_path()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_data.md)
+  : Example image data
+- [`image_example_fashion`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_fashion.md)
+  : Example set: fashion
+- [`image_example_leaves`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_leaves.md)
+  : Example set: leaves
+- [`image_example_nature`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_nature.md)
+  : Example set: nature
+- [`image_example_sprites`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_sprites.md)
+  : Example set: sprites
+- [`image_example_tiles`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_tiles.md)
+  : Example set: tiles
+- [`image_plot()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_plot.md)
+  : Plot images in a grid
+
 ## Steps
 
 - [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)

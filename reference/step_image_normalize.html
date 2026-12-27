@@ -194,27 +194,73 @@ combined.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tidymodels/recipes" class="external-link">recipes</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">".png"</span>, <span class="st">".png"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">magick</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/magick/reference/editing.html" class="external-link">image_write</a></span><span class="op">(</span><span class="fu">magick</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/magick/reference/editing.html" class="external-link">image_blank</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">6</span>, color <span class="op">=</span> <span class="st">"tomato"</span><span class="op">)</span>, <span class="va">paths</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">magick</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/magick/reference/editing.html" class="external-link">image_write</a></span><span class="op">(</span><span class="fu">magick</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/magick/reference/editing.html" class="external-link">image_blank</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">6</span>, color <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span>, <span class="va">paths</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">paths</span>, y <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="image_example_data.html">image_example_data</a></span><span class="op">(</span><span class="st">"tiles"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">path</span>, data <span class="op">=</span> <span class="va">dat</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">label</span> <span class="op">~</span> <span class="va">path</span>, data <span class="op">=</span> <span class="va">tiles</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="step_image_read.html">step_image_read</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">step_image_normalize</span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">prepped</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">prep</a></span><span class="op">(</span><span class="va">rec</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">prepped</span>, number <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   terms method  channel  mean     sd id                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> path  channel r       0.637 0.363  image_normalize_UUEdL</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> path  channel g       0.449 0.060<span style="text-decoration: underline;">8</span> image_normalize_UUEdL</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> path  channel b       0.492 0.214  image_normalize_UUEdL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   terms method  channel  mean    sd id                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> path  channel r       0.347 0.195 image_normalize_QurPA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> path  channel g       0.386 0.134 image_normalize_QurPA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> path  channel b       0.406 0.115 image_normalize_QurPA</span>
 <span class="r-in"><span><span class="fu"><a href="https://recipes.tidymodels.org/reference/bake.html" class="external-link">bake</a></span><span class="op">(</span><span class="va">prepped</span>, new_data <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">$</span><span class="va">path</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;image[2]&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> norm: mean = (0.637, 0.449, 0.492), sd = (0.363, 0.061, 0.214)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] ref: file1a074266abe9.png ref: file1a075eb42b2f.png</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;image[50]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> norm: mean = (0.347, 0.386, 0.406), sd = (0.195, 0.134, 0.115)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] ref: annual_crop_00108.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [2] ref: annual_crop_01764.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3] ref: annual_crop_02291.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] ref: annual_crop_02530.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5] ref: annual_crop_02704.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] ref: forest_01262.jpg               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] ref: forest_01440.jpg               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8] ref: forest_01567.jpg               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] ref: forest_02828.jpg               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] ref: forest_02976.jpg               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] ref: herbaceous_vegetation_00031.jpg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [12] ref: herbaceous_vegetation_00146.jpg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] ref: herbaceous_vegetation_01743.jpg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [14] ref: herbaceous_vegetation_02068.jpg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [15] ref: herbaceous_vegetation_02398.jpg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] ref: highway_00117.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [17] ref: highway_00611.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [18] ref: highway_01042.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] ref: highway_02228.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [20] ref: highway_02333.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] ref: industrial_00683.jpg           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [22] ref: industrial_01067.jpg           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [23] ref: industrial_01450.jpg           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [24] ref: industrial_01629.jpg           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25] ref: industrial_01891.jpg           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [26] ref: pasture_00071.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [27] ref: pasture_00500.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [28] ref: pasture_00730.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [29] ref: pasture_01055.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [30] ref: pasture_01988.jpg              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31] ref: permanent_crop_00793.jpg       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [32] ref: permanent_crop_01848.jpg       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [33] ref: permanent_crop_02077.jpg       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [34] ref: permanent_crop_02154.jpg       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [35] ref: permanent_crop_02262.jpg       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [36] ref: residential_00138.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [37] ref: residential_01175.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [38] ref: residential_01360.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [39] ref: residential_01503.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [40] ref: residential_01723.jpg          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [41] ref: river_00399.jpg                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [42] ref: river_00423.jpg                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [43] ref: river_00544.jpg                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [44] ref: river_00693.jpg                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [45] ref: river_02263.jpg                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [46] ref: sea_lake_00477.jpg             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [47] ref: sea_lake_00679.jpg             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [48] ref: sea_lake_01114.jpg             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [49] ref: sea_lake_02328.jpg             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [50] ref: sea_lake_02528.jpg             </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

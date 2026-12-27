@@ -144,20 +144,28 @@ Other image steps:
 ``` r
 library(recipes)
 
-paths <- tempfile(fileext = c(".png", ".png"))
-magick::image_write(magick::image_blank(8, 6, color = "tomato"), paths[[1]])
-magick::image_write(magick::image_blank(8, 6, color = "steelblue"), paths[[2]])
-dat <- data.frame(path = c(paths, NA), y = 1:3)
+tiles <- image_example_data("tiles")
 
-rec <- recipe(y ~ path, data = dat) |>
-  step_image_read(path, mode = "gray", size = 4)
+# A missing path gives a missing image
+tiles$path[2] <- NA
+
+rec <- recipe(label ~ path, data = tiles) |>
+  step_image_read(path, mode = "gray", size = 16)
 
 prep(rec) |>
   bake(new_data = NULL)
-#> # A tibble: 3 × 2
-#>                        path     y
-#>                       <img> <int>
-#> 1 ref: file1a07768fda66.png     1
-#> 2 ref: file1a075ad2066f.png     2
-#> 3                        NA     3
+#> # A tibble: 50 × 2
+#>                          path label      
+#>                         <img> <fct>      
+#>  1 ref: annual_crop_00108.jpg annual_crop
+#>  2                         NA annual_crop
+#>  3 ref: annual_crop_02291.jpg annual_crop
+#>  4 ref: annual_crop_02530.jpg annual_crop
+#>  5 ref: annual_crop_02704.jpg annual_crop
+#>  6      ref: forest_01262.jpg forest     
+#>  7      ref: forest_01440.jpg forest     
+#>  8      ref: forest_01567.jpg forest     
+#>  9      ref: forest_02828.jpg forest     
+#> 10      ref: forest_02976.jpg forest     
+#> # ℹ 40 more rows
 ```

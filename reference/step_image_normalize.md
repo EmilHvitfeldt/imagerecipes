@@ -161,25 +161,71 @@ Other image steps:
 ``` r
 library(recipes)
 
-paths <- tempfile(fileext = c(".png", ".png"))
-magick::image_write(magick::image_blank(8, 6, color = "tomato"), paths[[1]])
-magick::image_write(magick::image_blank(8, 6, color = "steelblue"), paths[[2]])
-dat <- data.frame(path = paths, y = 1:2)
+tiles <- image_example_data("tiles")
 
-rec <- recipe(y ~ path, data = dat) |>
+rec <- recipe(label ~ path, data = tiles) |>
   step_image_read(path) |>
   step_image_normalize(path)
 
 prepped <- prep(rec)
 tidy(prepped, number = 2)
 #> # A tibble: 3 × 6
-#>   terms method  channel  mean     sd id                   
-#>   <chr> <chr>   <chr>   <dbl>  <dbl> <chr>                
-#> 1 path  channel r       0.637 0.363  image_normalize_UUEdL
-#> 2 path  channel g       0.449 0.0608 image_normalize_UUEdL
-#> 3 path  channel b       0.492 0.214  image_normalize_UUEdL
+#>   terms method  channel  mean    sd id                   
+#>   <chr> <chr>   <chr>   <dbl> <dbl> <chr>                
+#> 1 path  channel r       0.347 0.195 image_normalize_QurPA
+#> 2 path  channel g       0.386 0.134 image_normalize_QurPA
+#> 3 path  channel b       0.406 0.115 image_normalize_QurPA
 bake(prepped, new_data = NULL)$path
-#> <image[2]>
-#> norm: mean = (0.637, 0.449, 0.492), sd = (0.363, 0.061, 0.214)
-#> [1] ref: file1a074266abe9.png ref: file1a075eb42b2f.png
+#> <image[50]>
+#> norm: mean = (0.347, 0.386, 0.406), sd = (0.195, 0.134, 0.115)
+#>  [1] ref: annual_crop_00108.jpg          
+#>  [2] ref: annual_crop_01764.jpg          
+#>  [3] ref: annual_crop_02291.jpg          
+#>  [4] ref: annual_crop_02530.jpg          
+#>  [5] ref: annual_crop_02704.jpg          
+#>  [6] ref: forest_01262.jpg               
+#>  [7] ref: forest_01440.jpg               
+#>  [8] ref: forest_01567.jpg               
+#>  [9] ref: forest_02828.jpg               
+#> [10] ref: forest_02976.jpg               
+#> [11] ref: herbaceous_vegetation_00031.jpg
+#> [12] ref: herbaceous_vegetation_00146.jpg
+#> [13] ref: herbaceous_vegetation_01743.jpg
+#> [14] ref: herbaceous_vegetation_02068.jpg
+#> [15] ref: herbaceous_vegetation_02398.jpg
+#> [16] ref: highway_00117.jpg              
+#> [17] ref: highway_00611.jpg              
+#> [18] ref: highway_01042.jpg              
+#> [19] ref: highway_02228.jpg              
+#> [20] ref: highway_02333.jpg              
+#> [21] ref: industrial_00683.jpg           
+#> [22] ref: industrial_01067.jpg           
+#> [23] ref: industrial_01450.jpg           
+#> [24] ref: industrial_01629.jpg           
+#> [25] ref: industrial_01891.jpg           
+#> [26] ref: pasture_00071.jpg              
+#> [27] ref: pasture_00500.jpg              
+#> [28] ref: pasture_00730.jpg              
+#> [29] ref: pasture_01055.jpg              
+#> [30] ref: pasture_01988.jpg              
+#> [31] ref: permanent_crop_00793.jpg       
+#> [32] ref: permanent_crop_01848.jpg       
+#> [33] ref: permanent_crop_02077.jpg       
+#> [34] ref: permanent_crop_02154.jpg       
+#> [35] ref: permanent_crop_02262.jpg       
+#> [36] ref: residential_00138.jpg          
+#> [37] ref: residential_01175.jpg          
+#> [38] ref: residential_01360.jpg          
+#> [39] ref: residential_01503.jpg          
+#> [40] ref: residential_01723.jpg          
+#> [41] ref: river_00399.jpg                
+#> [42] ref: river_00423.jpg                
+#> [43] ref: river_00544.jpg                
+#> [44] ref: river_00693.jpg                
+#> [45] ref: river_02263.jpg                
+#> [46] ref: sea_lake_00477.jpg             
+#> [47] ref: sea_lake_00679.jpg             
+#> [48] ref: sea_lake_01114.jpg             
+#> [49] ref: sea_lake_02328.jpg             
+#> [50] ref: sea_lake_02528.jpg             
 ```

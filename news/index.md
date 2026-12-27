@@ -17,6 +17,23 @@
   `imagerecipes_contract_mismatch`
   ([\#5](https://github.com/EmilHvitfeldt/imagerecipes/issues/5)).
 
+- Added
+  [`image_example_data()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_data.md)
+  and
+  [`image_example_path()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_data.md),
+  and small example image sets to use in examples and tests: `"fashion"`
+  (grayscale), `"leaves"`, `"nature"` (photos of different sizes),
+  `"sprites"` (with an alpha channel) and `"tiles"`. Each set is a few
+  images of a permissively licensed (MIT or CC0) data set, and has a
+  help topic with its source, license and selection
+  ([\#51](https://github.com/EmilHvitfeldt/imagerecipes/issues/51)).
+
+- Added
+  [`image_plot()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_plot.md)
+  to draw images in a grid with base graphics, from file paths, an image
+  column or pixel arrays
+  ([\#51](https://github.com/EmilHvitfeldt/imagerecipes/issues/51)).
+
 - Files are now decoded with their EXIF orientation applied by default,
   so references from
   [`image_ref()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)

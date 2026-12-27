@@ -182,7 +182,10 @@ desirability:
   Instead create a mockable version of the function in the current
   package. See `?local_mocked_bindings` for more details.
 - Tests use small synthetic images built in `helper.R`, never files from
-  the network.
+  the network. The example data in `inst/extdata` is only used in
+  `test-example-data.R`, in one end-to-end test in
+  `test-recipe-integration.R`, and in examples, not in the unit tests of
+  steps.
 
 ### Documentation
 

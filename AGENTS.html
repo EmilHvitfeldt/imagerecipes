@@ -132,7 +132,7 @@
 <li>Generally, prefer <code>expect_snapshot(error = TRUE)</code> for errors and <code>expect_snapshot()</code> for warnings because these allow the user to review the full text of the output.</li>
 </ul></li>
 <li>Avoid the <code>.package</code> argument to <code>local_mocked_bindings()</code>; this modifies the namespace of another package, which is not good practice. Instead create a mockable version of the function in the current package. See <code>?local_mocked_bindings</code> for more details.</li>
-<li>Tests use small synthetic images built in <code>helper.R</code>, never files from the network.</li>
+<li>Tests use small synthetic images built in <code>helper.R</code>, never files from the network. The example data in <code>inst/extdata</code> is only used in <code>test-example-data.R</code>, in one end-to-end test in <code>test-recipe-integration.R</code>, and in examples, not in the unit tests of steps.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h3>
