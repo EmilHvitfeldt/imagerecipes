@@ -94,10 +94,12 @@ the unit range.</p></li>
 </ul><p>Pixels keep the path they were decoded from as the <code>"path"</code> attribute when
 they came from a file.</p>
 <p>A vector can also carry a <code>norm</code> field with normalization constants: a list
-with per-channel <code>mean</code> and <code>sd</code>. The constants are recorded by
-normalization steps and applied at use time, never to the stored pixels, so
-the column stays at native depth. Combining image vectors with different
-<code>norm</code> fields is an error.</p>
+with per-channel <code>mean</code> and <code>sd</code>, or <code>list(per_image = TRUE)</code> to standardize
+each image by its own channel means and standard deviations. The constants
+are recorded by <code><a href="step_image_normalize.html">step_image_normalize()</a></code> and applied at use time, never to
+the stored pixels, so the column stays at native depth. A channel with a
+standard deviation below <code>1e-6</code> is centered but not scaled. Combining image
+vectors with different <code>norm</code> fields is an error.</p>
 <p><code>image_array()</code> exports an image vector for model input. It decodes
 references, converts pixels to unit-range doubles, applies <code>norm</code> if it is
 set, and stacks the result. All images must have the same size and number of

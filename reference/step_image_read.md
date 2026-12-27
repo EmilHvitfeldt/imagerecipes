@@ -157,7 +157,7 @@ prep(rec) |>
 #> # A tibble: 3 × 2
 #>                        path     y
 #>                       <img> <int>
-#> 1 ref: file1b115987e221.png     1
-#> 2 ref: file1b111a21a269.png     2
+#> 1 ref: file1a07768fda66.png     1
+#> 2 ref: file1a075ad2066f.png     2
 #> 3                        NA     3
 ```

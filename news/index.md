@@ -60,3 +60,15 @@
   [`print()`](https://rdrr.io/r/base/print.html) and
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) methods
   ([\#9](https://github.com/EmilHvitfeldt/imagerecipes/issues/9)).
+
+- [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
+  is now the real step, replacing the spike. It records per-channel
+  constants on the column without rewriting pixels, chosen with
+  `method`: `"channel"` (learned from the training images with a
+  numerically stable variance), `"image"` (per-image standardization),
+  `"scale"`, or the constants of an encoder (`"imagenet"` or `"clip"`).
+  A constant channel is centered but not scaled, a preset errors for
+  grayscale images, and normalizing an already normalized column is an
+  error. The step gained [`print()`](https://rdrr.io/r/base/print.html)
+  and [`tidy()`](https://generics.r-lib.org/reference/tidy.html) methods
+  ([\#10](https://github.com/EmilHvitfeldt/imagerecipes/issues/10)).

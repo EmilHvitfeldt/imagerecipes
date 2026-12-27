@@ -60,10 +60,14 @@ Pixels keep the path they were decoded from as the `"path"` attribute
 when they came from a file.
 
 A vector can also carry a `norm` field with normalization constants: a
-list with per-channel `mean` and `sd`. The constants are recorded by
-normalization steps and applied at use time, never to the stored pixels,
-so the column stays at native depth. Combining image vectors with
-different `norm` fields is an error.
+list with per-channel `mean` and `sd`, or `list(per_image = TRUE)` to
+standardize each image by its own channel means and standard deviations.
+The constants are recorded by
+[`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
+and applied at use time, never to the stored pixels, so the column stays
+at native depth. A channel with a standard deviation below `1e-6` is
+centered but not scaled. Combining image vectors with different `norm`
+fields is an error.
 
 `image_array()` exports an image vector for model input. It decodes
 references, converts pixels to unit-range doubles, applies `norm` if it
