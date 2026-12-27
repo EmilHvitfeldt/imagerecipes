@@ -65,12 +65,12 @@
 #' @examples
 #' library(recipes)
 #'
-#' paths <- tempfile(fileext = c(".png", ".png"))
-#' magick::image_write(magick::image_blank(8, 6, color = "tomato"), paths[[1]])
-#' magick::image_write(magick::image_blank(8, 6, color = "steelblue"), paths[[2]])
-#' dat <- data.frame(path = c(paths, NA), y = 1:3)
+#' tiles <- image_example_data("tiles")
 #'
-#' rec <- recipe(y ~ path, data = dat) |>
+#' # A missing path gives missing summaries
+#' tiles$path[2] <- NA
+#'
+#' rec <- recipe(label ~ path, data = tiles) |>
 #'   step_image_read(path) |>
 #'   step_image_summary(path, stats = c("mean", "percentile"), probs = 0.5)
 #'

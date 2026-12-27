@@ -4,3 +4,4 @@
 .httr-oauth
 docs/
 .claude/settings.local.json
+data-raw/cache/

@@ -59,13 +59,13 @@
 #' @examples
 #' library(recipes)
 #'
-#' paths <- tempfile(fileext = c(".png", ".png"))
-#' magick::image_write(magick::image_blank(8, 6, color = "tomato"), paths[[1]])
-#' magick::image_write(magick::image_blank(8, 6, color = "steelblue"), paths[[2]])
-#' dat <- data.frame(path = c(paths, NA), y = 1:3)
+#' tiles <- image_example_data("tiles")
 #'
-#' rec <- recipe(y ~ path, data = dat) |>
-#'   step_image_read(path, mode = "gray", size = 4)
+#' # A missing path gives a missing image
+#' tiles$path[2] <- NA
+#'
+#' rec <- recipe(label ~ path, data = tiles) |>
+#'   step_image_read(path, mode = "gray", size = 16)
 #'
 #' prep(rec) |>
 #'   bake(new_data = NULL)
