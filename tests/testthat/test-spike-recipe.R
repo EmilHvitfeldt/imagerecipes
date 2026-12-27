@@ -6,7 +6,7 @@ make_spike_recipe <- function(data) {
     step_image_read(path) |>
     step_image_resize(all_image(), width = 24, height = 16) |>
     step_image_normalize(all_image()) |>
-    step_image_summary(all_image())
+    step_image_summary(all_image(), keep_original_cols = TRUE)
 }
 
 test_that("read, resize, normalize and summary run through prep and bake", {
@@ -22,7 +22,7 @@ test_that("read, resize, normalize and summary run through prep and bake", {
   expect_s3_class(trained$path, "imagerecipes_image")
   expect_identical(nrow(baked), 3L)
   expect_identical(is.na(baked$path), c(FALSE, TRUE, TRUE))
-  expect_identical(is.na(baked$path_mean_r), c(FALSE, TRUE, TRUE))
+  expect_identical(is.na(baked$path_r_mean), c(FALSE, TRUE, TRUE))
 })
 
 test_that("a path column that prep() turned into a factor is accepted", {
@@ -55,7 +55,7 @@ test_that("extraction alone never materializes pixels", {
 
   prepped <- recipe(y ~ path, data = dat) |>
     step_image_read(path) |>
-    step_image_summary(path) |>
+    step_image_summary(path, keep_original_cols = TRUE) |>
     prep()
 
   expect_identical(
@@ -91,13 +91,13 @@ test_that("extraction steps apply the recorded normalization", {
     step_image_read(path) |>
     step_image_resize(path, width = 8, height = 8) |>
     step_image_normalize(path) |>
-    step_image_summary(path) |>
+    step_image_summary(path, stats = "mean") |>
     prep() |>
     bake(new_data = NULL)
 
-  expect_equal(mean(out$path_mean_r), 0, tolerance = 1e-8)
-  expect_equal(mean(out$path_mean_g), 0, tolerance = 1e-8)
-  expect_equal(out$path_mean_b, rep(0, 4), tolerance = 1e-8)
+  expect_equal(mean(out$path_r_mean), 0, tolerance = 1e-8)
+  expect_equal(mean(out$path_g_mean), 0, tolerance = 1e-8)
+  expect_equal(out$path_b_mean, rep(0, 4), tolerance = 1e-8)
 })
 
 test_that("image vectors with different normalizations do not combine", {

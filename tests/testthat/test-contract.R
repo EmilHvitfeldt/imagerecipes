@@ -360,17 +360,13 @@ test_that("a recipe composites alpha onto the background argument", {
   path <- local_rgba_file()
   rec <- recipes::recipe(~path, data = tibble::tibble(path = path)) |>
     step_image_read(path) |>
-    step_image_summary(
-      path,
-      background = "black",
-      keep_original_cols = FALSE
-    ) |>
+    step_image_summary(path, stats = "mean", background = "black") |>
     recipes::prep()
 
   baked <- recipes::bake(rec, new_data = NULL)
 
-  expect_equal(baked$path_mean_r, 0.5, tolerance = 0.01)
-  expect_identical(baked$path_mean_g, 0)
+  expect_equal(baked$path_r_mean, 0.5, tolerance = 0.01)
+  expect_identical(baked$path_g_mean, 0)
 })
 
 test_that("the step background must be a color", {
@@ -408,13 +404,13 @@ test_that("a color recipe coerces grayscale images when baked", {
   rec <- recipes::recipe(~path, data = tibble::tibble(path = color)) |>
     step_image_read(path) |>
     step_image_resize(path, width = 4, height = 4) |>
-    step_image_summary(path, keep_original_cols = FALSE) |>
+    step_image_summary(path, stats = "mean") |>
     recipes::prep()
 
   baked <- recipes::bake(rec, new_data = tibble::tibble(path = gray))
 
-  expect_named(baked, c("path_mean_r", "path_mean_g", "path_mean_b"))
-  expect_identical(baked$path_mean_r, baked$path_mean_b)
+  expect_named(baked, c("path_r_mean", "path_g_mean", "path_b_mean"))
+  expect_identical(baked$path_r_mean, baked$path_b_mean)
   expect_identical(
     rec$steps[[2]]$contracts$path$channels,
     3L
@@ -427,14 +423,14 @@ test_that("a grayscale recipe coerces color images when baked", {
   rec <- recipes::recipe(~path, data = tibble::tibble(path = gray)) |>
     step_image_read(path) |>
     step_image_resize(path, width = 4, height = 4) |>
-    step_image_summary(path, keep_original_cols = FALSE) |>
+    step_image_summary(path, stats = "mean") |>
     recipes::prep()
 
   baked <- recipes::bake(rec, new_data = tibble::tibble(path = color))
 
-  expect_named(baked, "path_mean_gray")
+  expect_named(baked, "path_gray_mean")
   expect_identical(nrow(baked), 2L)
-  expect_false(anyNA(baked$path_mean_gray))
+  expect_false(anyNA(baked$path_gray_mean))
 })
 
 test_that("normalization has one constant per channel of the contract", {
