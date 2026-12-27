@@ -155,3 +155,57 @@ local_pixels_channels <- function(channels, height = 2, width = 3) {
     dim = c(height, width, channels)
   )
 }
+
+# A 4 x 2 JPEG (width x height) with a blue pixel in the top left corner and an
+# EXIF orientation flag of 6 (rotate 90 degrees clockwise). Decoded with
+# orient = TRUE it is 2 x 4, and without it 4 x 2.
+local_exif_file <- function(env = parent.frame()) {
+  path <- withr::local_tempfile(fileext = ".jpg", .local_envir = env)
+  img <- magick::image_blank(4, 2, color = "red")
+  img <- magick::image_composite(
+    img,
+    magick::image_blank(1, 1, color = "blue"),
+    offset = "+0+0"
+  )
+  jpg <- magick::image_write(img, format = "jpeg")
+  exif <- as.raw(c(
+    0xFF,
+    0xE1,
+    0x00,
+    0x22,
+    0x45,
+    0x78,
+    0x69,
+    0x66,
+    0x00,
+    0x00,
+    0x49,
+    0x49,
+    0x2A,
+    0x00,
+    0x08,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x00,
+    0x12,
+    0x01,
+    0x03,
+    0x00,
+    0x01,
+    0x00,
+    0x00,
+    0x00,
+    0x06,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00
+  ))
+  writeBin(c(jpg[1:2], exif, jpg[-(1:2)]), path)
+  path
+}

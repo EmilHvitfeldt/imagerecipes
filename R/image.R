@@ -3,7 +3,8 @@
 #' An `image` vector holds one element per row of a data frame. Each element
 #' is one of:
 #'
-#' * A reference: a file path. Nothing is decoded.
+#' * A reference: a file path. Nothing is decoded. A reference can carry decode
+#'   options (`mode`, `orient` and `size`), set by [step_image_read()].
 #' * Pixels: an array with dimensions `height x width x channels`, stored at its
 #'   native depth. 8-bit images are `raw`, 16-bit images are `integer`, and
 #'   `double` is only used for float sources, where the values are already on
@@ -28,6 +29,9 @@
 #'   An alpha channel is composited onto a background, white by default. Steps
 #'   have a `background` argument to change it. Use [image_contract()] to make
 #'   a column consistent.
+#' * The EXIF orientation flag is applied by default, so a portrait photo
+#'   stored sideways is decoded upright. Use `image_ref(orient = FALSE)` or
+#'   `step_image_read(orient = FALSE)` to turn this off.
 #' * CMYK and other color spaces are converted to sRGB. The conversion is lossy.
 #' * Palette (indexed) images are expanded to RGB.
 #' * 16-bit images are kept as 16-bit `integer`. Sources that are not 16-bit
@@ -44,6 +48,10 @@
 #'   of pixels, a list whose elements are `NULL`, a path, or a 3D array, or an
 #'   image vector, which is returned unchanged. For
 #'   `image_array()` and `is_image()`, an image vector or any object.
+#' @param orient A logical. Should the EXIF orientation flag of a file be
+#'   applied when it is decoded? Defaults to `TRUE`, which can swap the height
+#'   and width of the decoded pixels. Use `FALSE` to decode the stored pixels
+#'   as they are. `as_image()` always uses the default.
 #' @param ... Not used.
 #'
 #' @return `image_ref()` and `as_image()` return an `imagerecipes_image`
@@ -171,10 +179,49 @@ check_pixels <- function(x, arg = "x", call = rlang::caller_env()) {
 
 #' @rdname image
 #' @export
-image_ref <- function(x) {
+image_ref <- function(x, orient = TRUE) {
+  check_bool(orient, arg = "orient")
+  new_refs(x, orient = orient)
+}
+
+# References with decode options. The options are only attached when they differ
+# from the defaults that `image_decode_one()` assumes, so plain references stay
+# plain paths.
+new_refs <- function(x, mode = "asis", orient = TRUE, size = NULL) {
   x <- as.character(x)
+  opts <- decode_options(mode, orient, size)
   # vctrs treats NULL as the missing element of a list vector
-  new_image(purrr::map(x, \(p) if (is.na(p)) NULL else p))
+  new_image(purrr::map(x, \(p) {
+    if (is.na(p)) {
+      return(NULL)
+    }
+    if (is.null(opts)) {
+      return(p)
+    }
+    structure(p, decode = opts)
+  }))
+}
+
+# The decode options of a reference, with defaults filled in.
+ref_options <- function(el) {
+  opts <- attr(el, "decode", exact = TRUE)
+  list(
+    mode = opts$mode %||% "asis",
+    orient = opts$orient %||% TRUE,
+    size = opts$size
+  )
+}
+
+# NULL when every option is at its default.
+decode_options <- function(mode, orient, size) {
+  if (identical(mode, "asis") && isTRUE(orient) && is.null(size)) {
+    return(NULL)
+  }
+  list(mode = mode, orient = orient, size = size)
+}
+
+ref_path <- function(el) {
+  as.vector(el)
 }
 
 #' @rdname image
@@ -385,36 +432,27 @@ obj_print_header.imagerecipes_image <- function(x, ...) {
 
 # Returns pixels at native depth with dim c(height, width, channels), or NULL
 # when the file cannot be read. Pixels pass through untouched. This is the one
-# decode function every step uses. Grayscale files give one channel and all
-# others give three, with any alpha channel composited onto `background`.
+# decode function every step uses. For a reference, the decode options it
+# carries apply (see `step_image_read()`). With `mode = "asis"`, grayscale files
+# give one channel and all others give three. In every mode, any alpha channel
+# is composited onto `background`.
 image_decode_one <- function(el, background = "white") {
   if (!is.character(el)) {
     return(el)
   }
+  opts <- ref_options(el)
+  path <- ref_path(el)
   out <- tryCatch(
     {
-      img <- magick::image_read(el)
+      img <- magick::image_read(path)
       if (length(img) > 1L) {
         cli::cli_warn(
-          "{.file {basename(el)}} has {length(img)} frames. Using the first."
+          "{.file {basename(path)}} has {length(img)} frames. Using the first."
         )
       }
-      img <- flatten_alpha(img[1], background)
-      if (is_gray_image(img)) {
-        channels <- 1L
-        img <- magick::image_convert(
-          img,
-          colorspace = "Gray",
-          type = "Grayscale"
-        )
-      } else {
-        channels <- 3L
-        img <- magick::image_convert(
-          img,
-          colorspace = "sRGB",
-          type = "TrueColor"
-        )
-      }
+      prepared <- prepare_magick(img[1], opts, background)
+      img <- prepared$img
+      channels <- prepared$channels
       info <- magick::image_info(img)
       px <- decode_rgb_bytes(
         magick::image_write(
@@ -426,12 +464,40 @@ image_decode_one <- function(el, background = "white") {
         height = info$height,
         channels = channels
       )
-      attr(px, "path") <- el
+      attr(px, "path") <- path
       px
     },
     error = \(e) NULL
   )
   out
+}
+
+# Applies orientation, size, alpha and the channel policy to one magick frame.
+# Alpha is flattened before resizing so transparent pixels don't bleed into the
+# edges. Returns the image, either Gray or sRGB TrueColor, and its channel count.
+prepare_magick <- function(img, opts, background) {
+  if (opts$orient) {
+    img <- magick::image_orient(img)
+  }
+  img <- flatten_alpha(img, background)
+  if (!is.null(opts$size)) {
+    img <- magick::image_resize(
+      img,
+      paste0(opts$size[[1]], "x", opts$size[[2]], "!")
+    )
+  }
+  gray <- switch(
+    opts$mode,
+    gray = TRUE,
+    rgb = FALSE,
+    is_gray_image(img)
+  )
+  if (gray) {
+    img <- magick::image_convert(img, colorspace = "Gray", type = "Grayscale")
+  } else {
+    img <- magick::image_convert(img, colorspace = "sRGB", type = "TrueColor")
+  }
+  list(img = img, channels = if (gray) 1L else 3L)
 }
 
 is_gray_image <- function(img) {

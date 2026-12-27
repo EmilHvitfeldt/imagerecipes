@@ -1,95 +1,6 @@
-# SPIKE: throwaway prototypes of the four step kinds, used to test the `image`
-# class inside recipes. To be replaced by the real steps (step 2 and 3 of the
-# sequencing in the plan) and deleted.
-
-# Creation ---------------------------------------------------------------------
-
-#' Read images from file paths
-#'
-#' `step_image_read()` creates a recipe step that turns a column of file
-#' paths into an `image` column. The files are not decoded: each element is a
-#' reference to the file, and pixels are only read by later steps.
-#'
-#' A path that is missing or can't be read does not cause an error. It gives
-#' a missing image for that row.
-#'
-#' @param recipe A recipe object. The step will be added to the sequence of
-#'   operations for this recipe.
-#' @param ... One or more selector functions to choose which variables are
-#'   affected by the step. See [recipes::selections()] for more details.
-#' @param role For model terms created by this step, what analysis role should
-#'   they be assigned? Steps that modify columns in place use `NA`.
-#' @param trained A logical to indicate if the quantities for preprocessing
-#'   have been estimated.
-#' @param columns A character string of the selected variable names. This
-#'   field is a placeholder and will be populated once [recipes::prep()] is
-#'   used.
-#' @param skip A logical. Should the step be skipped when the recipe is baked
-#'   by [recipes::bake()]?
-#' @param id A character string that is unique to this step to identify it.
-#' @return An updated version of `recipe` with the new step added to the
-#'   sequence of any existing operations.
-#' @family image steps
-#' @export
-step_image_read <- function(
-  recipe,
-  ...,
-  role = NA,
-  trained = FALSE,
-  columns = NULL,
-  skip = FALSE,
-  id = rand_id("image_read")
-) {
-  add_step(
-    recipe,
-    step_image_read_new(
-      terms = enquos(...),
-      role = role,
-      trained = trained,
-      columns = columns,
-      skip = skip,
-      id = id
-    )
-  )
-}
-
-step_image_read_new <- function(terms, role, trained, columns, skip, id) {
-  step(
-    subclass = "image_read",
-    terms = terms,
-    role = role,
-    trained = trained,
-    columns = columns,
-    skip = skip,
-    id = id
-  )
-}
-
-#' @export
-prep.step_image_read <- function(x, training, info = NULL, ...) {
-  col_names <- recipes_eval_select(x$terms, training, info)
-  # prep() turns strings into factors by default (strings_as_factors = TRUE),
-  # so the path column arrives as a factor and must be accepted.
-  recipes::check_type(training[, col_names], types = c("string", "factor"))
-  step_image_read_new(
-    terms = x$terms,
-    role = x$role,
-    trained = TRUE,
-    columns = col_names,
-    skip = x$skip,
-    id = x$id
-  )
-}
-
-#' @export
-bake.step_image_read <- function(object, new_data, ...) {
-  col_names <- object$columns
-  check_new_data(col_names, object, new_data)
-  for (col in col_names) {
-    new_data[[col]] <- image_ref(new_data[[col]])
-  }
-  new_data
-}
+# SPIKE: throwaway prototypes of the transform and extraction steps, used to
+# test the `image` class inside recipes. To be replaced by the real steps (#8,
+# #9 and #10) and deleted.
 
 # Transform --------------------------------------------------------------------
 
@@ -342,7 +253,7 @@ prep.step_image_normalize <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
   check_background(x$background, arg = "background")
   contracts <- image_contracts(training, col_names, x$background)
-  stats <- lapply(col_names, \(col) {
+  stats <- purrr::map(col_names, \(col) {
     # Stream one image at a time, keep running sums per channel.
     sums <- map_contract(
       training[[col]],

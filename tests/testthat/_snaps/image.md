@@ -1,3 +1,11 @@
+# image_ref(orient = FALSE) decodes without the EXIF orientation
+
+    Code
+      image_ref(path, orient = NA)
+    Condition
+      Error in `image_ref()`:
+      ! `orient` must be `TRUE` or `FALSE`, not `NA`.
+
 # new_image() validates norm
 
     Code

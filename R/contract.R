@@ -202,7 +202,10 @@ image_header <- function(el, background) {
     return(NULL)
   }
   if (is.character(el)) {
-    return(tryCatch(file_header(el, background), error = \(e) NULL))
+    return(tryCatch(
+      file_header(ref_path(el), background, ref_options(el)),
+      error = \(e) NULL
+    ))
   }
   d <- dim(el)
   list(
@@ -213,17 +216,29 @@ image_header <- function(el, background) {
   )
 }
 
-file_header <- function(path, background) {
+file_header <- function(path, background, opts = ref_options(path)) {
   img <- magick::image_read(path)[1]
+  if (opts$orient) {
+    img <- magick::image_orient(img)
+  }
   info <- magick::image_info(img)
+  size <- c(info$height, info$width)
+  if (!is.null(opts$size)) {
+    size <- c(opts$size[[2]], opts$size[[1]])
+  }
   gray <- is_gray_image(img)
   gray_result <- gray && (!isTRUE(info$matte) || is_gray_color(background))
-  channels <- if (gray_result) 1L else 3L
+  channels <- switch(
+    opts$mode,
+    gray = 1L,
+    rgb = 3L,
+    if (gray_result) 1L else 3L
+  )
   list(
     channels = channels,
     raw_channels = channels,
     depth = NA_character_,
-    size = c(info$height, info$width)
+    size = size
   )
 }
 
@@ -480,7 +495,7 @@ modal <- function(x) {
 
 # Contracts of the selected columns of a training set.
 image_contracts <- function(training, col_names, background = "white") {
-  contracts <- lapply(col_names, \(col) {
+  contracts <- purrr::map(col_names, \(col) {
     image_contract(training[[col]], background = background, arg = col)
   })
   names(contracts) <- col_names

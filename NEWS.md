@@ -2,4 +2,8 @@
 
 * Added `image_contract()` and `check_image_contract()`. A step now records the contract of each image column when it is prepped (channels, bit depth and optionally size), and baking coerces new images to it instead of erroring: grayscale is replicated to color, color is converted to grayscale, alpha is composited onto a background, and depth is rescaled. Steps have a `background` argument for the color alpha is composited onto (white by default), and `coercion = "warn"` gives a warning when images are coerced. Images that can't be coerced error with class `imagerecipes_contract_mismatch` (#5).
 
+* Files are now decoded with their EXIF orientation applied by default, so references from `image_ref()` and `as_image()` give the rotated pixels and swapped height and width for rotated files (#7).
+
 * Grayscale files are now decoded to one channel instead of three, and an alpha channel is composited onto the background instead of dropped (#5).
+
+* `step_image_read()` is now the real step, replacing the spike. It has the arguments `mode` (`"asis"`, `"rgb"` or `"gray"`), `orient` to apply the EXIF orientation flag when a file is decoded, `size` to resize at decode, and `on_error` (`"na"` or `"error"`). A path that is `NA`, missing or can't be read gives a missing image. It also gained `print()` and `tidy()` methods (#7).

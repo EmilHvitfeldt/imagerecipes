@@ -8,7 +8,7 @@
 \alias{image_array}
 \title{Image vectors}
 \usage{
-image_ref(x)
+image_ref(x, orient = TRUE)
 
 as_image(x, ...)
 
@@ -23,6 +23,11 @@ of pixels, a list whose elements are \code{NULL}, a path, or a 3D array, or an
 image vector, which is returned unchanged. For
 \code{image_array()} and \code{is_image()}, an image vector or any object.}
 
+\item{orient}{A logical. Should the EXIF orientation flag of a file be
+applied when it is decoded? Defaults to \code{TRUE}, which can swap the height
+and width of the decoded pixels. Use \code{FALSE} to decode the stored pixels
+as they are. \code{as_image()} always uses the default.}
+
 \item{...}{Not used.}
 }
 \value{
@@ -36,7 +41,8 @@ is one of:
 }
 \details{
 \itemize{
-\item A reference: a file path. Nothing is decoded.
+\item A reference: a file path. Nothing is decoded. A reference can carry decode
+options (\code{mode}, \code{orient} and \code{size}), set by \code{\link[=step_image_read]{step_image_read()}}.
 \item Pixels: an array with dimensions \verb{height x width x channels}, stored at its
 native depth. 8-bit images are \code{raw}, 16-bit images are \code{integer}, and
 \code{double} is only used for float sources, where the values are already on
@@ -70,6 +76,9 @@ rules apply:
 An alpha channel is composited onto a background, white by default. Steps
 have a \code{background} argument to change it. Use \code{\link[=image_contract]{image_contract()}} to make
 a column consistent.
+\item The EXIF orientation flag is applied by default, so a portrait photo
+stored sideways is decoded upright. Use \code{image_ref(orient = FALSE)} or
+\code{step_image_read(orient = FALSE)} to turn this off.
 \item CMYK and other color spaces are converted to sRGB. The conversion is lossy.
 \item Palette (indexed) images are expanded to RGB.
 \item 16-bit images are kept as 16-bit \code{integer}. Sources that are not 16-bit
