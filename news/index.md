@@ -38,3 +38,14 @@
   [`print()`](https://rdrr.io/r/base/print.html) and
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) methods
   ([\#7](https://github.com/EmilHvitfeldt/imagerecipes/issues/7)).
+
+- [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
+  is now the real step, replacing the spike. It computes the mean,
+  standard deviation, percentiles and entropy of each color channel,
+  chosen with `stats` and `probs`, and names the new columns
+  `<column>_<channel>_<feature>`, for example `path_r_mean`. A missing
+  image gives `NA` in every new column. `keep_original_cols` now
+  defaults to `FALSE`, and the step gained
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) methods
+  ([\#8](https://github.com/EmilHvitfeldt/imagerecipes/issues/8)).

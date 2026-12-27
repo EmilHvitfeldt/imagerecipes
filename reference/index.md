@@ -30,4 +30,5 @@
 - [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md)
   : Resize images
 - [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
-  : Mean color of images
+  [`tidy(`*`<step_image_summary>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
+  : Summary statistics of image channels
