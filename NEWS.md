@@ -7,3 +7,5 @@
 * Grayscale files are now decoded to one channel instead of three, and an alpha channel is composited onto the background instead of dropped (#5).
 
 * `step_image_read()` is now the real step, replacing the spike. It has the arguments `mode` (`"asis"`, `"rgb"` or `"gray"`), `orient` to apply the EXIF orientation flag when a file is decoded, `size` to resize at decode, and `on_error` (`"na"` or `"error"`). A path that is `NA`, missing or can't be read gives a missing image. It also gained `print()` and `tidy()` methods (#7).
+
+* `step_image_summary()` is now the real step, replacing the spike. It computes the mean, standard deviation, percentiles and entropy of each color channel, chosen with `stats` and `probs`, and names the new columns `<column>_<channel>_<feature>`, for example `path_r_mean`. A missing image gives `NA` in every new column. `keep_original_cols` now defaults to `FALSE`, and the step gained `print()` and `tidy()` methods (#8).
