@@ -288,6 +288,8 @@ test_that("tidy() lists the features before and after prep()", {
   )
 })
 
+# Infrastructure ---------------------------------------------------------------
+
 test_that("printing", {
   dat <- tibble::tibble(
     img = as_image(list(local_pixels_channels(1))),
@@ -299,7 +301,26 @@ test_that("printing", {
   expect_snapshot(prep(rec))
 })
 
-# Infrastructure ---------------------------------------------------------------
+test_that("empty printing", {
+  dat <- tibble::tibble(
+    img = as_image(list(local_pixels_channels(1))),
+    y = 1L
+  )
+  rec <- recipe(y ~ img, data = dat) |> step_image_summary()
+
+  expect_snapshot(rec)
+  expect_snapshot(prep(rec))
+})
+
+test_that("required_pkgs() lists magick", {
+  rec <- recipe(~path, data = tibble::tibble(path = "a.png")) |>
+    step_image_summary(path)
+
+  expect_identical(
+    required_pkgs(rec$steps[[1]]),
+    c("imagerecipes", "magick")
+  )
+})
 
 test_that("empty selection prep() and bake() adjust the data", {
   dat <- tibble::tibble(
@@ -337,15 +358,18 @@ test_that("bake() errors when a needed column is missing", {
   expect_snapshot(bake(rec, new_data = dat[, "y"]), error = TRUE)
 })
 
-test_that("0-row data works", {
+test_that("0 and 1 rows data work in bake method", {
   px <- local_pixels_channels(3)
   dat <- tibble::tibble(img = as_image(list(px)), y = 1L)
   rec <- recipe(y ~ img, data = dat) |>
     step_image_summary(img) |>
     prep()
 
-  res <- bake(rec, new_data = dat[0, ])
+  res0 <- bake(rec, new_data = dat[0, ])
+  res1 <- bake(rec, new_data = dat[1, ])
 
-  expect_identical(nrow(res), 0L)
-  expect_identical(ncol(res), 19L)
+  expect_identical(nrow(res0), 0L)
+  expect_identical(ncol(res0), 19L)
+  expect_identical(nrow(res1), 1L)
+  expect_identical(ncol(res1), 19L)
 })
