@@ -16,10 +16,12 @@
 #' they came from a file.
 #'
 #' A vector can also carry a `norm` field with normalization constants: a list
-#' with per-channel `mean` and `sd`. The constants are recorded by
-#' normalization steps and applied at use time, never to the stored pixels, so
-#' the column stays at native depth. Combining image vectors with different
-#' `norm` fields is an error.
+#' with per-channel `mean` and `sd`, or `list(per_image = TRUE)` to standardize
+#' each image by its own channel means and standard deviations. The constants
+#' are recorded by [step_image_normalize()] and applied at use time, never to
+#' the stored pixels, so the column stays at native depth. A channel with a
+#' standard deviation below `1e-6` is centered but not scaled. Combining image
+#' vectors with different `norm` fields is an error.
 #'
 #' @section Decoding:
 #' Files are decoded with magick, one image at a time, and the following
@@ -105,6 +107,9 @@ check_norm <- function(norm, arg, call = rlang::caller_env()) {
       call = call
     )
   }
+  if (isTRUE(norm$per_image)) {
+    return(invisible(NULL))
+  }
   absent <- setdiff(c("mean", "sd"), names(norm))
   if (length(absent) > 0) {
     cli::cli_abort(
@@ -141,10 +146,26 @@ format_norm <- function(norm) {
   if (is.null(norm)) {
     return("none")
   }
+  if (isTRUE(norm$per_image)) {
+    return("per image")
+  }
   style <- list("vec-sep" = ", ", "vec-sep2" = ", ", "vec-last" = ", ")
   means <- cli::cli_vec(round(norm$mean, 3), style)
   sds <- cli::cli_vec(round(norm$sd, 3), style)
   cli::format_inline("mean = ({means}), sd = ({sds})")
+}
+
+# Population standard deviation of each column of a pixels-by-channels matrix.
+population_sd <- function(m) {
+  centered <- sweep(m, 2, colMeans(m), "-")
+  sqrt(colMeans(centered^2))
+}
+
+# A channel whose standard deviation is below the tolerance is constant, so it is
+# centered but not scaled.
+safe_sd <- function(sd, tolerance = 1e-6) {
+  sd[!is.na(sd) & sd < tolerance] <- 1
+  sd
 }
 
 check_pixels <- function(x, arg = "x", call = rlang::caller_env()) {
@@ -566,15 +587,18 @@ pixels_for_use <- function(px, norm = NULL, call = rlang::caller_env()) {
     return(px)
   }
   d <- dim(px)
+  m <- matrix(px, ncol = d[3])
+  if (isTRUE(norm$per_image)) {
+    norm <- list(mean = colMeans(m), sd = population_sd(m))
+  }
   if (length(norm$mean) != d[3]) {
     cli::cli_abort(
       "The normalization has {length(norm$mean)} channel{?s}, but the image has {d[3]}.",
       call = call
     )
   }
-  m <- matrix(px, ncol = d[3])
   m <- sweep(m, 2, norm$mean, "-")
-  m <- sweep(m, 2, norm$sd, "/")
+  m <- sweep(m, 2, safe_sd(norm$sd), "/")
   out <- array(m, dim = d)
   attr(out, "path") <- attr(px, "path")
   out
