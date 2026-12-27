@@ -30,7 +30,7 @@
 #' @family example data
 #' @examples
 #' fashion <- image_example_data("fashion")
-#' fashion
+#' table(fashion$label)
 #' image_plot(fashion$path, labels = fashion$label, ncol = 10, max = 50)
 #'
 #' rec <- recipe(~path, data = fashion) |>
@@ -81,13 +81,19 @@ NULL
 #' @family example data
 #' @examples
 #' nature <- image_example_data("nature")
-#' nature
+#' table(nature$label)
 #' image_plot(nature$path, labels = nature$label, ncol = 6, max = 24)
 #'
 #' # Resize to the same size, padding instead of stretching
 #' rec <- recipe(~path, data = nature) |>
 #'   step_image_read(path) |>
-#'   step_image_resize(path, width = 64, height = 64, fit = "pad")
+#'   step_image_resize(
+#'     path,
+#'     width = 64,
+#'     height = 64,
+#'     fit = "pad",
+#'     background = "grey70"
+#'   )
 #' resized <- bake(prep(rec), new_data = NULL)
 #' image_plot(resized$path, labels = nature$label, ncol = 6, max = 24)
 #' @name image_example_nature
@@ -129,7 +135,7 @@ NULL
 #' @family example data
 #' @examples
 #' tiles <- image_example_data("tiles")
-#' tiles
+#' table(tiles$label)
 #' image_plot(tiles$path, labels = tiles$label, ncol = 10, max = 50)
 #'
 #' rec <- recipe(~path, data = tiles) |>
@@ -174,7 +180,7 @@ NULL
 #' @family example data
 #' @examples
 #' sprites <- image_example_data("sprites")
-#' sprites
+#' table(sprites$label)
 #' image_plot(sprites$path, labels = sprites$label, ncol = 5, max = 20)
 #'
 #' # Transparent pixels are drawn on the background
@@ -229,7 +235,7 @@ NULL
 #' @family example data
 #' @examples
 #' leaves <- image_example_data("leaves")
-#' leaves
+#' table(leaves$label)
 #' image_plot(leaves$path, labels = leaves$label, ncol = 4, max = 8)
 #'
 #' rec <- recipe(label ~ path, data = leaves) |>

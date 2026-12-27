@@ -2,6 +2,10 @@
 
 * Added `image_contract()` and `check_image_contract()`. A step now records the contract of each image column when it is prepped (channels, bit depth and optionally size), and baking coerces new images to it instead of erroring: grayscale is replicated to color, color is converted to grayscale, alpha is composited onto a background, and depth is rescaled. Steps have a `background` argument for the color alpha is composited onto (white by default), and `coercion = "warn"` gives a warning when images are coerced. Images that can't be coerced error with class `imagerecipes_contract_mismatch` (#5).
 
+* Added `image_example_data()` and `image_example_path()`, and small example image sets to use in examples and tests: `"fashion"` (grayscale), `"leaves"`, `"nature"` (photos of different sizes), `"sprites"` (with an alpha channel) and `"tiles"`. Each set is a few images of a permissively licensed (MIT or CC0) data set, and has a help topic with its source, license and selection (#51).
+
+* Added `image_plot()` to draw images in a grid with base graphics, from file paths, an image column or pixel arrays (#51).
+
 * Files are now decoded with their EXIF orientation applied by default, so references from `image_ref()` and `as_image()` give the rotated pixels and swapped height and width for rotated files (#7).
 
 * Grayscale files are now decoded to one channel instead of three, and an alpha channel is composited onto the background instead of dropped (#5).

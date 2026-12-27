@@ -37,7 +37,7 @@ source of the package.
 
 \examples{
 fashion <- image_example_data("fashion")
-fashion
+table(fashion$label)
 image_plot(fashion$path, labels = fashion$label, ncol = 10, max = 50)
 
 rec <- recipe(~path, data = fashion) |>

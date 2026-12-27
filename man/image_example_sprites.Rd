@@ -41,7 +41,7 @@ resizing or re-encoding. The name of each file in the pack is in
 
 \examples{
 sprites <- image_example_data("sprites")
-sprites
+table(sprites$label)
 image_plot(sprites$path, labels = sprites$label, ncol = 5, max = 20)
 
 # Transparent pixels are drawn on the background

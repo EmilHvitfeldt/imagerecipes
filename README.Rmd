@@ -42,15 +42,39 @@ pak::pak("EmilHvitfeldt/imagerecipes")
 library(imagerecipes)
 library(recipes)
 
-path <- tempfile(fileext = ".png")
-magick::image_write(magick::image_blank(64, 48, "steelblue"), path)
-df <- data.frame(path = path)
+nature <- image_example_data("nature")
+table(nature$label)
+```
 
-rec <- recipe(~path, data = df) |>
+The package ships small example sets of images, see `?image_example_data`. `image_plot()` shows images in a grid.
+
+```{r}
+#| label: nature-plot
+#| fig.height: 5
+image_plot(nature$path, labels = nature$label, ncol = 6, max = 24)
+```
+
+Read the files, and resize them to the same size, padding the short side with grey:
+
+```{r}
+rec <- recipe(label ~ path, data = nature) |>
   step_image_read(path) |>
-  step_image_resize(path, width = 16, height = 16)
+  step_image_resize(
+    path,
+    width = 32,
+    height = 32,
+    fit = "pad",
+    background = "grey70"
+  )
 
-bake(prep(rec), new_data = NULL)
+resized <- bake(prep(rec), new_data = NULL)
+resized
+```
+
+```{r}
+#| label: resized-plot
+#| fig.height: 5
+image_plot(resized$path, labels = resized$label, ncol = 6, max = 24)
 ```
 
 ## Code of Conduct

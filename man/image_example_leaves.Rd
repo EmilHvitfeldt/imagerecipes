@@ -46,7 +46,7 @@ chosen photos from the 9.6 GB download.
 
 \examples{
 leaves <- image_example_data("leaves")
-leaves
+table(leaves$label)
 image_plot(leaves$path, labels = leaves$label, ncol = 4, max = 8)
 
 rec <- recipe(label ~ path, data = leaves) |>

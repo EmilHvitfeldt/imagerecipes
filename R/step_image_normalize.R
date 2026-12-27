@@ -66,12 +66,9 @@
 #' @examples
 #' library(recipes)
 #'
-#' paths <- tempfile(fileext = c(".png", ".png"))
-#' magick::image_write(magick::image_blank(8, 6, color = "tomato"), paths[[1]])
-#' magick::image_write(magick::image_blank(8, 6, color = "steelblue"), paths[[2]])
-#' dat <- data.frame(path = paths, y = 1:2)
+#' tiles <- image_example_data("tiles")
 #'
-#' rec <- recipe(y ~ path, data = dat) |>
+#' rec <- recipe(label ~ path, data = tiles) |>
 #'   step_image_read(path) |>
 #'   step_image_normalize(path)
 #'

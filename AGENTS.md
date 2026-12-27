@@ -104,7 +104,7 @@ There are three possible ways to run code, listed in rough order of desirability
   - Only use `expect_error()` or `expect_warning()` if the error or warning has a known class.
   - Generally, prefer `expect_snapshot(error = TRUE)` for errors and `expect_snapshot()` for warnings because these allow the user to review the full text of the output.
 - Avoid the `.package` argument to `local_mocked_bindings()`; this modifies the namespace of another package, which is not good practice. Instead create a mockable version of the function in the current package. See `?local_mocked_bindings` for more details.
-- Tests use small synthetic images built in `helper.R`, never files from the network.
+- Tests use small synthetic images built in `helper.R`, never files from the network. The example data in `inst/extdata` is only used in `test-example-data.R`, in one end-to-end test in `test-recipe-integration.R`, and in examples, not in the unit tests of steps.
 
 ### Documentation
 

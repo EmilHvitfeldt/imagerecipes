@@ -47,13 +47,19 @@ source of the package.
 
 \examples{
 nature <- image_example_data("nature")
-nature
+table(nature$label)
 image_plot(nature$path, labels = nature$label, ncol = 6, max = 24)
 
 # Resize to the same size, padding instead of stretching
 rec <- recipe(~path, data = nature) |>
   step_image_read(path) |>
-  step_image_resize(path, width = 64, height = 64, fit = "pad")
+  step_image_resize(
+    path,
+    width = 64,
+    height = 64,
+    fit = "pad",
+    background = "grey70"
+  )
 resized <- bake(prep(rec), new_data = NULL)
 image_plot(resized$path, labels = nature$label, ncol = 6, max = 24)
 }

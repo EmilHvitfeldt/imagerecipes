@@ -42,7 +42,7 @@ EuroSAT is in \code{sources.csv} next to the files. The set was built by
 
 \examples{
 tiles <- image_example_data("tiles")
-tiles
+table(tiles$label)
 image_plot(tiles$path, labels = tiles$label, ncol = 10, max = 50)
 
 rec <- recipe(~path, data = tiles) |>

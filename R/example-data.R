@@ -36,12 +36,12 @@
 #'
 #' @family example data
 #' @examples
-#' image_example_data("fashion")
-#'
-#' image_example_path("fashion")
-#'
 #' dat <- image_example_data("fashion")
+#' names(dat)
+#' table(dat$label)
 #' image_plot(dat$path[1:10], labels = dat$label[1:10])
+#'
+#' basename(image_example_path("fashion"))
 #' @name image_example_data
 NULL
 

@@ -106,3 +106,16 @@ test_that("missing images work with step_indicate_na() and step_naomit()", {
   expect_identical(bake(indicated, NULL)$na_ind_path, c(0L, 0L, 1L, 0L))
   expect_identical(nrow(bake(omitted, NULL)), 3L)
 })
+
+test_that("every example set runs through a recipe", {
+  for (name in example_sets()) {
+    dat <- image_example_data(name)
+    out <- recipe(label ~ path, data = dat) |>
+      step_image_read(path) |>
+      step_image_resize(path, width = 8, height = 8) |>
+      prep() |>
+      bake(new_data = NULL)
+    expect_identical(nrow(out), nrow(dat), label = name)
+    expect_identical(sum(is.na(out$path)), 0L, label = name)
+  }
+})

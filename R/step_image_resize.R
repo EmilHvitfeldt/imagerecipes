@@ -90,17 +90,23 @@
 #' @examples
 #' library(recipes)
 #'
-#' paths <- tempfile(fileext = c(".png", ".png"))
-#' magick::image_write(magick::image_blank(40, 30, color = "tomato"), paths[[1]])
-#' magick::image_write(magick::image_blank(20, 30, color = "steelblue"), paths[[2]])
-#' dat <- data.frame(path = c(paths, NA), y = 1:3)
+#' nature <- image_example_data("nature")
+#' image_plot(nature$path, labels = nature$label, ncol = 6, max = 24)
 #'
-#' rec <- recipe(y ~ path, data = dat) |>
+#' rec <- recipe(label ~ path, data = nature) |>
 #'   step_image_read(path) |>
-#'   step_image_resize(path, width = 16, height = 16, fit = "pad")
+#'   step_image_resize(
+#'     path,
+#'     width = 32,
+#'     height = 32,
+#'     fit = "pad",
+#'     background = "grey70"
+#'   )
 #'
-#' prep(rec) |>
+#' resized <- prep(rec) |>
 #'   bake(new_data = NULL)
+#' resized
+#' image_plot(resized$path, labels = resized$label, ncol = 6, max = 24)
 #' @export
 step_image_resize <- function(
   recipe,
