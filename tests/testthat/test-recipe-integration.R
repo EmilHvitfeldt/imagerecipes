@@ -1,7 +1,7 @@
-# SPIKE tests: the checklist from open question 1, run against the prototype
-# steps in R/spike-steps.R. Replaced by real step tests.
+# Recipes with several image steps, run through prep(), bake(), resampling and
+# serialization.
 
-make_spike_recipe <- function(data) {
+make_image_recipe <- function(data) {
   recipe(y ~ path, data = data) |>
     step_image_read(path) |>
     step_image_resize(all_image(), width = 24, height = 16) |>
@@ -15,7 +15,7 @@ test_that("read, resize, normalize and summary run through prep and bake", {
   broken <- local_broken_file()
   new <- tibble::tibble(path = c(paths[[1]], broken, NA), y = 1:3)
 
-  prepped <- prep(make_spike_recipe(dat))
+  prepped <- prep(make_image_recipe(dat))
   trained <- bake(prepped, new_data = NULL)
   baked <- bake(prepped, new_data = new)
 
@@ -64,57 +64,10 @@ test_that("extraction alone never materializes pixels", {
   )
 })
 
-test_that("normalization records constants and leaves storage untouched", {
-  paths <- local_image_files(3)
-  dat <- tibble::tibble(path = paths, y = 1:3)
-  read <- recipe(y ~ path, data = dat) |> step_image_read(path)
-
-  on_refs <- read |> step_image_normalize(path) |> prep()
-  on_pixels <- read |>
-    step_image_resize(path, width = 8, height = 8) |>
-    step_image_normalize(path) |>
-    prep()
-
-  expect_identical(
-    format(bake(on_refs, NULL)$path),
-    paste0("ref: img0", 1:3, ".png")
-  )
-  expect_all_equal(format(bake(on_pixels, NULL)$path), "px: 8x8x3 u8")
-  expect_named(image_norm(bake(on_pixels, NULL)$path), c("mean", "sd"))
-})
-
-test_that("extraction steps apply the recorded normalization", {
-  paths <- local_image_files(4)
-  dat <- tibble::tibble(path = paths, y = 1:4)
-
-  out <- recipe(y ~ path, data = dat) |>
-    step_image_read(path) |>
-    step_image_resize(path, width = 8, height = 8) |>
-    step_image_normalize(path) |>
-    step_image_summary(path, stats = "mean") |>
-    prep() |>
-    bake(new_data = NULL)
-
-  expect_equal(mean(out$path_r_mean), 0, tolerance = 1e-8)
-  expect_equal(mean(out$path_g_mean), 0, tolerance = 1e-8)
-  expect_equal(out$path_b_mean, rep(0, 4), tolerance = 1e-8)
-})
-
-test_that("image vectors with different normalizations do not combine", {
-  paths <- local_image_files(2)
-  a <- image_ref(paths[[1]])
-  b <- new_image(
-    vctrs::vec_data(a),
-    norm = list(mean = c(0, 0, 0), sd = c(1, 1, 1))
-  )
-
-  expect_snapshot(vctrs::vec_c(a, b), error = TRUE)
-})
-
 test_that("prepped recipes survive saveRDS()", {
   paths <- local_image_files(4)
   dat <- tibble::tibble(path = paths, y = 1:4)
-  prepped <- prep(make_spike_recipe(dat))
+  prepped <- prep(make_image_recipe(dat))
   file <- withr::local_tempfile(fileext = ".rds")
 
   saveRDS(prepped, file)
@@ -131,7 +84,7 @@ test_that("recipes work inside rsample resamples", {
   dat <- tibble::tibble(path = rep(paths, 3), y = seq_len(12))
 
   for (split in rsample::vfold_cv(dat, v = 3)$splits) {
-    prepped <- prep(make_spike_recipe(rsample::analysis(split)))
+    prepped <- prep(make_image_recipe(rsample::analysis(split)))
     out <- bake(prepped, rsample::assessment(split))
     expect_identical(nrow(out), nrow(rsample::assessment(split)))
   }
