@@ -3,6 +3,15 @@
 ## imagerecipes (development version)
 
 - Added
+  [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md),
+  a `dials` parameter for the target size of
+  [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md),
+  and a [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `width` and `height` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#11](https://github.com/EmilHvitfeldt/imagerecipes/issues/11)).
+
+- Added
   [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md)
   and
   [`check_image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).

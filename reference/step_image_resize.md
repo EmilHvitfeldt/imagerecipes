@@ -58,7 +58,10 @@ tidy(x, ...)
 - width, height:
 
   The width and height in pixels to resize to. Whole numbers of at
-  least 1. Both default to 32.
+  least 1. Both default to 32. Both can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html),
+  see
+  [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md).
 
 - fit:
 
@@ -122,6 +125,11 @@ of any existing operations. When you
 [`recipes::tidy()`](https://generics.r-lib.org/reference/tidy.html) this
 step, a tibble with columns `terms` (the image columns), `width`,
 `height`, `fit`, `interpolation`, `antialias` and `id`.
+
+## Details
+
+![One photo of a bird, the original and resized to 64 by 64 with fit
+distort, crop and pad.](figures/step-image-resize.png)
 
 ## Fit
 

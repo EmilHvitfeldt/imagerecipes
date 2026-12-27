@@ -76,6 +76,10 @@
 <h3 id="infrastructure-test-section">Infrastructure test section<a class="anchor" aria-label="anchor" href="#infrastructure-test-section"></a></h3>
 <p>Each step test file ends with a <code># Infrastructure ---</code> section. It contains only generic boilerplate tests that apply to every step equally (e.g. empty selection, printing, missing role columns). Tests that are specific to the behavior of a particular step, such as tunable parameter integration or edge cases in the step’s logic, must go above the Infrastructure line.</p>
 </div>
+<div class="section level3">
+<h3 id="figures">Figures<a class="anchor" aria-label="anchor" href="#figures"></a></h3>
+<p>Every step has a pre-rendered figure at <code>man/figures/&lt;step&gt;.png</code> (kebab case), built by <code>data-raw/figures.R</code> in the same PR that adds the step. The script documents the style: a strip of one photo, original first, then one cell for each variant worth comparing. Add a function for the step to <code>figures</code> and include the figure in the step documentation with <code>\if{html}{\figure{&lt;step&gt;.png}{options: alt='...'}}</code>. A step whose effect can’t be seen (for example an extraction step) gets an entry with a reason in <code>no_figure</code> instead. <code>tests/testthat/test-figures.R</code> fails for a step with neither.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="package-development">Package development<a class="anchor" aria-label="anchor" href="#package-development"></a></h2>

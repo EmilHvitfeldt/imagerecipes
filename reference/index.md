@@ -38,6 +38,11 @@
 - [`image_plot()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_plot.md)
   : Plot images in a grid
 
+## Tuning parameters
+
+- [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md)
+  : Image size
+
 ## Steps
 
 - [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
