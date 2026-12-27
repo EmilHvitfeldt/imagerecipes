@@ -39,7 +39,8 @@ they be assigned? Steps that modify columns in place use \code{NA}.}
 have been estimated.}
 
 \item{width, height}{The width and height in pixels to resize to. Whole
-numbers of at least 1. Both default to 32.}
+numbers of at least 1. Both default to 32. Both can be tuned with
+\code{\link[tune:tune]{tune::tune()}}, see \code{\link[=image_size]{image_size()}}.}
 
 \item{fit}{How to fit the image to the target size when the aspect ratios
 differ: \code{"distort"} (the default), \code{"crop"} or \code{"pad"}. See the Fit

@@ -30,6 +30,7 @@ S3method(tidy,step_image_normalize)
 S3method(tidy,step_image_read)
 S3method(tidy,step_image_resize)
 S3method(tidy,step_image_summary)
+S3method(tunable,step_image_resize)
 S3method(vctrs::obj_print_header,imagerecipes_image)
 S3method(vec_cast,imagerecipes_image.character)
 S3method(vec_cast,imagerecipes_image.imagerecipes_image)
@@ -48,6 +49,7 @@ export(image_example_data)
 export(image_example_path)
 export(image_plot)
 export(image_ref)
+export(image_size)
 export(is_image)
 export(step_image_normalize)
 export(step_image_read)
@@ -66,7 +68,8 @@ importFrom(recipes,
   required_pkgs,
   sel2char,
   step,
-  tidy
+  tidy,
+  tunable
 )
 importFrom(tibble,
   as_tibble,

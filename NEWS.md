@@ -1,5 +1,7 @@
 # imagerecipes (development version)
 
+* Added `image_size()`, a `dials` parameter for the target size of `step_image_resize()`, and a `tunable()` method so `width` and `height` can be tuned with `tune::tune()` (#11).
+
 * Added `image_contract()` and `check_image_contract()`. A step now records the contract of each image column when it is prepped (channels, bit depth and optionally size), and baking coerces new images to it instead of erroring: grayscale is replicated to color, color is converted to grayscale, alpha is composited onto a background, and depth is rescaled. Steps have a `background` argument for the color alpha is composited onto (white by default), and `coercion = "warn"` gives a warning when images are coerced. Images that can't be coerced error with class `imagerecipes_contract_mismatch` (#5).
 
 * Added `image_example_data()` and `image_example_path()`, and small example image sets to use in examples and tests: `"fashion"` (grayscale), `"leaves"`, `"nature"` (photos of different sizes), `"sprites"` (with an alpha channel) and `"tiles"`. Each set is a few images of a permissively licensed (MIT or CC0) data set, and has a help topic with its source, license and selection (#51).
