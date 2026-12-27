@@ -50,10 +50,10 @@ test_that("the merged moments equal the pooled moments", {
 test_that("a near-constant channel does not give NaN", {
   px <- array(0.1 + 1e-12 * seq_len(48), dim = c(4, 4, 3))
   dat <- tibble::tibble(img = as_image(list(px, px)), y = 1:2)
-  stats <- recipe(y ~ img, data = dat) |>
+  rec <- recipe(y ~ img, data = dat) |>
     step_image_normalize(img) |>
-    prep() |>
-    _$steps[[1]]$stats$img
+    prep()
+  stats <- rec$steps[[1]]$stats$img
 
   expect_false(anyNA(stats$sd))
   expect_all_equal(stats$sd, 1)
@@ -145,12 +145,11 @@ test_that("method = 'scale' records a neutral norm per channel", {
   gray <- tibble::tibble(img = as_image(list(local_pixels_channels(1))), y = 1)
   color <- tibble::tibble(img = as_image(list(local_pixels_channels(3))), y = 1)
   bake_norm <- function(dat) {
-    recipe(y ~ img, data = dat) |>
+    out <- recipe(y ~ img, data = dat) |>
       step_image_normalize(img, method = "scale") |>
       prep() |>
-      bake(NULL) |>
-      _$img |>
-      image_norm()
+      bake(NULL)
+    image_norm(out$img)
   }
 
   expect_identical(bake_norm(gray), list(mean = 0, sd = 1))
