@@ -253,7 +253,7 @@ prep.step_image_normalize <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
   check_background(x$background, arg = "background")
   contracts <- image_contracts(training, col_names, x$background)
-  stats <- lapply(col_names, \(col) {
+  stats <- purrr::map(col_names, \(col) {
     # Stream one image at a time, keep running sums per channel.
     sums <- map_contract(
       training[[col]],

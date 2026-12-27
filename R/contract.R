@@ -495,7 +495,7 @@ modal <- function(x) {
 
 # Contracts of the selected columns of a training set.
 image_contracts <- function(training, col_names, background = "white") {
-  contracts <- lapply(col_names, \(col) {
+  contracts <- purrr::map(col_names, \(col) {
     image_contract(training[[col]], background = background, arg = col)
   })
   names(contracts) <- col_names
