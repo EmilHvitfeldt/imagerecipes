@@ -344,9 +344,198 @@ build_sprites <- function(per_class = 4, seed = 51) {
   write_sources("sprites", sources)
 }
 
+# leaves -----------------------------------------------------------------------
+#
+# Beech leaf disease images from the USDA National Agricultural Library:
+# "Data from: Beech leaf disease symptom detection using deep learning and
+# computer vision tools", https://doi.org/10.15482/USDA.ADC/30850214.v1. CC0
+# (public domain) license. The images are labelled BLD (leaves with beech leaf
+# disease) and No_BLD.
+#
+# The data is one 9.6 GB zip file, so it is not downloaded. The central
+# directory of the zip and the 8 chosen files are read with HTTP range
+# requests, see `remote_zip_list()` and `remote_zip_get()`.
+#
+# 4 images of each of the 2 labels, drawn at random with a fixed seed: 2 with a
+# file name that starts with `DSC_` and 2 with `IMG_`, since the two groups are
+# different cameras and image sizes. The photos are several megabytes each, so
+# each one is turned upright with its EXIF orientation, resized to fit in 512 x
+# 512 pixels, stripped of all metadata (EXIF, so no location) and written as
+# JPEG with quality 80.
+
+build_leaves <- function(per_group = 2, seed = 51, size = 512, quality = 80) {
+  url <- "https://ndownloader.figshare.com/files/60816103"
+  entries <- remote_zip_list(url)
+  entries <- entries[grepl("[.]jpe?g$", entries$name, ignore.case = TRUE), ]
+  entries <- entries[order(entries$name, method = "radix"), ]
+  entries$label <- basename(dirname(entries$name))
+  entries$prefix <- sub("_.*$", "", basename(entries$name))
+  stopifnot(setequal(entries$label, c("BLD", "No_BLD")))
+  stopifnot(setequal(entries$prefix, c("DSC", "IMG")))
+
+  set.seed(seed)
+  dir <- new_set_dir("leaves")
+  sources <- NULL
+  for (label in c("BLD", "No_BLD")) {
+    for (prefix in c("DSC", "IMG")) {
+      pool <- which(entries$label == label & entries$prefix == prefix)
+      for (i in sort(pool[sample.int(length(pool), per_group)])) {
+        entry <- entries[i, ]
+        cached <- file.path(cache_dir, "leaves", basename(entry$name))
+        if (!file.exists(cached)) {
+          dir.create(dirname(cached), showWarnings = FALSE, recursive = TRUE)
+          writeBin(remote_zip_get(url, entry), cached)
+        }
+        img <- magick::image_orient(magick::image_read(cached))
+        source_size <- magick::image_info(img)
+        img <- magick::image_resize(img, paste0(size, "x", size))
+        img <- magick::image_strip(img)
+        file <- file.path(label, basename(entry$name))
+        dir.create(file.path(dir, label), showWarnings = FALSE)
+        magick::image_write(
+          img,
+          file.path(dir, file),
+          format = "jpeg",
+          quality = quality
+        )
+        sources <- rbind(
+          sources,
+          data.frame(
+            file = file,
+            original_file = entry$name,
+            source_width = source_size$width,
+            source_height = source_size$height
+          )
+        )
+      }
+    }
+  }
+  write_sources("leaves", sources)
+}
+
+# A minimal reader for a remote zip file (zip64 too), with HTTP range requests.
+# `range_get()` reads bytes `from` to `to` (inclusive). Some servers (figshare)
+# redirect to a signed link, which the curl package follows on every request.
+range_get <- function(url, from, to) {
+  handle <- curl::new_handle(range = sprintf("%.0f-%.0f", from, to))
+  res <- curl::curl_fetch_memory(url, handle)
+  stopifnot(res$status_code %in% c(200L, 206L))
+  res$content
+}
+
+remote_size <- function(url) {
+  res <- curl::curl_fetch_memory(url, curl::new_handle(range = "0-0"))
+  headers <- curl::parse_headers_list(res$headers)
+  as.numeric(sub("^.*/", "", headers[["content-range"]]))
+}
+
+# The `n` bytes of `bytes` from `pos` as a little-endian number.
+le <- function(bytes, pos, n) {
+  sum(as.numeric(bytes[pos + seq_len(n) - 1L]) * 256^(seq_len(n) - 1L))
+}
+
+# One row for each entry: name, compression method, sizes and the offset of its
+# local header.
+remote_zip_list <- function(url) {
+  size <- remote_size(url)
+  tail <- range_get(url, max(0, size - 65557), size - 1)
+  signature <- as.raw(c(0x50, 0x4b, 0x05, 0x06))
+  eocd <- NA
+  for (i in seq(length(tail) - 21, 1)) {
+    if (identical(tail[i:(i + 3)], signature)) {
+      eocd <- i
+      break
+    }
+  }
+  stopifnot(!is.na(eocd))
+  n_entries <- le(tail, eocd + 10, 2)
+  cd_size <- le(tail, eocd + 12, 4)
+  cd_offset <- le(tail, eocd + 16, 4)
+  if (cd_offset == 4294967295 || n_entries == 65535) {
+    # zip64: the sizes are in the zip64 end of central directory record
+    locator <- eocd - 20
+    stopifnot(le(tail, locator, 4) == 0x07064b50)
+    record_at <- le(tail, locator + 8, 8)
+    record <- range_get(url, record_at, record_at + 55)
+    stopifnot(le(record, 1, 4) == 0x06064b50)
+    n_entries <- le(record, 33, 8)
+    cd_size <- le(record, 41, 8)
+    cd_offset <- le(record, 49, 8)
+  }
+  cd <- range_get(url, cd_offset, cd_offset + cd_size - 1)
+  pos <- 1
+  rows <- vector("list", n_entries)
+  for (i in seq_len(n_entries)) {
+    stopifnot(le(cd, pos, 4) == 0x02014b50)
+    method <- le(cd, pos + 10, 2)
+    crc <- le(cd, pos + 16, 4)
+    csize <- le(cd, pos + 20, 4)
+    usize <- le(cd, pos + 24, 4)
+    name_length <- le(cd, pos + 28, 2)
+    extra_length <- le(cd, pos + 30, 2)
+    comment_length <- le(cd, pos + 32, 2)
+    offset <- le(cd, pos + 42, 4)
+    name <- rawToChar(cd[pos + 46 + seq_len(name_length) - 1L])
+    if (any(c(usize, csize, offset) == 4294967295)) {
+      extra <- cd[pos + 46 + name_length + seq_len(extra_length) - 1L]
+      p <- 1
+      while (p < extra_length) {
+        id <- le(extra, p, 2)
+        field_length <- le(extra, p + 2, 2)
+        if (id == 1) {
+          # the zip64 field only holds the values that did not fit in 4 bytes
+          at <- p + 4
+          if (usize == 4294967295) {
+            usize <- le(extra, at, 8)
+            at <- at + 8
+          }
+          if (csize == 4294967295) {
+            csize <- le(extra, at, 8)
+            at <- at + 8
+          }
+          if (offset == 4294967295) {
+            offset <- le(extra, at, 8)
+          }
+        }
+        p <- p + 4 + field_length
+      }
+    }
+    rows[[i]] <- data.frame(
+      name = name,
+      method = method,
+      crc = crc,
+      csize = csize,
+      usize = usize,
+      offset = offset
+    )
+    pos <- pos + 46 + name_length + extra_length + comment_length
+  }
+  do.call(rbind, rows)
+}
+
+# The bytes of one entry (a row of `remote_zip_list()`).
+remote_zip_get <- function(url, entry) {
+  header <- range_get(url, entry$offset, entry$offset + 29)
+  stopifnot(le(header, 1, 4) == 0x04034b50)
+  start <- entry$offset + 30 + le(header, 27, 2) + le(header, 29, 2)
+  data <- range_get(url, start, start + entry$csize - 1)
+  if (entry$method == 0) {
+    return(data)
+  }
+  stopifnot(entry$method == 8)
+  # raw deflate, wrapped as a gzip stream: a header, and a trailer with the
+  # CRC-32 and the size, both little-endian, that are in the zip directory
+  header <- as.raw(c(0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3))
+  trailer <- as.raw(c(
+    (entry$crc %/% 256^(0:3)) %% 256,
+    (entry$usize %% 2^32 %/% 256^(0:3)) %% 256
+  ))
+  memDecompress(c(header, data, trailer), type = "gzip")
+}
+
 # Run -------------------------------------------------------------------------
 
-sets_to_build <- c("sprites")
+sets_to_build <- c("leaves")
 
 for (set in sets_to_build) {
   get(paste0("build_", set))()

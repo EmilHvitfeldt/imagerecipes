@@ -21,6 +21,7 @@
 #' | Set | Images | Size | Channels | Labels |
 #' | --- | --- | --- | --- | --- |
 #' | `"fashion"` ([details][image_example_fashion]) | 50 | 26 KB | 1 (gray) | 10 |
+#' | `"leaves"` ([details][image_example_leaves]) | 8 | 230 KB | 3 (color) | 2 |
 #' | `"nature"` ([details][image_example_nature]) | 24 | 270 KB | 3 (color) | 4 |
 #' | `"sprites"` ([details][image_example_sprites]) | 20 | 32 KB | 4 (color with alpha) | 5 |
 #' | `"tiles"` ([details][image_example_tiles]) | 50 | 170 KB | 3 (color) | 10 |

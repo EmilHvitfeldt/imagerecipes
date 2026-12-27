@@ -44,6 +44,7 @@ Use \code{\link[=image_plot]{image_plot()}} to look at the images.
 Each set is a few images per label, so the package stays small.\tabular{lllll}{
    Set \tab Images \tab Size \tab Channels \tab Labels \cr
    \code{"fashion"} (\link[=image_example_fashion]{details}) \tab 50 \tab 26 KB \tab 1 (gray) \tab 10 \cr
+   \code{"leaves"} (\link[=image_example_leaves]{details}) \tab 8 \tab 230 KB \tab 3 (color) \tab 2 \cr
    \code{"nature"} (\link[=image_example_nature]{details}) \tab 24 \tab 270 KB \tab 3 (color) \tab 4 \cr
    \code{"sprites"} (\link[=image_example_sprites]{details}) \tab 20 \tab 32 KB \tab 4 (color with alpha) \tab 5 \cr
    \code{"tiles"} (\link[=image_example_tiles]{details}) \tab 50 \tab 170 KB \tab 3 (color) \tab 10 \cr
@@ -61,6 +62,7 @@ image_plot(dat$path[1:10], labels = dat$label[1:10])
 \seealso{
 Other example data:
 \code{\link{image_example_fashion}},
+\code{\link{image_example_leaves}},
 \code{\link{image_example_nature}},
 \code{\link{image_example_sprites}},
 \code{\link{image_example_tiles}}

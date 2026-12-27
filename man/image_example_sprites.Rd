@@ -58,6 +58,7 @@ image_plot(resized$path, ncol = 5, max = 20)
 Other example data:
 \code{\link[=image_example_data]{image_example_data()}},
 \code{\link{image_example_fashion}},
+\code{\link{image_example_leaves}},
 \code{\link{image_example_nature}},
 \code{\link{image_example_tiles}}
 }

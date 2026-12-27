@@ -130,3 +130,14 @@ test_that("the sprites set is 20 images of different sizes with alpha", {
     1L
   )
 })
+
+test_that("the leaves set is 8 color images of two shapes", {
+  out <- image_example_data("leaves")
+  expect_identical(nrow(out), 8L)
+  expect_all_equal(as.integer(table(out$label)), 4L)
+  expect_identical(levels(out$label), c("BLD", "No_BLD"))
+  dims <- purrr::map(out$path, \(p) dim(image_decode_one(p)))
+  expect_all_equal(purrr::map_int(dims, 3), 3L)
+  expect_gt(length(unique(dims)), 1L)
+  expect_all_equal(purrr::map_int(dims, \(d) max(d[1:2])), 512L)
+})
