@@ -132,8 +132,6 @@ step_image_read_new <- function(
 #' @export
 prep.step_image_read <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
-  # prep() turns strings into factors by default (strings_as_factors = TRUE),
-  # so the path column arrives as a factor and must be accepted.
   recipes::check_type(training[, col_names], types = c("string", "factor"))
   rlang::arg_match0(x$mode, c("asis", "rgb", "gray"), arg_nm = "mode")
   rlang::arg_match0(x$on_error, c("na", "error"), arg_nm = "on_error")
