@@ -49,3 +49,14 @@
   [`print()`](https://rdrr.io/r/base/print.html) and
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) methods
   ([\#8](https://github.com/EmilHvitfeldt/imagerecipes/issues/8)).
+
+- [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md)
+  is now the real step, replacing the spike. It has the arguments
+  `width` and `height`, `fit` (`"distort"`, `"crop"` or `"pad"`),
+  `interpolation` (`"bilinear"`, `"nearest"`, `"bicubic"`, `"lanczos"`
+  or `"area"`) and `antialias`. It fixes one implementation of each
+  filter, keeps the depth of the input, and gives a missing image for a
+  missing or unreadable one. The step gained
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) methods
+  ([\#9](https://github.com/EmilHvitfeldt/imagerecipes/issues/9)).

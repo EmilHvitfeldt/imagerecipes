@@ -1,7 +1,10 @@
 # Resize images
 
 `step_image_resize()` creates a recipe step that resizes images to a
-fixed size. The aspect ratio is not preserved.
+fixed width and height. It is a transform step: it modifies the image
+columns in place. The first transform step in a recipe decodes
+references (file paths) one image at a time and stores the pixels at
+their native depth.
 
 ## Usage
 
@@ -13,6 +16,9 @@ step_image_resize(
   trained = FALSE,
   width = 32,
   height = 32,
+  fit = c("distort", "crop", "pad"),
+  interpolation = c("bilinear", "nearest", "bicubic", "lanczos", "area"),
+  antialias = TRUE,
   background = "white",
   coercion = c("silent", "warn"),
   contracts = NULL,
@@ -20,6 +26,9 @@ step_image_resize(
   skip = FALSE,
   id = rand_id("image_resize")
 )
+
+# S3 method for class 'step_image_resize'
+tidy(x, ...)
 ```
 
 ## Arguments
@@ -48,12 +57,28 @@ step_image_resize(
 
 - width, height:
 
-  The width and height in pixels to resize to.
+  The width and height in pixels to resize to. Whole numbers of at
+  least 1. Both default to 32.
+
+- fit:
+
+  How to fit the image to the target size when the aspect ratios differ:
+  `"distort"` (the default), `"crop"` or `"pad"`. See the Fit section.
+
+- interpolation:
+
+  The filter used to resample: `"bilinear"` (the default), `"nearest"`,
+  `"bicubic"`, `"lanczos"` or `"area"`. See the Interpolation section.
+
+- antialias:
+
+  A logical. Should the filter be widened when an image is made smaller?
+  Defaults to `TRUE`.
 
 - background:
 
-  The color to composite alpha channels onto, any color R knows.
-  Defaults to `"white"`. See
+  The color to composite alpha channels onto, and to pad with when
+  `fit = "pad"`, any color R knows. Defaults to `"white"`. See
   [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
 
 - coercion:
@@ -86,16 +111,70 @@ step_image_resize(
 
   A character string that is unique to this step to identify it.
 
+- x:
+
+  A `step_image_resize` object.
+
 ## Value
 
 An updated version of `recipe` with the new step added to the sequence
-of any existing operations.
+of any existing operations. When you
+[`recipes::tidy()`](https://generics.r-lib.org/reference/tidy.html) this
+step, a tibble with columns `terms` (the image columns), `width`,
+`height`, `fit`, `interpolation`, `antialias` and `id`.
 
-## Details
+## Fit
+
+`fit` decides what happens when the aspect ratio of an image differs
+from the target.
+
+- `"distort"` scales each side independently, so the content is
+  stretched.
+
+- `"crop"` scales the image until it covers the target, keeping the
+  aspect ratio, and cuts away what sticks out, centered.
+
+- `"pad"` scales the image until it fits inside the target, keeping the
+  aspect ratio, and centers it on a canvas filled with `background`
+  (letterboxing).
+
+When the leftover is an odd number of pixels, the extra pixel is on the
+bottom or the right.
+
+## Interpolation
+
+Resizing libraries do not agree on what a name such as "bilinear" means,
+in particular for downscaling. This step fixes one implementation so
+that training and inference give the same pixels. `interpolation` is one
+of:
+
+|              |                                                       |
+|--------------|-------------------------------------------------------|
+| Value        | Filter                                                |
+| `"nearest"`  | The source pixel at the center of each target pixel.  |
+| `"bilinear"` | Triangle filter.                                      |
+| `"bicubic"`  | Catmull-Rom cubic filter.                             |
+| `"lanczos"`  | Lanczos filter with three lobes.                      |
+| `"area"`     | Box filter, the average of the covered source pixels. |
+
+When an image is made smaller, `antialias = TRUE` (the default) widens
+the filter by the scale factor so every source pixel contributes, as
+ImageMagick does. With `antialias = FALSE` the filter keeps its size and
+samples the source at the center of each target pixel, which is faster
+and gives aliasing on fine detail. `antialias` has no effect when an
+image is made larger, and none for `"nearest"` and `"area"`.
+
+## Missing images
 
 A missing or unreadable image gives a missing image for that row. Images
 are coerced to the contract learned from the training set, see
 [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md).
+The result has the same channels and depth as the input: 8-bit pixels
+stay 8-bit, 16-bit pixels stay 16-bit, and floating point pixels stay
+floating point. Sizes that fall on a half pixel are rounded up. Floating
+point pixels are limited to the range 0 to 1 and 16-bit precision,
+except when `interpolation = "nearest"` or `antialias = FALSE` is used
+with a non-area filter, where the values are kept as they are.
 
 ## See also
 
@@ -103,3 +182,27 @@ Other image steps:
 [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md),
 [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md),
 [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
+
+## Examples
+
+``` r
+library(recipes)
+
+paths <- tempfile(fileext = c(".png", ".png"))
+magick::image_write(magick::image_blank(40, 30, color = "tomato"), paths[[1]])
+magick::image_write(magick::image_blank(20, 30, color = "steelblue"), paths[[2]])
+dat <- data.frame(path = c(paths, NA), y = 1:3)
+
+rec <- recipe(y ~ path, data = dat) |>
+  step_image_read(path) |>
+  step_image_resize(path, width = 16, height = 16, fit = "pad")
+
+prep(rec) |>
+  bake(new_data = NULL)
+#> # A tibble: 3 × 2
+#>             path     y
+#>            <img> <int>
+#> 1 px: 16x16x3 u8     1
+#> 2 px: 16x16x3 u8     2
+#> 3             NA     3
+```
