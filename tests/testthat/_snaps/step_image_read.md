@@ -106,6 +106,60 @@
       * Reading images (mode = gray, orient = FALSE, size = 4x4, on_error = error)
         from: path
 
+# on_error = 'error' reports one bad image
+
+    Code
+      prep(rec)
+    Condition
+      Error in `step_image_read()`:
+      Caused by error in `bake()`:
+      ! Can't read 1 image in path.
+      x Rows: 2.
+      x Paths: "a.png".
+
+# on_error = 'error' shows only the first 10 bad images
+
+    Code
+      prep(rec)
+    Condition
+      Error in `step_image_read()`:
+      Caused by error in `bake()`:
+      ! Can't read 12 images in path.
+      x Rows: 1, 2, 3, 4, 5, 6, 7, 8, 9, and 10.
+      x Paths: "missing1.png", "missing2.png", "missing3.png", "missing4.png", "missing5.png", "missing6.png", "missing7.png", "missing8.png", "missing9.png", and "missing10.png".
+      i Showing the first 10 of 12.
+
+# on_error = 'error' also errors when baking new data
+
+    Code
+      bake(rec, new_data = new)
+    Condition
+      Error in `bake()`:
+      ! Can't read 1 image in path.
+      x Rows: 2.
+      x Paths: "a.png".
+
+# on_error = 'error' names the column with the bad path
+
+    Code
+      prep(rec)
+    Condition
+      Error in `step_image_read()`:
+      Caused by error in `bake()`:
+      ! Can't read 2 images in b.
+      x Rows: 1 and 2.
+      x Paths: "a.png" and NA.
+
+# an image column is not a path column
+
+    Code
+      prep(rec)
+    Condition
+      Error in `step_image_read()`:
+      Caused by error in `prep()`:
+      x All columns selected for the step should be string or factor.
+      * 1 image variable found: `path`
+
 # printing
 
     Code

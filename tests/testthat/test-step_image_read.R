@@ -306,6 +306,122 @@ test_that("printing shows the options that differ from the defaults", {
   expect_snapshot(print(rec))
 })
 
+test_that("URLs are not checked, so they never give a missing image", {
+  url <- "https://example.com/a.png"
+  dat <- tibble::tibble(path = url, y = 1L)
+
+  res <- recipe(y ~ path, data = dat) |>
+    step_image_read(path, on_error = "error") |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_identical(is.na(res$path), FALSE)
+  expect_identical(ref_path(vctrs::vec_data(res$path)[[1]]), url)
+})
+
+test_that("directories and empty strings give missing images", {
+  dat <- tibble::tibble(path = c(local_image_files(1), tempdir(), ""), y = 1:3)
+
+  res <- recipe(y ~ path, data = dat) |>
+    step_image_read(path) |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_identical(is.na(res$path), c(FALSE, TRUE, TRUE))
+})
+
+test_that("unreadable files give missing images", {
+  skip_on_os("windows")
+  skip_on_cran()
+  path <- withr::local_tempfile(fileext = ".png")
+  file.copy(local_image_files(1), path)
+  Sys.chmod(path, "000")
+  skip_if(file.access(path, 4L) == 0L, "files are readable regardless of mode")
+  dat <- tibble::tibble(path = path, y = 1L)
+
+  res <- recipe(y ~ path, data = dat) |>
+    step_image_read(path) |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_identical(is.na(res$path), TRUE)
+})
+
+test_that("on_error = 'error' reports one bad image", {
+  dat <- tibble::tibble(path = c(local_image_files(1), "a.png"), y = 1:2)
+  rec <- recipe(y ~ path, data = dat) |>
+    step_image_read(path, on_error = "error")
+
+  expect_snapshot(prep(rec), error = TRUE)
+})
+
+test_that("on_error = 'error' shows only the first 10 bad images", {
+  dat <- tibble::tibble(path = paste0("missing", 1:12, ".png"), y = 1:12)
+  rec <- recipe(y ~ path, data = dat) |>
+    step_image_read(path, on_error = "error")
+
+  expect_snapshot(prep(rec), error = TRUE)
+})
+
+test_that("on_error = 'error' also errors when baking new data", {
+  paths <- local_image_files(2)
+  dat <- tibble::tibble(path = paths, y = 1:2)
+  new <- tibble::tibble(path = c(paths[[1]], "a.png"), y = 1:2)
+  rec <- recipe(y ~ path, data = dat) |>
+    step_image_read(path, on_error = "error") |>
+    prep()
+
+  expect_error(bake(rec, new_data = new), class = "imagerecipes_read_error")
+  expect_snapshot(bake(rec, new_data = new), error = TRUE)
+})
+
+test_that("every selected column is read", {
+  paths <- local_image_files(2)
+  dat <- tibble::tibble(a = paths, b = rev(paths), y = 1:2)
+
+  res <- recipe(y ~ a + b, data = dat) |>
+    step_image_read(a, b) |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_identical(res$a, image_ref(paths))
+  expect_identical(res$b, image_ref(rev(paths)))
+})
+
+test_that("on_error = 'error' names the column with the bad path", {
+  dat <- tibble::tibble(a = local_image_files(2), b = c("a.png", NA), y = 1:2)
+  rec <- recipe(y ~ a + b, data = dat) |>
+    step_image_read(a, b, on_error = "error")
+
+  expect_snapshot(prep(rec), error = TRUE)
+})
+
+test_that("skip = TRUE leaves new data as paths", {
+  paths <- local_image_files(2)
+  dat <- tibble::tibble(path = paths, y = 1:2)
+  rec <- recipe(y ~ path, data = dat, strings_as_factors = FALSE) |>
+    step_image_read(path, skip = TRUE) |>
+    prep()
+
+  expect_identical(bake(rec, new_data = dat), dat)
+  expect_s3_class(bake(rec, new_data = NULL)$path, "imagerecipes_image")
+})
+
+test_that("an image column is not a path column", {
+  dat <- tibble::tibble(path = image_ref(local_image_files(2)), y = 1:2)
+  rec <- recipe(y ~ path, data = dat) |> step_image_read(path)
+
+  expect_snapshot(prep(rec), error = TRUE)
+})
+
+test_that("tidy() reports a missing size as NA", {
+  rec <- recipe(y ~ path, data = tibble::tibble(path = "a.png", y = 1L)) |>
+    step_image_read(path)
+
+  expect_identical(tidy(rec, number = 1)$size, NA_character_)
+  expect_identical(tidy(prep(rec), number = 1)$size, NA_character_)
+})
+
 # Infrastructure ---------------------------------------------------------------
 
 test_that("empty selection prep() and bake() adjust the data", {
