@@ -343,6 +343,13 @@ test_that("a set norm is noted in the header", {
   expect_snapshot(print(x))
 })
 
+test_that("a per-image norm is valid and noted in the header", {
+  x <- new_image(list("a.png"), norm = list(per_image = TRUE))
+
+  expect_identical(image_norm(x), list(per_image = TRUE))
+  expect_snapshot(print(x))
+})
+
 # Decoding ---------------------------------------------------------------------
 
 test_that("16-bit files are decoded to integer pixels", {

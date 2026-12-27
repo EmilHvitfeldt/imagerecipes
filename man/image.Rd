@@ -55,10 +55,12 @@ Pixels keep the path they were decoded from as the \code{"path"} attribute when
 they came from a file.
 
 A vector can also carry a \code{norm} field with normalization constants: a list
-with per-channel \code{mean} and \code{sd}. The constants are recorded by
-normalization steps and applied at use time, never to the stored pixels, so
-the column stays at native depth. Combining image vectors with different
-\code{norm} fields is an error.
+with per-channel \code{mean} and \code{sd}, or \code{list(per_image = TRUE)} to standardize
+each image by its own channel means and standard deviations. The constants
+are recorded by \code{\link[=step_image_normalize]{step_image_normalize()}} and applied at use time, never to
+the stored pixels, so the column stays at native depth. A channel with a
+standard deviation below \code{1e-6} is centered but not scaled. Combining image
+vectors with different \code{norm} fields is an error.
 
 \code{image_array()} exports an image vector for model input. It decodes
 references, converts pixels to unit-range doubles, applies \code{norm} if it is

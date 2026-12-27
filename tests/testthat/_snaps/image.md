@@ -160,6 +160,15 @@
       norm: mean = (0.485, 0.456, 0.406), sd = (0.2, 0.25, 0.3)
       [1] ref: a.png
 
+# a per-image norm is valid and noted in the header
+
+    Code
+      print(x)
+    Output
+      <image[1]>
+      norm: per image
+      [1] ref: a.png
+
 # multi-frame files use the first frame with a warning
 
     Code
