@@ -58,7 +58,8 @@
 #' @param trained A logical to indicate if the quantities for preprocessing
 #'   have been estimated.
 #' @param width,height The width and height in pixels to resize to. Whole
-#'   numbers of at least 1. Both default to 32.
+#'   numbers of at least 1. Both default to 32. Both can be tuned with
+#'   [tune::tune()], see [image_size()].
 #' @param fit How to fit the image to the target size when the aspect ratios
 #'   differ: `"distort"` (the default), `"crop"` or `"pad"`. See the Fit
 #'   section.
@@ -453,5 +454,21 @@ tidy.step_image_resize <- function(x, ...) {
     interpolation = rep(x$interpolation, n),
     antialias = rep(x$antialias, n),
     id = rep(x$id, n)
+  )
+}
+
+#' @rdname tunable_imagerecipes
+#' @include tunable.R
+#' @export
+tunable.step_image_resize <- function(x, ...) {
+  tibble::tibble(
+    name = c("width", "height"),
+    call_info = list(
+      list(pkg = "imagerecipes", fun = "image_size"),
+      list(pkg = "imagerecipes", fun = "image_size")
+    ),
+    source = "recipe",
+    component = "step_image_resize",
+    component_id = x$id
   )
 }

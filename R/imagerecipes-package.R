@@ -15,6 +15,7 @@
 #' @importFrom recipes sel2char
 #' @importFrom recipes step
 #' @importFrom recipes tidy
+#' @importFrom recipes tunable
 #' @importFrom tibble as_tibble
 #' @importFrom tibble tibble
 #' @importFrom vctrs vec_cast
