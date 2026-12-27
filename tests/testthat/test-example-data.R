@@ -103,3 +103,14 @@ test_that("the nature set is 24 color images of different sizes", {
   expect_gt(length(unique(dims)), 1L)
   expect_all_equal(purrr::map_int(dims, \(d) max(d[1:2])), 200L)
 })
+
+test_that("the tiles set is 50 color 64 x 64 images", {
+  out <- image_example_data("tiles")
+  expect_identical(nrow(out), 50L)
+  expect_all_equal(as.integer(table(out$label)), 5L)
+  expect_identical(nlevels(out$label), 10L)
+  dims <- purrr::map_chr(out$path, \(p) {
+    paste(dim(image_decode_one(p)), collapse = "x")
+  })
+  expect_all_equal(dims, "64x64x3")
+})

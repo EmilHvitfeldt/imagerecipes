@@ -94,3 +94,49 @@ NULL
 #' @docType data
 #' @keywords datasets
 NULL
+
+#' Example set: tiles
+#'
+#' Small color satellite images of land use, all the same size. Use it to try
+#' steps that extract features from color images, for example
+#' [step_image_summary()], or to model with many labels.
+#'
+#' @format A set of 50 JPEG files, 5 for each of 10 labels (`annual_crop`,
+#'   `forest`, `herbaceous_vegetation`, `highway`, `industrial`, `pasture`,
+#'   `permanent_crop`, `residential`, `river` and `sea_lake`). Every image is
+#'   64 x 64 pixels with 3 color channels at 8 bits. The files take about
+#'   170 KB. Get them with `image_example_data("tiles")`.
+#'
+#' @source The RGB version of EuroSAT, Helber, Bischke, Dengel and Borth (2019),
+#'   "EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land
+#'   Cover Classification", <https://doi.org/10.1109/JSTARS.2019.2918242>, made
+#'   from Sentinel-2 satellite images. The data is from
+#'   <https://zenodo.org/records/7711810>.
+#'
+#' @section License:
+#' EuroSAT is released under the MIT license. It is made from Copernicus
+#' Sentinel data, which has its own terms of use, see
+#' <https://sentinels.copernicus.eu/web/sentinel/terms-conditions>. Please
+#' credit EuroSAT and the Copernicus Sentinel data when you use the images.
+#'
+#' @section Selection:
+#' 5 images were drawn at random from each class of the 27,000 images with
+#' `set.seed(51)`. The files are copied as they are, with no resizing or
+#' re-encoding, so they are the original JPEG files. The name of each file in
+#' EuroSAT is in `sources.csv` next to the files. The set was built by
+#' `data-raw/example-data.R` in the source of the package.
+#'
+#' @family example data
+#' @examples
+#' tiles <- image_example_data("tiles")
+#' tiles
+#' image_plot(tiles$path, labels = tiles$label, ncol = 10, max = 50)
+#'
+#' rec <- recipe(~path, data = tiles) |>
+#'   step_image_read(path) |>
+#'   step_image_summary(path, stats = "mean")
+#' bake(prep(rec), new_data = NULL)
+#' @name image_example_tiles
+#' @docType data
+#' @keywords datasets
+NULL

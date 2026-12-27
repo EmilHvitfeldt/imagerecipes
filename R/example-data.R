@@ -22,6 +22,7 @@
 #' | --- | --- | --- | --- | --- |
 #' | `"fashion"` ([details][image_example_fashion]) | 50 | 26 KB | 1 (gray) | 10 |
 #' | `"nature"` ([details][image_example_nature]) | 24 | 270 KB | 3 (color) | 4 |
+#' | `"tiles"` ([details][image_example_tiles]) | 50 | 170 KB | 3 (color) | 10 |
 #'
 #' @param name The name of a set, one of the names in the table above.
 #' @param index The position of the image in the set, as in the rows of

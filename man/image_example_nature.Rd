@@ -60,7 +60,8 @@ image_plot(resized$path, labels = nature$label, ncol = 6, max = 24)
 \seealso{
 Other example data:
 \code{\link[=image_example_data]{image_example_data()}},
-\code{\link{image_example_fashion}}
+\code{\link{image_example_fashion}},
+\code{\link{image_example_tiles}}
 }
 \concept{example data}
 \keyword{datasets}

@@ -236,9 +236,65 @@ nature_candidates <- function(taxon_id, id_below, per_page) {
   do.call(rbind, rows)
 }
 
+# tiles ------------------------------------------------------------------------
+#
+# EuroSAT, the RGB version (Helber, Bischke, Dengel and Borth, 2019, "EuroSAT: A
+# Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover
+# Classification"), made from Sentinel-2 satellite images. MIT license. The
+# data is from Zenodo, https://zenodo.org/records/7711810 (the link in the
+# GitHub README, https://github.com/phelber/EuroSAT, is deprecated). The README
+# also asks to follow the terms of the Copernicus Sentinel data.
+#
+# 5 images of each of the 10 classes, drawn at random with a fixed seed. The
+# 64 x 64 JPEG files are copied as they are, with no re-encoding.
+
+build_tiles <- function(per_class = 5, seed = 51) {
+  zip <- fetch(
+    "https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip?download=1",
+    file.path(cache_dir, "EuroSAT_RGB.zip")
+  )
+  members <- grep("[.]jpg$", utils::unzip(zip, list = TRUE)$Name, value = TRUE)
+  members <- members[order(members, method = "radix")]
+  class_of <- basename(dirname(members))
+  classes <- c(
+    AnnualCrop = "annual_crop",
+    Forest = "forest",
+    HerbaceousVegetation = "herbaceous_vegetation",
+    Highway = "highway",
+    Industrial = "industrial",
+    Pasture = "pasture",
+    PermanentCrop = "permanent_crop",
+    Residential = "residential",
+    River = "river",
+    SeaLake = "sea_lake"
+  )
+  stopifnot(setequal(unique(class_of), names(classes)))
+
+  set.seed(seed)
+  dir <- new_set_dir("tiles")
+  extracted <- tempfile("eurosat")
+  sources <- NULL
+  for (class in names(classes)) {
+    pool <- members[class_of == class]
+    for (member in sort(sample(pool, per_class))) {
+      utils::unzip(zip, member, exdir = extracted)
+      label <- classes[[class]]
+      number <- sub("^.*_([0-9]+)[.]jpg$", "\\1", member)
+      file <- sprintf("%s/%s_%05d.jpg", label, label, as.integer(number))
+      dir.create(file.path(dir, label), showWarnings = FALSE)
+      file.copy(file.path(extracted, member), file.path(dir, file))
+      sources <- rbind(
+        sources,
+        data.frame(file = file, original_file = member, class = class)
+      )
+    }
+  }
+  write_sources("tiles", sources)
+}
+
 # Run -------------------------------------------------------------------------
 
-sets_to_build <- c("nature")
+sets_to_build <- c("tiles")
 
 for (set in sets_to_build) {
   get(paste0("build_", set))()

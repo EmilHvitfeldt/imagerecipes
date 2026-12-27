@@ -19,6 +19,7 @@ reference:
       - image_example_data
       - image_example_fashion
       - image_example_nature
+      - image_example_tiles
       - image_plot
   - title: Steps
     contents:
