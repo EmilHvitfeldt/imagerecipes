@@ -209,3 +209,9 @@ local_exif_file <- function(env = parent.frame()) {
   writeBin(c(jpg[1:2], exif, jpg[-(1:2)]), path)
   path
 }
+
+# Draws on a null PDF device, so plots write no files.
+local_null_device <- function(env = parent.frame()) {
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off(), envir = env)
+}

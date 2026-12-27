@@ -19,6 +19,8 @@ Depends:
 Imports:
     cli,
     fs,
+    graphics,
+    grDevices,
     magick,
     purrr,
     rlang (>= 1.1.0),
