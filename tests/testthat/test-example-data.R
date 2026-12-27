@@ -81,3 +81,14 @@ test_that("each shipped set has a help topic", {
     topics
   )
 })
+
+test_that("the fashion set is 50 gray 28 x 28 images", {
+  out <- image_example_data("fashion")
+  expect_identical(nrow(out), 50L)
+  expect_all_equal(as.integer(table(out$label)), 5L)
+  expect_identical(nlevels(out$label), 10L)
+  dims <- purrr::map_chr(out$path, \(p) {
+    paste(dim(image_decode_one(p)), collapse = "x")
+  })
+  expect_all_equal(dims, "28x28x1")
+})

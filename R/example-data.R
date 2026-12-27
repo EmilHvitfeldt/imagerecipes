@@ -20,6 +20,7 @@
 #'
 #' | Set | Images | Size | Channels | Labels |
 #' | --- | --- | --- | --- | --- |
+#' | `"fashion"` ([details][image_example_fashion]) | 50 | 26 KB | 1 (gray) | 10 |
 #'
 #' @param name The name of a set, one of the names in the table above.
 #' @param index The position of the image in the set, as in the rows of
@@ -30,6 +31,13 @@
 #'   `image_example_path()` returns a single file path.
 #'
 #' @family example data
+#' @examples
+#' image_example_data("fashion")
+#'
+#' image_example_path("fashion")
+#'
+#' dat <- image_example_data("fashion")
+#' image_plot(dat$path[1:10], labels = dat$label[1:10])
 #' @name image_example_data
 NULL
 

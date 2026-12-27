@@ -17,6 +17,7 @@ reference:
   - title: Example data
     contents:
       - image_example_data
+      - image_example_fashion
       - image_plot
   - title: Steps
     contents:
