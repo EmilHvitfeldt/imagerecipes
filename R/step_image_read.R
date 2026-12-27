@@ -173,11 +173,9 @@ bake.step_image_read <- function(object, new_data, ...) {
 
 # `NA` paths and paths that can't be opened.
 unreadable_references <- function(refs) {
-  elements <- vctrs::vec_data(refs)
-  vapply(
-    seq_along(elements),
-    \(i) is.null(elements[[i]]) || !can_open(ref_path(elements[[i]])),
-    logical(1)
+  purrr::map_lgl(
+    vctrs::vec_data(refs),
+    \(el) is.null(el) || !can_open(ref_path(el))
   )
 }
 
