@@ -248,3 +248,17 @@ example_topics <- function() {
   }
   sub("[.]Rd$", "", basename(names(rd)))
 }
+
+# The `no_figure` steps listed in data-raw/figures.R, without running the script.
+figure_exemptions <- function() {
+  exprs <- parse(test_path("../../data-raw/figures.R"))
+  assignments <- Filter(
+    \(e) {
+      is.call(e) &&
+        identical(e[[1]], as.name("<-")) &&
+        identical(e[[2]], as.name("no_figure"))
+    },
+    exprs
+  )
+  eval(assignments[[1]][[3]])
+}
