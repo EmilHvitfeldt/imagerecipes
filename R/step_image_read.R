@@ -205,7 +205,9 @@ can_open <- function(path) {
   if (grepl("^(https?|ftp)://", path)) {
     return(TRUE)
   }
-  file.exists(path) && !dir.exists(path) && file.access(path, 4L) == 0L
+  fs::file_exists(path) &&
+    !fs::dir_exists(path) &&
+    fs::file_access(path, "read")
 }
 
 abort_read <- function(paths, rows, column, call = rlang::caller_env()) {
