@@ -95,3 +95,38 @@
       x The following required columns are missing from `new_data`: `img`.
       i These columns have one of the following roles, which are required at `bake()` time: `predictor`.
 
+# empty printing
+
+    Code
+      rec
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      outcome:   1
+      predictor: 1
+      
+      -- Operations 
+      * Resizing images: <none>
+
+---
+
+    Code
+      recipes::prep(rec)
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      outcome:   1
+      predictor: 1
+      
+      -- Training information 
+      Training data contained 1 data points and no incomplete rows.
+      
+      -- Operations 
+      * Resizing images: <none> | Trained
+

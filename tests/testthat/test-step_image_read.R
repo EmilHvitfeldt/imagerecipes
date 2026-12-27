@@ -461,11 +461,30 @@ test_that("bake() errors when a needed column is missing", {
   )
 })
 
-test_that("0-row data works", {
-  dat <- tibble::tibble(path = character(), y = integer())
-  rec <- recipe(y ~ path, data = tibble::tibble(path = "a.png", y = 1L)) |>
+test_that("0 and 1 rows data work in bake method", {
+  dat <- tibble::tibble(path = "a.png", y = 1L)
+  rec <- recipe(y ~ path, data = dat) |>
     step_image_read(path) |>
     prep()
 
-  expect_identical(nrow(bake(rec, new_data = dat)), 0L)
+  expect_identical(nrow(bake(rec, new_data = dat[0, ])), 0L)
+  expect_identical(nrow(bake(rec, new_data = dat[1, ])), 1L)
+})
+
+test_that("empty printing", {
+  rec <- recipe(y ~ path, data = tibble::tibble(path = "a.png", y = 1L)) |>
+    step_image_read()
+
+  expect_snapshot(rec)
+  expect_snapshot(prep(rec))
+})
+
+test_that("required_pkgs() lists magick", {
+  rec <- recipe(y ~ path, data = tibble::tibble(path = "a.png", y = 1L)) |>
+    step_image_read(path)
+
+  expect_identical(
+    required_pkgs(rec$steps[[1]]),
+    c("imagerecipes", "magick")
+  )
 })

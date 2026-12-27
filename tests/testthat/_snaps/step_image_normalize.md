@@ -40,6 +40,39 @@
       Error in `step_image_normalize()`:
       ! `method` must be one of "channel", "image", "scale", "imagenet", or "clip", not "zscore".
 
+# empty printing
+
+    Code
+      rec
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      predictor: 1
+      
+      -- Operations 
+      * Normalizing images: <none>
+
+---
+
+    Code
+      prep(rec)
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      predictor: 1
+      
+      -- Training information 
+      Training data contained 1 data points and no incomplete rows.
+      
+      -- Operations 
+      * Normalizing images: <none> | Trained
+
 # bake() errors when a needed column is missing
 
     Code

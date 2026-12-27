@@ -294,6 +294,8 @@ test_that("tidy() uses the gray channel name", {
   expect_identical(tidy(rec, number = 1)$channel, "gray")
 })
 
+# Infrastructure ---------------------------------------------------------------
+
 test_that("required_pkgs() lists magick", {
   rec <- recipe(~path, data = tibble::tibble(path = "a.png")) |>
     step_image_normalize(path)
@@ -304,7 +306,13 @@ test_that("required_pkgs() lists magick", {
   )
 })
 
-# Infrastructure ---------------------------------------------------------------
+test_that("empty printing", {
+  rec <- recipe(~path, data = tibble::tibble(path = "a.png")) |>
+    step_image_normalize()
+
+  expect_snapshot(rec)
+  expect_snapshot(prep(rec))
+})
 
 test_that("empty selection prep() and bake() adjust the data", {
   dat <- tibble::tibble(
@@ -342,15 +350,14 @@ test_that("bake() errors when a needed column is missing", {
   expect_snapshot(bake(rec, new_data = dat[, "y"]), error = TRUE)
 })
 
-test_that("0-row data works", {
+test_that("0 and 1 rows data work in bake method", {
   dat <- tibble::tibble(img = as_image(list(local_pixels_channels(3))), y = 1L)
   rec <- recipe(y ~ img, data = dat) |>
     step_image_normalize(img) |>
     prep()
 
-  res <- bake(rec, new_data = dat[0, ])
-
-  expect_identical(nrow(res), 0L)
+  expect_identical(nrow(bake(rec, new_data = dat[0, ])), 0L)
+  expect_identical(nrow(bake(rec, new_data = dat[1, ])), 1L)
 })
 
 test_that("printing", {
