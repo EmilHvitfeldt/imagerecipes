@@ -5,6 +5,9 @@
 #' place. The first transform step in a recipe decodes references (file paths)
 #' one image at a time and stores the pixels at their native depth.
 #'
+#' \if{html}{\figure{step-image-resize.png}{options: alt='One photo of a bird,
+#' the original and resized to 64 by 64 with fit distort, crop and pad.'}}
+#'
 #' @section Fit:
 #' `fit` decides what happens when the aspect ratio of an image differs from
 #' the target.
