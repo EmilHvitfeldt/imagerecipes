@@ -39,6 +39,10 @@ Constructors and `step_*_new()` functions follow the argument order used by reci
 
 Each step test file ends with a `# Infrastructure ---` section. It contains only generic boilerplate tests that apply to every step equally (e.g. empty selection, printing, missing role columns). Tests that are specific to the behavior of a particular step, such as tunable parameter integration or edge cases in the step's logic, must go above the Infrastructure line.
 
+### Figures
+
+Every step has a pre-rendered figure at `man/figures/<step>.png` (kebab case), built by `data-raw/figures.R` in the same PR that adds the step. The script documents the style: a strip of one photo, original first, then one cell for each variant worth comparing. Add a function for the step to `figures` and include the figure in the step documentation with `\if{html}{\figure{<step>.png}{options: alt='...'}}`. A step whose effect can't be seen (for example an extraction step) gets an entry with a reason in `no_figure` instead. `tests/testthat/test-figures.R` fails for a step with neither.
+
 ## Package development
 
 ### Key commands

@@ -1,13 +1,128 @@
-# Generates the figures used in the README and the articles. Figures are saved
-# to man/figures/ so the package code never has to build them. Run from the
-# package root with `source("data-raw/figures.R")`.
+# Generates the pre-rendered figures used in the step documentation, the README
+# and the articles. Figures are saved to man/figures/ so the package code never
+# has to build them. Run from the package root with
+# `source("data-raw/figures.R")`. This script is not installed.
+#
+# The convention
+#
+# * Every step has a figure at `man/figures/<step>.png`, with the step name in
+#   kebab case (`step-image-resize.png`), built by this script in the same PR
+#   that adds the step. Steps whose effect can't be seen get an entry in
+#   `no_figure` below, with the reason. `tests/testthat/test-figures.R` fails
+#   for a step with neither, so it is noticed.
+# * The style is a strip: one row of cells, the original photo first and then
+#   the same photo after the step, one cell for each variant worth comparing.
+#   Cells are labeled with the original and with the argument that changes.
+# * The photo is always `figure_photo()`, so figures are comparable across
+#   steps. It comes from the "nature" example set (see ?image_example_data),
+#   picked by file name, so changing the set can't silently change the figure.
+# * Figures are drawn with `image_plot()` onto a `png()` device and nothing
+#   else, so what the figure shows is what the package draws.
+# * The step documentation includes the figure with
+#   `\if{html}{\figure{<step>.png}{options: alt='<describe the strip>'}}`.
+#
+# To add a step, add a function to `figures` that returns
+# `list(images, labels)`, then run `build_figures("step-image-name")`. Each
+# figure can be built on its own.
 
 devtools::load_all()
 
-dir.create("man/figures", showWarnings = FALSE, recursive = TRUE)
+figure_dir <- "man/figures"
+cell_px <- 220
 
-# Add one section per figure, for example:
-#
-# png("man/figures/step-image-resize.png", width = 800, height = 400)
-# ...
-# dev.off()
+# The photo every figure starts from.
+figure_photo <- function() {
+  dat <- image_example_data("nature")
+  path <- dat$path[basename(dat$path) == "birds_733830674.jpg"]
+  stopifnot(length(path) == 1L)
+  path
+}
+
+# Applies a recipe with a single step to the photo and returns the image.
+figure_apply <- function(step) {
+  dat <- tibble::tibble(photo = figure_photo())
+  rec <- recipes::recipe(~photo, data = dat) |>
+    step_image_read(photo) |>
+    step()
+  recipes::bake(recipes::prep(rec), new_data = NULL)$photo
+}
+
+# One entry for each step that has a figure. Each returns the images in the
+# strip, original first, and their labels.
+figures <- list(
+  "step-image-resize" = function() {
+    variants <- c("distort", "crop", "pad")
+    after <- lapply(variants, \(fit) {
+      figure_apply(\(rec) {
+        step_image_resize(
+          rec,
+          photo,
+          width = 64,
+          height = 64,
+          fit = fit,
+          background = "grey70"
+        )
+      })
+    })
+    list(
+      images = vctrs::vec_c(image_ref(figure_photo()), !!!after),
+      labels = c("original", paste0("fit = \"", variants, "\""))
+    )
+  }
+)
+
+# Steps without a figure, and why. Anything here is reviewed by a person, not
+# skipped silently.
+no_figure <- c(
+  "step-image-read" = "Makes references to files, there are no pixels to show.",
+  "step-image-normalize" = "Records the constants and applies them when a step uses the pixels, so the image is drawn as it was.",
+  "step-image-summary" = "Extraction step, the result is numeric columns."
+)
+
+# The names of the steps in the package, in kebab case.
+step_names <- function() {
+  fns <- getNamespaceExports("imagerecipes")
+  fns <- sort(fns[grepl("^step_image_", fns)])
+  gsub("_", "-", fns)
+}
+
+# Returns the steps that have neither a figure on disk nor an entry in
+# `no_figure`.
+check_figures <- function(dir = figure_dir) {
+  steps <- step_names()
+  have <- file.exists(file.path(dir, paste0(steps, ".png")))
+  setdiff(steps[!have], names(no_figure))
+}
+
+render_figure <- function(name) {
+  fig <- figures[[name]]()
+  n <- length(fig$images)
+  file <- file.path(figure_dir, paste0(name, ".png"))
+  grDevices::png(
+    file,
+    width = n * cell_px,
+    height = cell_px,
+    res = 100,
+    bg = "white"
+  )
+  on.exit(grDevices::dev.off())
+  image_plot(fig$images, labels = fig$labels, ncol = n, max = n)
+  file
+}
+
+build_figures <- function(names = base::names(figures)) {
+  dir.create(figure_dir, showWarnings = FALSE, recursive = TRUE)
+  files <- vapply(names, render_figure, character(1))
+  message("Wrote ", length(files), " figure(s) to ", figure_dir)
+  missing <- check_figures()
+  if (length(missing) > 0) {
+    warning(
+      "Steps without a figure or a `no_figure` entry: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  invisible(files)
+}
+
+build_figures()
