@@ -17,6 +17,24 @@
   `imagerecipes_contract_mismatch`
   ([\#5](https://github.com/EmilHvitfeldt/imagerecipes/issues/5)).
 
+- Files are now decoded with their EXIF orientation applied by default,
+  so references from
+  [`image_ref()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
+  and
+  [`as_image()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
+  give the rotated pixels and swapped height and width for rotated files
+  ([\#7](https://github.com/EmilHvitfeldt/imagerecipes/issues/7)).
+
 - Grayscale files are now decoded to one channel instead of three, and
   an alpha channel is composited onto the background instead of dropped
   ([\#5](https://github.com/EmilHvitfeldt/imagerecipes/issues/5)).
+
+- [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
+  is now the real step, replacing the spike. It has the arguments `mode`
+  (`"asis"`, `"rgb"` or `"gray"`), `orient` to apply the EXIF
+  orientation flag when a file is decoded, `size` to resize at decode,
+  and `on_error` (`"na"` or `"error"`). A path that is `NA`, missing or
+  can’t be read gives a missing image. It also gained
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) methods
+  ([\#7](https://github.com/EmilHvitfeldt/imagerecipes/issues/7)).

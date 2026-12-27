@@ -6,7 +6,7 @@ element is one of:
 ## Usage
 
 ``` r
-image_ref(x)
+image_ref(x, orient = TRUE)
 
 as_image(x, ...)
 
@@ -25,6 +25,13 @@ image_array(x)
   array, or an image vector, which is returned unchanged. For
   `image_array()` and `is_image()`, an image vector or any object.
 
+- orient:
+
+  A logical. Should the EXIF orientation flag of a file be applied when
+  it is decoded? Defaults to `TRUE`, which can swap the height and width
+  of the decoded pixels. Use `FALSE` to decode the stored pixels as they
+  are. `as_image()` always uses the default.
+
 - ...:
 
   Not used.
@@ -37,7 +44,9 @@ image_array(x)
 
 ## Details
 
-- A reference: a file path. Nothing is decoded.
+- A reference: a file path. Nothing is decoded. A reference can carry
+  decode options (`mode`, `orient` and `size`), set by
+  [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md).
 
 - Pixels: an array with dimensions `height x width x channels`, stored
   at its native depth. 8-bit images are `raw`, 16-bit images are
@@ -73,6 +82,10 @@ rules apply:
   default. Steps have a `background` argument to change it. Use
   [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md)
   to make a column consistent.
+
+- The EXIF orientation flag is applied by default, so a portrait photo
+  stored sideways is decoded upright. Use `image_ref(orient = FALSE)` or
+  `step_image_read(orient = FALSE)` to turn this off.
 
 - CMYK and other color spaces are converted to sRGB. The conversion is
   lossy.

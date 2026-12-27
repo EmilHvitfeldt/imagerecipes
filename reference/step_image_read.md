@@ -12,10 +12,17 @@ step_image_read(
   ...,
   role = NA,
   trained = FALSE,
+  mode = c("asis", "rgb", "gray"),
+  orient = TRUE,
+  size = NULL,
+  on_error = c("na", "error"),
   columns = NULL,
   skip = FALSE,
   id = rand_id("image_read")
 )
+
+# S3 method for class 'step_image_read'
+tidy(x, ...)
 ```
 
 ## Arguments
@@ -42,6 +49,31 @@ step_image_read(
   A logical to indicate if the quantities for preprocessing have been
   estimated.
 
+- mode:
+
+  How to treat the channels of the files: `"asis"` (the default) keeps
+  grayscale files as one channel and makes all others three channels,
+  `"rgb"` makes every image three channels and `"gray"` makes every
+  image one channel, see
+  [`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md)
+  for the weights.
+
+- orient:
+
+  A logical. Should the EXIF orientation flag of a file be applied when
+  it is decoded? Defaults to `TRUE`.
+
+- size:
+
+  `NULL` (the default), or the width and height in pixels to resize to
+  as soon as a file is decoded. A single number is used for both. The
+  aspect ratio is not preserved.
+
+- on_error:
+
+  What to do with a path that is `NA`, missing or can't be read: `"na"`
+  (the default) gives a missing image, and `"error"` errors.
+
 - columns:
 
   A character string of the selected variable names. This field is a
@@ -58,15 +90,47 @@ step_image_read(
 
   A character string that is unique to this step to identify it.
 
+- x:
+
+  A `step_image_read` object.
+
 ## Value
 
 An updated version of `recipe` with the new step added to the sequence
-of any existing operations.
+of any existing operations. When you
+[`recipes::tidy()`](https://generics.r-lib.org/reference/tidy.html) this
+step, a tibble with columns `terms` (the selectors or variables
+selected), `mode`, `orient`, `size` (as `"<width>x<height>"`, or `NA`)
+and `id`.
 
 ## Details
 
-A path that is missing or can't be read does not cause an error. It
-gives a missing image for that row.
+The decode options `mode`, `orient` and `size` are stored on each
+reference, so whichever step decodes the file first applies them. See
+[image](https://emilhvitfeldt.github.io/imagerecipes/reference/image.md)
+for how files are decoded.
+
+With `mode = "rgb"` or `mode = "gray"`, every image has the same number
+of channels, so the contract learned by later steps (see
+[`image_contract()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.md))
+follows `mode` and there is no vote between differing images. With
+`mode = "asis"`, grayscale files stay grayscale and all others are
+color.
+
+A path that is `NA`, missing or can't be opened gives a missing image
+for that row, and later steps pass it through. `on_error = "error"` is
+the exception: it errors instead, and lists the rows and paths.
+
+This step only checks that the file exists and is readable, so the files
+are not decoded. Two cases are therefore not covered by
+`on_error = "error"`, and give a missing image when a later step decodes
+them:
+
+- URLs (`http://`, `https://` and `ftp://`) are not checked, so an
+  unreachable URL is only found at that point.
+
+- A file that exists but is corrupt or not an image is only found at
+  that point.
 
 ## See also
 
@@ -74,3 +138,26 @@ Other image steps:
 [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md),
 [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md),
 [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
+
+## Examples
+
+``` r
+library(recipes)
+
+paths <- tempfile(fileext = c(".png", ".png"))
+magick::image_write(magick::image_blank(8, 6, color = "tomato"), paths[[1]])
+magick::image_write(magick::image_blank(8, 6, color = "steelblue"), paths[[2]])
+dat <- data.frame(path = c(paths, NA), y = 1:3)
+
+rec <- recipe(y ~ path, data = dat) |>
+  step_image_read(path, mode = "gray", size = 4)
+
+prep(rec) |>
+  bake(new_data = NULL)
+#> # A tibble: 3 × 2
+#>                        path     y
+#>                       <img> <int>
+#> 1 ref: file1b797dfa069b.png     1
+#> 2 ref: file1b7936c03d5b.png     2
+#> 3                        NA     3
+```
