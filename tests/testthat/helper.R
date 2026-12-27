@@ -215,3 +215,36 @@ local_null_device <- function(env = parent.frame()) {
   grDevices::pdf(NULL)
   withr::defer(grDevices::dev.off(), envir = env)
 }
+
+# A small fake example-data root with two sets, and points `example_root()` at it.
+# Set "alpha" has labels "a" and "b" (two images each) and set "beta" has one.
+local_example_root <- function(env = parent.frame()) {
+  root <- withr::local_tempdir(.local_envir = env)
+  files <- c(
+    "alpha/a/a1.png",
+    "alpha/a/a2.png",
+    "alpha/b/b1.png",
+    "alpha/b/b2.JPG",
+    "beta/only/o1.png"
+  )
+  for (i in seq_along(files)) {
+    path <- file.path(root, files[[i]])
+    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+    img <- magick::image_blank(4 + i, 3, color = "red")
+    magick::image_write(img, path, format = if (i == 4) "jpeg" else "png")
+  }
+  writeLines("file", file.path(root, "alpha", "sources.csv"))
+  testthat::local_mocked_bindings(example_root = \() root, .env = env)
+  root
+}
+
+# The names of the help topics of the package, from the source or the install.
+example_topics <- function() {
+  path <- find.package("imagerecipes")
+  rd <- if (dir.exists(file.path(path, "man"))) {
+    tools::Rd_db(dir = path)
+  } else {
+    tools::Rd_db("imagerecipes")
+  }
+  sub("[.]Rd$", "", basename(names(rd)))
+}

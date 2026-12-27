@@ -16,6 +16,7 @@ reference:
       - image_contract
   - title: Example data
     contents:
+      - image_example_data
       - image_plot
   - title: Steps
     contents:
