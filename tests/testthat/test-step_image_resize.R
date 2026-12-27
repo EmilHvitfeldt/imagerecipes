@@ -303,6 +303,46 @@ test_that("tidy() before and after prep()", {
   expect_identical(recipes::tidy(recipes::prep(rec), number = 1), expected)
 })
 
+test_that("tunable() exposes width and height", {
+  rec <- recipes::recipe(y ~ img, data = resize_dat(resize_gradient())) |>
+    step_image_resize(img, width = 8, height = 8)
+
+  info <- tunable(rec$steps[[1]])
+  expect_identical(info$name, c("width", "height"))
+  expect_identical(info$component, rep("step_image_resize", 2))
+  expect_identical(info$component_id, rep(rec$steps[[1]]$id, 2))
+  expect_all_equal(
+    vapply(info$call_info, \(x) x$fun, character(1)),
+    "image_size"
+  )
+})
+
+test_that("width and height can be tuned", {
+  skip_if_not_installed("dials")
+  skip_if_not_installed("tune")
+  rec <- recipes::recipe(y ~ img, data = resize_dat(resize_gradient())) |>
+    step_image_resize(img, width = tune::tune(), height = tune::tune())
+
+  params <- tune::tunable(rec)
+  expect_identical(params$name, c("width", "height"))
+
+  grid <- dials::grid_regular(
+    hardhat::extract_parameter_set_dials(rec),
+    levels = 2
+  )
+  expect_identical(nrow(grid), 4L)
+  expect_identical(names(grid), c("width", "height"))
+})
+
+test_that("image_size() is an integer parameter", {
+  skip_if_not_installed("dials")
+  param <- image_size()
+
+  expect_s3_class(param, "quant_param")
+  expect_identical(param$type, "integer")
+  expect_identical(dials::range_get(param), list(lower = 16L, upper = 224L))
+})
+
 # Infrastructure ---------------------------------------------------------------
 
 test_that("printing", {

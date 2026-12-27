@@ -29,12 +29,34 @@ Imports:
 Suggests:
     covr,
     dials (>= 1.2.0),
+    hardhat,
     pkgload,
     rsample,
     testthat (>= 3.0.0),
+    tune,
     withr
 Config/Needs/website: tidyverse/tidytemplate
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0
+Collate: 
+    'contract.R'
+    'doc-params.R'
+    'example-data-docs.R'
+    'example-data.R'
+    'image.R'
+    'image_plot.R'
+    'image_size.R'
+    'imagerecipes-package.R'
+    'import-standalone-obj-type.R'
+    'import-standalone-types-check.R'
+    'misc.R'
+    'norm-presets.R'
+    'required_pkgs.R'
+    'selections.R'
+    'step_image_normalize.R'
+    'step_image_read.R'
+    'tunable.R'
+    'step_image_resize.R'
+    'step_image_summary.R'
