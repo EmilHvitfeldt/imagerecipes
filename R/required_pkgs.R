@@ -35,6 +35,12 @@ required_pkgs.step_image_summary <- function(x, ...) {
 
 #' @rdname required_pkgs.imagerecipes
 #' @export
+required_pkgs.step_image_quality <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
 required_pkgs.step_image_metadata <- function(x, ...) {
   fields <- tryCatch(
     match_metadata_fields(x$fields),
