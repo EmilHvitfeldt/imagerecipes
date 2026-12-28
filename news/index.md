@@ -3,6 +3,16 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md),
+  an extraction step for file and EXIF metadata: the width, height,
+  aspect ratio, file size, format, bit depth, camera, ISO, exposure,
+  aperture, focal length and timestamp, chosen with `fields`. It reads
+  the original file through the path of the image, so it works after any
+  other step. The latitude and longitude are only extracted with
+  `gps = TRUE`. The EXIF fields are read with magick
+  ([\#12](https://github.com/EmilHvitfeldt/imagerecipes/issues/12)).
+
+- Added
   [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md),
   a `dials` parameter for the target size of
   [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md),

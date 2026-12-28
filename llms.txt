@@ -142,6 +142,9 @@ By contributing to this project, you agree to abide by its terms.
 
 ## Steps
 
+- [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
+  [`tidy(`*`<step_image_metadata>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
+  : File and EXIF metadata of images
 - [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
   [`tidy(`*`<step_image_normalize>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
   : Normalize images by channel

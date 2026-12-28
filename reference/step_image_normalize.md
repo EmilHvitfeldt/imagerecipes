@@ -152,6 +152,7 @@ can't be combined.
 ## See also
 
 Other image steps:
+[`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md),
 [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md),
 [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md),
 [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
@@ -172,9 +173,9 @@ tidy(prepped, number = 2)
 #> # A tibble: 3 × 6
 #>   terms method  channel  mean    sd id                   
 #>   <chr> <chr>   <chr>   <dbl> <dbl> <chr>                
-#> 1 path  channel r       0.347 0.195 image_normalize_QurPA
-#> 2 path  channel g       0.386 0.134 image_normalize_QurPA
-#> 3 path  channel b       0.406 0.115 image_normalize_QurPA
+#> 1 path  channel r       0.347 0.195 image_normalize_lRwSZ
+#> 2 path  channel g       0.386 0.134 image_normalize_lRwSZ
+#> 3 path  channel b       0.406 0.115 image_normalize_lRwSZ
 bake(prepped, new_data = NULL)$path
 #> <image[50]>
 #> norm: mean = (0.347, 0.386, 0.406), sd = (0.195, 0.134, 0.115)

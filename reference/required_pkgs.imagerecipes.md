@@ -17,6 +17,9 @@ required_pkgs(x, ...)
 
 # S3 method for class 'step_image_summary'
 required_pkgs(x, ...)
+
+# S3 method for class 'step_image_metadata'
+required_pkgs(x, ...)
 ```
 
 ## Arguments
