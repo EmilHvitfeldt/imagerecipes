@@ -51,3 +51,9 @@ required_pkgs.step_image_metadata <- function(x, ...) {
     if (any(fields %in% decoded_fields) || needs_exif(fields, x$gps)) "magick"
   )
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_histogram <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
