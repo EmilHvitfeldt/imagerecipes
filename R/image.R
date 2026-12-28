@@ -465,13 +465,8 @@ image_decode_one <- function(el, background = "white") {
   path <- ref_path(el)
   out <- tryCatch(
     {
-      img <- magick::image_read(path)
-      if (length(img) > 1L) {
-        cli::cli_warn(
-          "{.file {basename(path)}} has {length(img)} frames. Using the first."
-        )
-      }
-      prepared <- prepare_magick(img[1], opts, background)
+      img <- read_first_frame(path)
+      prepared <- prepare_magick(img, opts, background)
       img <- prepared$img
       channels <- prepared$channels
       info <- magick::image_info(img)
@@ -491,6 +486,18 @@ image_decode_one <- function(el, background = "white") {
     error = \(e) NULL
   )
   out
+}
+
+# Reads a file with magick and keeps the first frame, with a warning when there
+# are more.
+read_first_frame <- function(path, defines = NULL) {
+  img <- magick::image_read(path, defines = defines)
+  if (length(img) > 1L) {
+    cli::cli_warn(
+      "{.file {basename(path)}} has {length(img)} frames. Using the first."
+    )
+  }
+  img[1]
 }
 
 # Applies orientation, size, alpha and the channel policy to one magick frame.
