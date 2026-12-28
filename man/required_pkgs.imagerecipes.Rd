@@ -6,6 +6,7 @@
 \alias{required_pkgs.step_image_resize}
 \alias{required_pkgs.step_image_normalize}
 \alias{required_pkgs.step_image_summary}
+\alias{required_pkgs.step_image_quality}
 \alias{required_pkgs.step_image_metadata}
 \title{S3 methods for tracking which additional packages are needed for steps.}
 \usage{
@@ -16,6 +17,8 @@
 \method{required_pkgs}{step_image_normalize}(x, ...)
 
 \method{required_pkgs}{step_image_summary}(x, ...)
+
+\method{required_pkgs}{step_image_quality}(x, ...)
 
 \method{required_pkgs}{step_image_metadata}(x, ...)
 }

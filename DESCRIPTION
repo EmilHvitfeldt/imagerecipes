@@ -57,6 +57,7 @@ Collate:
     'selections.R'
     'step_image_metadata.R'
     'step_image_normalize.R'
+    'step_image_quality.R'
     'step_image_read.R'
     'tunable.R'
     'step_image_resize.R'
