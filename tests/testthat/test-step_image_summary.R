@@ -288,6 +288,18 @@ test_that("tidy() lists the features before and after prep()", {
   )
 })
 
+test_that("existing columns with the same name are an error", {
+  dat <- tibble::tibble(
+    img = as_image(list(local_pixels_channels(1))),
+    img_gray_mean = 1,
+    y = 1L
+  )
+  rec <- recipe(y ~ ., data = dat) |>
+    step_image_summary(img, stats = "mean")
+
+  expect_snapshot(prep(rec), error = TRUE)
+})
+
 # Infrastructure ---------------------------------------------------------------
 
 test_that("printing", {

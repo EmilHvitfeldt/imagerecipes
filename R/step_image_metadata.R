@@ -255,28 +255,26 @@ prep.step_image_metadata <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_image_metadata <- function(object, new_data, ...) {
-  col_names <- object$columns
-  check_new_data(col_names, object, new_data)
-  for (col in col_names) {
-    res <- metadata_columns(
-      image_source_paths(new_data[[col]]),
-      object$fields,
-      object$gps
-    )
-    res <- recipes::check_name(
-      res,
-      new_data,
-      object,
-      newname = paste0(col, "_", names(res)),
-      names = TRUE
-    )
-    new_data <- vctrs::vec_cbind(
-      new_data,
-      tibble::as_tibble(res),
-      .name_repair = "minimal"
-    )
+  if (length(object$columns) == 0) {
+    return(new_data)
   }
-  recipes::remove_original_cols(new_data, object, col_names)
+  check_new_data(object$columns, object, new_data)
+
+  bake_new_columns(
+    new_data,
+    object,
+    \(col) metadata_for_column(new_data, col, object)
+  )
+}
+
+# The new columns of one image column, named `<column>_<field>`.
+metadata_for_column <- function(new_data, col, object) {
+  res <- metadata_columns(
+    image_source_paths(new_data[[col]]),
+    object$fields,
+    object$gps
+  )
+  rlang::set_names(res, paste0(col, "_", names(res)))
 }
 
 # The file each image came from, `NA` for a missing image and for pixels with

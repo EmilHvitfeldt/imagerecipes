@@ -192,39 +192,43 @@ prep.step_image_summary <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_image_summary <- function(object, new_data, ...) {
-  col_names <- object$columns
-  check_new_data(col_names, object, new_data)
-  for (col in col_names) {
-    channels <- contract_channels(object$contracts[[col]])
-    out_names <- summary_names(col, channels, object$stats, object$probs)
-    values <- map_contract(
-      new_data[[col]],
-      summary_one,
-      contract = object$contracts[[col]],
-      column = col,
-      background = object$background,
-      coercion = object$coercion,
-      norm = image_norm(new_data[[col]]),
-      stats = object$stats,
-      probs = object$probs
-    )
-    values <- purrr::map(values, \(v) {
-      if (is.null(v)) rep(NA_real_, length(out_names)) else v
-    })
-    res <- matrix(
-      as.numeric(unlist(values)),
-      nrow = length(values),
-      ncol = length(out_names),
-      byrow = TRUE,
-      dimnames = list(NULL, out_names)
-    )
-    new_data <- vctrs::vec_cbind(
-      new_data,
-      tibble::as_tibble(res),
-      .name_repair = "minimal"
-    )
+  if (length(object$columns) == 0) {
+    return(new_data)
   }
-  recipes::remove_original_cols(new_data, object, col_names)
+  check_new_data(object$columns, object, new_data)
+
+  bake_new_columns(
+    new_data,
+    object,
+    \(col) summary_for_column(new_data, col, object)
+  )
+}
+
+# The new columns of one image column, named `<column>_<channel>_<feature>`.
+summary_for_column <- function(new_data, col, object) {
+  channels <- contract_channels(object$contracts[[col]])
+  out_names <- summary_names(col, channels, object$stats, object$probs)
+  values <- map_contract(
+    new_data[[col]],
+    summary_one,
+    contract = object$contracts[[col]],
+    column = col,
+    background = object$background,
+    coercion = object$coercion,
+    norm = image_norm(new_data[[col]]),
+    stats = object$stats,
+    probs = object$probs
+  )
+  values <- purrr::map(values, \(v) {
+    if (is.null(v)) rep(NA_real_, length(out_names)) else v
+  })
+  res <- matrix(
+    as.numeric(unlist(values)),
+    nrow = length(values),
+    ncol = length(out_names),
+    byrow = TRUE
+  )
+  rlang::set_names(lapply(seq_len(ncol(res)), \(i) res[, i]), out_names)
 }
 
 # The number of channels of a contract. A contract learned from a column with
