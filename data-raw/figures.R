@@ -76,6 +76,7 @@ figures <- list(
 no_figure <- c(
   "step-image-read" = "Makes references to files, there are no pixels to show.",
   "step-image-normalize" = "Records the constants and applies them when a step uses the pixels, so the image is drawn as it was.",
+  "step-image-histogram" = "Extraction step, the result is numeric columns.",
   "step-image-metadata" = "Extraction step, the result is columns of file and EXIF values.",
   "step-image-quality" = "Extraction step, the result is numeric columns.",
   "step-image-summary" = "Extraction step, the result is numeric columns."
