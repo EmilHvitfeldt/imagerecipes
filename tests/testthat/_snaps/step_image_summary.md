@@ -70,6 +70,16 @@
       ! `stats` must be one of "mean", "sd", "percentile", or "entropy", not "median".
       i Did you mean "mean"?
 
+# existing columns with the same name are an error
+
+    Code
+      prep(rec)
+    Condition
+      Error in `step_image_summary()`:
+      Caused by error in `bake()`:
+      ! Name collision occurred. The following variable names already exist:
+      * `img_gray_mean`
+
 # printing
 
     Code

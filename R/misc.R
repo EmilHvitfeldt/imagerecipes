@@ -24,3 +24,19 @@ check_image_cols <- function(data, cols, call = rlang::caller_env()) {
   }
   invisible(data)
 }
+
+# The tail shared by the `bake()` methods of extraction steps: adds the columns
+# that `f(col)` returns for each selected column, and drops the originals if
+# requested. `f` returns a named list with one value per row of `new_data`.
+bake_new_columns <- function(
+  new_data,
+  object,
+  f,
+  call = rlang::caller_env()
+) {
+  res <- unlist(lapply(unname(object$columns), f), recursive = FALSE)
+  res <- tibble::new_tibble(res, nrow = nrow(new_data))
+  recipes::check_name(res, new_data, object, newname = names(res), call = call)
+  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
+  recipes::remove_original_cols(new_data, object, object$columns)
+}

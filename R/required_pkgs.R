@@ -32,3 +32,16 @@ required_pkgs.step_image_normalize <- function(x, ...) {
 required_pkgs.step_image_summary <- function(x, ...) {
   c("imagerecipes", "magick")
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_metadata <- function(x, ...) {
+  fields <- tryCatch(
+    match_metadata_fields(x$fields),
+    error = \(e) c(file_fields, exif_fields)
+  )
+  c(
+    "imagerecipes",
+    if (any(fields %in% decoded_fields) || needs_exif(fields, x$gps)) "magick"
+  )
+}

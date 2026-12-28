@@ -55,6 +55,7 @@ Collate:
     'norm-presets.R'
     'required_pkgs.R'
     'selections.R'
+    'step_image_metadata.R'
     'step_image_normalize.R'
     'step_image_read.R'
     'tunable.R'

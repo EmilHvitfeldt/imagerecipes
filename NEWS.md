@@ -1,5 +1,7 @@
 # imagerecipes (development version)
 
+* Added `step_image_metadata()`, an extraction step for file and EXIF metadata: the width, height, aspect ratio, file size, format, bit depth, camera, ISO, exposure, aperture, focal length and timestamp, chosen with `fields`. It reads the original file through the path of the image, so it works after any other step. The latitude and longitude are only extracted with `gps = TRUE`. The EXIF fields are read with magick (#12).
+
 * Added `image_size()`, a `dials` parameter for the target size of `step_image_resize()`, and a `tunable()` method so `width` and `height` can be tuned with `tune::tune()` (#11).
 
 * Added `image_contract()` and `check_image_contract()`. A step now records the contract of each image column when it is prepped (channels, bit depth and optionally size), and baking coerces new images to it instead of erroring: grayscale is replicated to color, color is converted to grayscale, alpha is composited onto a background, and depth is rescaled. Steps have a `background` argument for the color alpha is composited onto (white by default), and `coercion = "warn"` gives a warning when images are coerced. Images that can't be coerced error with class `imagerecipes_contract_mismatch` (#5).

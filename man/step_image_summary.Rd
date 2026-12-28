@@ -121,6 +121,7 @@ prep(rec) |>
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_metadata]{step_image_metadata()}},
 \code{\link[=step_image_normalize]{step_image_normalize()}},
 \code{\link[=step_image_read]{step_image_read()}},
 \code{\link[=step_image_resize]{step_image_resize()}}
