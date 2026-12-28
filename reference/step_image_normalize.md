@@ -153,6 +153,7 @@ can't be combined.
 
 Other image steps:
 [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md),
+[`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md),
 [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md),
 [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md),
 [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)

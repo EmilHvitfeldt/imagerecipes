@@ -51,6 +51,9 @@
 - [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
   [`tidy(`*`<step_image_normalize>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
   : Normalize images by channel
+- [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md)
+  [`tidy(`*`<step_image_quality>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md)
+  : Quality measures of images
 - [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
   [`tidy(`*`<step_image_read>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
   : Read images from file paths

@@ -3,6 +3,16 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md),
+  an extraction step that measures the blur (variance of the Laplacian),
+  brightness, contrast, estimated noise, colorfulness, entropy and
+  saturation of images, chosen with `measures`. The columns work as
+  features, or as the input to
+  [`recipes::step_filter()`](https://recipes.tidymodels.org/reference/step_filter.html)
+  to find unusable images
+  ([\#13](https://github.com/EmilHvitfeldt/imagerecipes/issues/13)).
+
+- Added
   [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md),
   an extraction step for file and EXIF metadata: the width, height,
   aspect ratio, file size, format, bit depth, camera, ISO, exposure,
