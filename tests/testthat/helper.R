@@ -262,3 +262,109 @@ figure_exemptions <- function() {
   )
   eval(assignments[[1]][[3]])
 }
+
+# The bytes of a little-endian TIFF block from entries of the form
+# `list(tag, type, value)`. Types are 2 (ASCII, a string), 3 (SHORT), 4 (LONG)
+# and 5 (RATIONAL, a list of `c(numerator, denominator)`). `exif` and `gps` are
+# the entries of the Exif and GPS IFDs, which `ifd0` points to.
+tiff_bytes <- function(ifd0, exif = NULL, gps = NULL) {
+  u <- function(x, size) {
+    writeBin(as.integer(x), raw(), size = size, endian = "little")
+  }
+  encode <- function(e) {
+    payload <- switch(
+      as.character(e$type),
+      "2" = c(charToRaw(e$value), as.raw(0)),
+      "3" = u(e$value, 2),
+      "4" = u(e$value, 4),
+      "5" = do.call(c, lapply(e$value, \(pair) u(pair, 4)))
+    )
+    count <- if (e$type == 2L) length(payload) else length(e$value)
+    list(tag = e$tag, type = e$type, count = count, payload = payload)
+  }
+  sets <- list(ifd0 = ifd0, exif = exif, gps = gps)
+  sets <- Filter(Negate(is.null), sets)
+  pointer <- \(tag) list(tag = tag, type = 4L, value = 0L)
+  if (!is.null(exif)) {
+    sets$ifd0 <- c(sets$ifd0, list(pointer(0x8769)))
+  }
+  if (!is.null(gps)) {
+    sets$ifd0 <- c(sets$ifd0, list(pointer(0x8825)))
+  }
+  sets <- lapply(sets, \(entries) {
+    entries <- lapply(entries, encode)
+    entries[order(vapply(entries, \(e) e$tag, numeric(1)))]
+  })
+  sizes <- vapply(sets, \(entries) 6L + 12L * length(entries), integer(1))
+  starts <- 8L + c(0L, cumsum(sizes))[seq_along(sets)]
+  names(starts) <- names(sets)
+  patch <- function(entries, tag, offset) {
+    lapply(entries, \(e) {
+      if (e$tag == tag) {
+        e$payload <- u(offset, 4)
+      }
+      e
+    })
+  }
+  if (!is.null(exif)) {
+    sets$ifd0 <- patch(sets$ifd0, 0x8769, starts[["exif"]])
+  }
+  if (!is.null(gps)) {
+    sets$ifd0 <- patch(sets$ifd0, 0x8825, starts[["gps"]])
+  }
+  data_start <- 8L + sum(sizes)
+  data <- raw()
+  ifds <- lapply(sets, \(entries) {
+    bytes <- lapply(entries, \(e) {
+      if (length(e$payload) <= 4L) {
+        value <- c(e$payload, raw(4L - length(e$payload)))
+      } else {
+        value <- u(data_start + length(data), 4)
+        data <<- c(data, e$payload, raw(length(e$payload) %% 2L))
+      }
+      c(u(e$tag, 2), u(e$type, 2), u(e$count, 4), value)
+    })
+    c(u(length(entries), 2), do.call(c, bytes), u(0L, 4))
+  })
+  c(charToRaw("II"), u(42L, 2), u(8L, 4), do.call(c, unname(ifds)), data)
+}
+
+# A 6 x 4 red JPEG with the EXIF tags of a camera: the make and model, the
+# exposure, the ISO, the aperture, the focal length, the time and, with
+# `gps = TRUE`, a location of 40.5 degrees south and 10.25 degrees west.
+local_camera_file <- function(
+  make = "Canon",
+  model = "Canon EOS 5D",
+  gps = TRUE,
+  env = parent.frame()
+) {
+  path <- withr::local_tempfile(fileext = ".jpg", .local_envir = env)
+  rational <- \(...) list(c(...))
+  ifd0 <- list(
+    list(tag = 0x010F, type = 2L, value = make),
+    list(tag = 0x0110, type = 2L, value = model)
+  )
+  exif <- list(
+    list(tag = 0x829A, type = 5L, value = rational(1, 250)),
+    list(tag = 0x829D, type = 5L, value = rational(28, 10)),
+    list(tag = 0x8827, type = 3L, value = 400L),
+    list(tag = 0x9003, type = 2L, value = "2020:05:06 07:08:09"),
+    list(tag = 0x920A, type = 5L, value = rational(50, 1))
+  )
+  gps_tags <- if (gps) {
+    list(
+      list(tag = 0x0001, type = 2L, value = "S"),
+      list(tag = 0x0002, type = 5L, value = list(c(40, 1), c(30, 1), c(0, 1))),
+      list(tag = 0x0003, type = 2L, value = "W"),
+      list(tag = 0x0004, type = 5L, value = list(c(10, 1), c(15, 1), c(0, 1)))
+    )
+  }
+  tiff <- c(charToRaw("Exif"), raw(2), tiff_bytes(ifd0, exif, gps_tags))
+  size <- writeBin(length(tiff) + 2L, raw(), size = 2L, endian = "big")
+  jpg <- magick::image_write(
+    magick::image_blank(6, 4, color = "red"),
+    format = "jpeg"
+  )
+  writeBin(c(jpg[1:2], as.raw(c(0xFF, 0xE1)), size, tiff, jpg[-(1:2)]), path)
+  path
+}
