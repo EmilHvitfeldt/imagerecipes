@@ -4,10 +4,9 @@
       prep(rec)
     Condition
       Error in `step_image_metadata()`:
-      Caused by error in `vctrs::vec_cbind()`:
-      ! Names must be unique.
-      x These names are duplicated:
-        * "img_width" at locations 2 and 4.
+      Caused by error in `bake()`:
+      ! Name collision occurred. The following variable names already exist:
+      * `img_width`
 
 # a file with several frames uses the first, with a warning
 

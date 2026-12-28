@@ -263,11 +263,17 @@ bake.step_image_metadata <- function(object, new_data, ...) {
       object$fields,
       object$gps
     )
-    names(res) <- paste0(col, "_", names(res))
+    res <- recipes::check_name(
+      res,
+      new_data,
+      object,
+      newname = paste0(col, "_", names(res)),
+      names = TRUE
+    )
     new_data <- vctrs::vec_cbind(
       new_data,
       tibble::as_tibble(res),
-      .name_repair = "check_unique"
+      .name_repair = "minimal"
     )
   }
   recipes::remove_original_cols(new_data, object, col_names)
