@@ -368,3 +368,20 @@ local_camera_file <- function(
   writeBin(c(jpg[1:2], as.raw(c(0xFF, 0xE1)), size, tiff, jpg[-(1:2)]), path)
   path
 }
+
+# An 8-bit pixel array of `height x width` with the given number of channels,
+# every sample set to `value` (0 to 255).
+local_solid_pixels <- function(value, channels = 1, height = 4, width = 4) {
+  array(as.raw(value), dim = c(height, width, channels))
+}
+
+# A gray 8-bit checkerboard of 0 and 255.
+local_checker_pixels <- function(height = 4, width = 4) {
+  m <- outer(seq_len(height), seq_len(width), \(i, j) (i + j) %% 2 * 255)
+  array(as.raw(m), dim = c(height, width, 1))
+}
+
+# A single-image data frame with a pixels column `img` and an outcome `y`.
+local_quality_data <- function(...) {
+  tibble::tibble(img = as_image(list(...)), y = seq_len(...length()))
+}
