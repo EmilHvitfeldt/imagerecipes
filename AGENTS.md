@@ -66,10 +66,12 @@ by recipes, embed and textrecipes:
   [`rlang::check_required()`](https://rlang.r-lib.org/reference/check_required.html)
   for required arguments, which can’t be stored when missing, and
   [`rlang::arg_match()`](https://rlang.r-lib.org/reference/arg_match.html)
-  for arguments with a vector of choices as default. All other argument
-  checks and any conversion before storing happen in `prep()`, with an
-  explicit `arg` name. Untrained steps therefore hold the raw argument,
-  so [`print()`](https://rdrr.io/r/base/print.html) and `tidy()` must
+  for arguments with a vector of choices as default. A single-choice
+  argument is matched once, in the constructor, and `prep()` does not
+  match it again. All other argument checks and any conversion before
+  storing happen in `prep()`, with an explicit `arg` name. Untrained
+  steps therefore hold the raw argument, so
+  [`print()`](https://rdrr.io/r/base/print.html) and `tidy()` must
   convert it before use.
 - Argument checks and helpers handle optional (`NULL`) arguments
   themselves, so `prep()` calls them unconditionally instead of wrapping
