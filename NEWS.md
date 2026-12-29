@@ -2,6 +2,8 @@
 
 * Added `step_image_histogram()`, an extraction step that computes a binned histogram of each color channel, as the proportion of pixels in each of `bins` equal-width bins over the range 0 to 1. The columns are named `<column>_<channel>_bin<NN>`. Added `image_bins()`, a `dials` parameter, and a `tunable()` method so `bins` can be tuned with `tune::tune()` (#15).
 
+* Added `step_image_hog()`, an extraction step that computes the histogram of oriented gradients of images, with `cell_size`, `block_size`, `orientations`, a block normalization `norm` and `signed` gradients. It is written in base R and needs no extra package. The images in a column must have one size divisible by `cell_size`, so use `step_image_resize()` first. A 64 by 128 image with the defaults gives 3780 columns, named `<column>_hog_<NNN>`. Added `image_cell_size()`, `image_block_size()` and `image_orientations()`, `dials` parameters, and a `tunable()` method so the three can be tuned with `tune::tune()` (#16).
+
 * Added `step_image_quality()`, an extraction step that measures the blur (variance of the Laplacian), brightness, contrast, estimated noise, colorfulness, entropy and saturation of images, chosen with `measures`. The columns work as features, or as the input to `recipes::step_filter()` to find unusable images (#13).
 
 * Added `step_image_metadata()`, an extraction step for file and EXIF metadata: the width, height, aspect ratio, file size, format, bit depth, camera, ISO, exposure, aperture, focal length and timestamp, chosen with `fields`. It reads the original file through the path of the image, so it works after any other step. The latitude and longitude are only extracted with `gps = TRUE`. The EXIF fields are read with magick (#12).

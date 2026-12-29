@@ -385,3 +385,28 @@ local_checker_pixels <- function(height = 4, width = 4) {
 local_quality_data <- function(...) {
   tibble::tibble(img = as_image(list(...)), y = seq_len(...length()))
 }
+
+# A gray 8-bit array of `height x width` with gradients in every direction.
+local_hog_pixels <- function(height = 16, width = 16, channels = 1) {
+  m <- outer(seq_len(height), seq_len(width), \(i, j) {
+    (i * 7 + j * 13 + i * j) %% 256
+  })
+  array(as.raw(rep(m, channels)), dim = c(height, width, channels))
+}
+
+# A gray matrix with a step edge in the middle. A horizontal edge is dark above
+# and bright below, a vertical edge is dark on the left and bright on the right.
+local_edge_matrix <- function(
+  direction = c("horizontal", "vertical"),
+  size = 32
+) {
+  direction <- match.arg(direction)
+  m <- matrix(0, size, size)
+  half <- size / 2
+  if (direction == "horizontal") {
+    m[(half + 1):size, ] <- 1
+  } else {
+    m[, (half + 1):size] <- 1
+  }
+  m
+}

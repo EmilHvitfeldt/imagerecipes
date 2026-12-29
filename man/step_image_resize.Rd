@@ -167,6 +167,7 @@ image_plot(resized$path, labels = resized$label, ncol = 6, max = 24)
 \seealso{
 Other image steps:
 \code{\link[=step_image_histogram]{step_image_histogram()}},
+\code{\link[=step_image_hog]{step_image_hog()}},
 \code{\link[=step_image_metadata]{step_image_metadata()}},
 \code{\link[=step_image_normalize]{step_image_normalize()}},
 \code{\link[=step_image_quality]{step_image_quality()}},

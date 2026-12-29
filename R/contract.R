@@ -73,12 +73,19 @@ image_contract <- function(x, size = FALSE, background = "white", arg = "x") {
   check_image_arg(x, arg = arg)
   check_bool(size)
   check_background(background)
-  heads <- purrr::map(
+  heads <- image_headers(x, background)
+  contract_from_heads(heads, size = size, arg = arg)
+}
+
+image_headers <- function(x, background) {
+  purrr::compact(purrr::map(
     vctrs::vec_data(x),
     image_header,
     background = background
-  )
-  heads <- purrr::compact(heads)
+  ))
+}
+
+contract_from_heads <- function(heads, size = FALSE, arg = "x") {
   channels <- purrr::map_int(heads, "channels")
   if (length(unique(channels)) > 1L) {
     counts <- table(channels)
@@ -494,9 +501,19 @@ modal <- function(x) {
 }
 
 # Contracts of the selected columns of a training set.
-image_contracts <- function(training, col_names, background = "white") {
+image_contracts <- function(
+  training,
+  col_names,
+  background = "white",
+  size = FALSE
+) {
   contracts <- purrr::map(col_names, \(col) {
-    image_contract(training[[col]], background = background, arg = col)
+    image_contract(
+      training[[col]],
+      size = size,
+      background = background,
+      arg = col
+    )
   })
   names(contracts) <- col_names
   contracts

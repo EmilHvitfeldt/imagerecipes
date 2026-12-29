@@ -47,9 +47,49 @@ figure_apply <- function(step) {
   recipes::bake(recipes::prep(rec), new_data = NULL)$photo
 }
 
+# The HOG of an image drawn as one glyph per cell over the dimmed image: a line
+# for each orientation bin along the edge direction (perpendicular to the
+# gradient), as long as the bin is strong. Lengths are relative to the strongest
+# bin of the image, so cells can be compared.
+figure_hog_glyphs <- function(img, cell_size, orientations = 9) {
+  px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
+  gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px))
+  cells <- hog_cells(gray, cell_size, orientations, signed = FALSE)
+  cells <- cells / max(cells)
+  out <- px * 0.4
+  half <- cell_size / 2
+  for (cy in seq_len(dim(cells)[3])) {
+    for (cx in seq_len(dim(cells)[2])) {
+      for (o in seq_len(orientations)) {
+        theta <- (o - 0.5) * pi / orientations + pi / 2
+        reach <- cells[o, cx, cy] * half
+        t <- seq(-reach, reach, by = 0.5)
+        rows <- round((cy - 0.5) * cell_size + t * sin(theta))
+        cols <- round((cx - 0.5) * cell_size + t * cos(theta))
+        keep <- rows >= 1 & rows <= nrow(px) & cols >= 1 & cols <= ncol(px)
+        for (ch in seq_len(dim(out)[3])) {
+          out[cbind(rows[keep], cols[keep], ch)] <- 1
+        }
+      }
+    }
+  }
+  as_image(list(array(as.raw(round(out * 255)), dim = dim(out))))
+}
+
 # One entry for each step that has a figure. Each returns the images in the
 # strip, original first, and their labels.
 figures <- list(
+  "step-image-hog" = function() {
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    sizes <- c(32, 16, 8)
+    after <- lapply(sizes, \(size) figure_hog_glyphs(photo, size))
+    list(
+      images = vctrs::vec_c(photo, !!!after),
+      labels = c("original", paste0("cell_size = ", sizes))
+    )
+  },
   "step-image-resize" = function() {
     variants <- c("distort", "crop", "pad")
     after <- lapply(variants, \(fit) {
