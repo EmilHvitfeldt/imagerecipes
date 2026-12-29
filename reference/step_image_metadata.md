@@ -2,9 +2,7 @@
 
 `step_image_metadata()` creates a recipe step that extracts file and
 EXIF metadata from the original image files: the size, the format, the
-bit depth, the camera and the settings it used. It is an extraction
-step: the new columns are predictors, and the image column is not
-modified.
+bit depth, the camera and the settings it used.
 
 ## Usage
 
@@ -97,6 +95,9 @@ field, such as `"width"`, or `"latitude"` and `"longitude"` for the GPS)
 and `id`.
 
 ## Details
+
+This is an extraction step: the new columns are predictors, and the
+image column is not modified.
 
 The step reads the original file through the path of the image, so it
 works whatever steps came before it, and it describes the file, not the
