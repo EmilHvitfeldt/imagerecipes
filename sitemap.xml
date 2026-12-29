@@ -10,6 +10,7 @@
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/all_image.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/doc_params.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_data.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_fashion.html</loc></url>
@@ -22,6 +23,7 @@
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/imagerecipes-package.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/index.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/required_pkgs.imagerecipes.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.html</loc></url>

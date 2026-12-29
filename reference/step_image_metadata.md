@@ -173,6 +173,7 @@ with several frames uses the first, with a warning.
 ## See also
 
 Other image steps:
+[`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md),
 [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md),
 [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md),
 [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md),

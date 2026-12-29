@@ -8,6 +8,9 @@ characteristics.
 ## Usage
 
 ``` r
+# S3 method for class 'step_image_histogram'
+tunable(x, ...)
+
 # S3 method for class 'step_image_resize'
 tunable(x, ...)
 ```

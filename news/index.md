@@ -3,6 +3,19 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md),
+  an extraction step that computes a binned histogram of each color
+  channel, as the proportion of pixels in each of `bins` equal-width
+  bins over the range 0 to 1. The columns are named
+  `<column>_<channel>_bin<NN>`. Added
+  [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md),
+  a `dials` parameter, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `bins` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#15](https://github.com/EmilHvitfeldt/imagerecipes/issues/15)).
+
+- Added
   [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md),
   an extraction step that measures the blur (variance of the Laplacian),
   brightness, contrast, estimated noise, colorfulness, entropy and
