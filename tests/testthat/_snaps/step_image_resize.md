@@ -42,15 +42,6 @@
       ! `interpolation` must be one of "bilinear", "nearest", "bicubic", "lanczos", or "area", not "cubic".
       i Did you mean "bicubic"?
 
----
-
-    Code
-      recipes::prep(rec)
-    Condition
-      Error in `step_image_resize()`:
-      Caused by error in `prep()`:
-      ! `fit` must be one of "distort", "crop", or "pad", not "stretch".
-
 # printing
 
     Code

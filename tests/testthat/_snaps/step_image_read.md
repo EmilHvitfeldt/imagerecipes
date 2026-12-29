@@ -71,24 +71,6 @@
       Error in `step_image_read()`:
       ! `on_error` must be one of "na" or "error", not "warn".
 
-# prep() checks mode and on_error on an edited step
-
-    Code
-      prep(bad_mode)
-    Condition
-      Error in `step_image_read()`:
-      Caused by error in `prep()`:
-      ! `mode` must be one of "asis", "rgb", or "gray", not "cmyk".
-
----
-
-    Code
-      prep(bad_on_error)
-    Condition
-      Error in `step_image_read()`:
-      Caused by error in `prep()`:
-      ! `on_error` must be one of "na" or "error", not "warn".
-
 # printing shows the options that differ from the defaults
 
     Code

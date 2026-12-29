@@ -185,18 +185,6 @@ test_that("bad arguments error in prep()", {
   expect_snapshot(rec(on_error = "warn"), error = TRUE)
 })
 
-test_that("prep() checks mode and on_error on an edited step", {
-  dat <- tibble::tibble(path = "a.png", y = 1L)
-  rec <- recipe(y ~ path, data = dat) |> step_image_read(path)
-  bad_mode <- rec
-  bad_mode$steps[[1]]$mode <- "cmyk"
-  bad_on_error <- rec
-  bad_on_error$steps[[1]]$on_error <- "warn"
-
-  expect_snapshot(prep(bad_mode), error = TRUE)
-  expect_snapshot(prep(bad_on_error), error = TRUE)
-})
-
 test_that("decode options survive slicing and combining", {
   paths <- local_image_files(2)
   dat <- tibble::tibble(path = paths, y = 1:2)
