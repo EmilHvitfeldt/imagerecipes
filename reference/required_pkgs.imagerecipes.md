@@ -26,6 +26,9 @@ required_pkgs(x, ...)
 
 # S3 method for class 'step_image_histogram'
 required_pkgs(x, ...)
+
+# S3 method for class 'step_image_hog'
+required_pkgs(x, ...)
 ```
 
 ## Arguments

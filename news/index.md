@@ -16,6 +16,26 @@
   ([\#15](https://github.com/EmilHvitfeldt/imagerecipes/issues/15)).
 
 - Added
+  [`step_image_hog()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md),
+  an extraction step that computes the histogram of oriented gradients
+  of images, with `cell_size`, `block_size`, `orientations`, a block
+  normalization `norm` and `signed` gradients. It is written in base R
+  and needs no extra package. The images in a column must have one size
+  divisible by `cell_size`, so use
+  [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md)
+  first. A 64 by 128 image with the defaults gives 3780 columns, named
+  `<column>_hog_<NNN>`. Added
+  [`image_cell_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md),
+  [`image_block_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
+  and
+  [`image_orientations()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md),
+  `dials` parameters, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so the three can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#16](https://github.com/EmilHvitfeldt/imagerecipes/issues/16)).
+
+- Added
   [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md),
   an extraction step that measures the blur (variance of the Laplacian),
   brightness, contrast, estimated noise, colorfulness, entropy and

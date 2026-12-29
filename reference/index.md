@@ -42,6 +42,10 @@
 
 - [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md)
   : Number of histogram bins
+- [`image_cell_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
+  [`image_block_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
+  [`image_orientations()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
+  : Histogram of oriented gradients parameters
 - [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md)
   : Image size
 
@@ -50,6 +54,9 @@
 - [`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
   [`tidy(`*`<step_image_histogram>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
   : Color histograms of image channels
+- [`step_image_hog()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md)
+  [`tidy(`*`<step_image_hog>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md)
+  : Histogram of oriented gradients of images
 - [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
   [`tidy(`*`<step_image_metadata>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
   : File and EXIF metadata of images
