@@ -25,6 +25,22 @@ check_image_cols <- function(data, cols, call = rlang::caller_env()) {
   invisible(data)
 }
 
+# The labels `<prefix>1` to `<prefix>n`, with the number zero-padded to the width
+# of `n`, such as "lbp_001" to "lbp_059". No labels for `n` of 0.
+numbered_labels <- function(prefix, n) {
+  if (n == 0) {
+    return(character())
+  }
+  paste0(
+    prefix,
+    formatC(
+      seq_len(n),
+      width = nchar(format(n, scientific = FALSE)),
+      flag = "0"
+    )
+  )
+}
+
 # The tail shared by the `bake()` methods of extraction steps: adds the columns
 # that `f(col)` returns for each selected column, and drops the originals if
 # requested. `f` returns a named list with one value per row of `new_data`.

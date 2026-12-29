@@ -76,6 +76,23 @@ figure_hog_glyphs <- function(img, cell_size, orientations = 9) {
   as_image(list(array(as.raw(round(out * 255)), dim = dim(out))))
 }
 
+# The rotation invariant uniform LBP bin of every pixel drawn as a gray level,
+# from the bin of all 0s (black) to the bin of the non-uniform patterns (white).
+# The rim without a full set of neighbors is black.
+figure_lbp_image <- function(img, points, radius) {
+  px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
+  gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px))
+  bins <- lbp_image(gray, points, radius, "riu2")
+  scaled <- (bins - 1) / (lbp_nbins(points, "riu2") - 1)
+  margin <- lbp_margin(radius)
+  out <- matrix(0, nrow(gray), ncol(gray))
+  out[
+    (margin + 1):(nrow(gray) - margin),
+    (margin + 1):(ncol(gray) - margin)
+  ] <- scaled
+  as_image(list(array(as.raw(round(out * 255)), dim = c(dim(out), 1L))))
+}
+
 # The bits of a hash drawn as a black and white grid, 1 as white, scaled up
 # without smoothing.
 figure_hash_bits <- function(bits, size, scale = 16) {
@@ -111,6 +128,17 @@ figures <- list(
     list(
       images = vctrs::vec_c(photo, !!!after),
       labels = c("original", paste0("cell_size = ", sizes))
+    )
+  },
+  "step-image-lbp" = function() {
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    radii <- c(1, 2, 4)
+    after <- lapply(radii, \(radius) figure_lbp_image(photo, 8, radius))
+    list(
+      images = vctrs::vec_c(photo, !!!after),
+      labels = c("original", paste0("radius = ", radii))
     )
   },
   "step-image-resize" = function() {

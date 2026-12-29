@@ -118,6 +118,7 @@ prep(rec) |>
 Other image steps:
 \code{\link[=step_image_hash]{step_image_hash()}},
 \code{\link[=step_image_hog]{step_image_hog()}},
+\code{\link[=step_image_lbp]{step_image_lbp()}},
 \code{\link[=step_image_metadata]{step_image_metadata()}},
 \code{\link[=step_image_normalize]{step_image_normalize()}},
 \code{\link[=step_image_quality]{step_image_quality()}},
