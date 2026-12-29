@@ -149,6 +149,7 @@ prep(rec) |>
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_hash]{step_image_hash()}},
 \code{\link[=step_image_histogram]{step_image_histogram()}},
 \code{\link[=step_image_hog]{step_image_hog()}},
 \code{\link[=step_image_normalize]{step_image_normalize()}},
