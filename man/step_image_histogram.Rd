@@ -73,9 +73,7 @@ the recipe is trained) and \code{id}.
 }
 \description{
 \code{step_image_histogram()} creates a recipe step that computes a binned
-histogram of each color channel of an image. It is an extraction step: the
-new columns are predictors, and pixels are decoded for the duration of the
-step and not stored.
+histogram of each color channel of an image.
 }
 \details{
 The new columns are named \verb{<column>_<channel>_bin<NN>}, for example
@@ -93,6 +91,9 @@ of the pixels of the channel in that bin, so the values of a channel sum to
 recorded by \code{\link[=step_image_normalize]{step_image_normalize()}} is not applied, because it moves the
 values out of the range 0 to 1.
 }
+
+This is an extraction step: the new columns are predictors, and pixels are
+decoded for the duration of the step and not stored.
 
 A missing or unreadable image gives \code{NA} for every new column in that row.
 Images are coerced to the contract learned from the training set, see

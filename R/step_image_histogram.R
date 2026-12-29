@@ -1,9 +1,7 @@
 #' Color histograms of image channels
 #'
 #' `step_image_histogram()` creates a recipe step that computes a binned
-#' histogram of each color channel of an image. It is an extraction step: the
-#' new columns are predictors, and pixels are decoded for the duration of the
-#' step and not stored.
+#' histogram of each color channel of an image.
 #'
 #' The new columns are named `<column>_<channel>_bin<NN>`, for example
 #' `path_r_bin01` and `path_b_bin16`. The channel is `r`, `g` and `b` for a
@@ -18,6 +16,9 @@
 #' 1. The histogram is of the pixel intensities themselves: a normalization
 #' recorded by [step_image_normalize()] is not applied, because it moves the
 #' values out of the range 0 to 1.
+#'
+#' This is an extraction step: the new columns are predictors, and pixels are
+#' decoded for the duration of the step and not stored.
 #'
 #' A missing or unreadable image gives `NA` for every new column in that row.
 #' Images are coerced to the contract learned from the training set, see
