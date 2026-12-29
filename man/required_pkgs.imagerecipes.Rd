@@ -10,6 +10,7 @@
 \alias{required_pkgs.step_image_metadata}
 \alias{required_pkgs.step_image_histogram}
 \alias{required_pkgs.step_image_hog}
+\alias{required_pkgs.step_image_hash}
 \title{S3 methods for tracking which additional packages are needed for steps.}
 \usage{
 \method{required_pkgs}{step_image_read}(x, ...)
@@ -27,6 +28,8 @@
 \method{required_pkgs}{step_image_histogram}(x, ...)
 
 \method{required_pkgs}{step_image_hog}(x, ...)
+
+\method{required_pkgs}{step_image_hash}(x, ...)
 }
 \arguments{
 \item{x}{A recipe step}

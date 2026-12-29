@@ -410,3 +410,32 @@ local_edge_matrix <- function(
   }
   m
 }
+
+# Gray ramps in 0 to 1, brighter to the right (x) or to the bottom (y).
+ramp_x <- function(n = 32) {
+  matrix(rep(seq_len(n) / n, each = n), nrow = n)
+}
+
+ramp_y <- function(n = 32) {
+  t(ramp_x(n))
+}
+
+# A gray matrix in 0 to 1 with texture at every scale. `phase` gives different
+# images.
+local_texture_matrix <- function(height = 32, width = 32, phase = 0) {
+  m <- outer(seq_len(height), seq_len(width), \(i, j) {
+    sin(i * 0.9 + phase) + cos(j * 1.3 - phase) + sin(i * j / 9 + phase)
+  })
+  (m - min(m)) / (max(m) - min(m))
+}
+
+# An 8-bit array with `channels` channels of the textured matrix.
+local_texture_pixels <- function(
+  height = 32,
+  width = 32,
+  channels = 1,
+  phase = 0
+) {
+  m <- local_texture_matrix(height, width, phase)
+  array(as.raw(round(rep(m, channels) * 255)), dim = c(height, width, channels))
+}

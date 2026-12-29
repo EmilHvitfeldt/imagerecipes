@@ -26,6 +26,7 @@ reference:
   - title: Tuning parameters
     contents:
       - image_bins
+      - image_hash_size
       - image_hog_params
       - image_size
   - title: Steps
