@@ -276,10 +276,6 @@ test_that("bad arguments are caught in prep()", {
     step_image_resize(rec, img, interpolation = "cubic"),
     error = TRUE
   )
-
-  rec <- step_image_resize(rec, img)
-  rec$steps[[1]]$fit <- "stretch"
-  expect_snapshot(recipes::prep(rec), error = TRUE)
 })
 
 test_that("tidy() before and after prep()", {

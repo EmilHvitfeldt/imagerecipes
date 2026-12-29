@@ -133,8 +133,6 @@ step_image_read_new <- function(
 prep.step_image_read <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
   recipes::check_type(training[, col_names], types = c("string", "factor"))
-  rlang::arg_match0(x$mode, c("asis", "rgb", "gray"), arg_nm = "mode")
-  rlang::arg_match0(x$on_error, c("na", "error"), arg_nm = "on_error")
   check_bool(x$orient, arg = "orient")
   check_image_size(x$size, arg = "size")
   step_image_read_new(

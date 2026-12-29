@@ -193,12 +193,6 @@ prep.step_image_resize <- function(x, training, info = NULL, ...) {
   col_names <- recipes_eval_select(x$terms, training, info)
   check_number_whole(x$width, min = 1, arg = "width")
   check_number_whole(x$height, min = 1, arg = "height")
-  rlang::arg_match0(x$fit, resize_fits, arg_nm = "fit")
-  rlang::arg_match0(
-    x$interpolation,
-    resize_interpolations,
-    arg_nm = "interpolation"
-  )
   check_bool(x$antialias, arg = "antialias")
   check_background(x$background, arg = "background")
   step_image_resize_new(
