@@ -57,3 +57,9 @@ required_pkgs.step_image_metadata <- function(x, ...) {
 required_pkgs.step_image_histogram <- function(x, ...) {
   c("imagerecipes", "magick")
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_hog <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
