@@ -92,10 +92,12 @@ trained, since the number of features depends on the size of the images.
 \description{
 \code{step_image_hog()} creates a recipe step that computes the histogram of
 oriented gradients (HOG) of an image, a descriptor of the local shape and edge
-structure. It is an extraction step: the new columns are predictors, and
-pixels are decoded for the duration of the step and not stored.
+structure.
 }
 \details{
+This is an extraction step: the new columns are predictors, and pixels are
+decoded for the duration of the step and not stored.
+
 \if{html}{\figure{step-image-hog.png}{options: alt='A strip of one photo, the original first and then three versions drawn with the dominant gradient direction of each cell, for cell sizes 32, 16 and 8.'}}
 }
 \section{The algorithm}{

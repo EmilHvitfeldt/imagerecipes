@@ -73,11 +73,12 @@ such as \code{"blur"}) and \code{id}.
 \description{
 \code{step_image_quality()} creates a recipe step that measures the technical
 quality of an image: how sharp, bright, contrasty, noisy, colorful and
-saturated it is, and how much information it holds. It is an extraction step:
-the new columns are predictors, and pixels are decoded for the duration of
-the step and not stored.
+saturated it is, and how much information it holds.
 }
 \details{
+This is an extraction step: the new columns are predictors, and pixels are
+decoded for the duration of the step and not stored.
+
 The new columns are named \verb{<column>_<measure>}, for example \code{path_blur} and
 \code{path_brightness}, and are ordered as in \code{measures}'s default, whatever order
 they were given in. There is one value per image, not one per channel.

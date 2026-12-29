@@ -2,9 +2,10 @@
 #'
 #' `step_image_summary()` creates a recipe step that computes summary statistics
 #' of each color channel of an image: the mean, the standard deviation,
-#' percentiles and the entropy. It is an extraction step: the new columns are
-#' predictors, and pixels are decoded for the duration of the step and not
-#' stored.
+#' percentiles and the entropy.
+#'
+#' This is an extraction step: the new columns are predictors, and pixels are
+#' decoded for the duration of the step and not stored.
 #'
 #' The new columns are named `<column>_<channel>_<feature>`, for example
 #' `path_r_mean`, `path_g_p50` and `path_b_entropy`. The channel is `r`, `g` and

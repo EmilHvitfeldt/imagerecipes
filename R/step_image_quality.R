@@ -2,9 +2,10 @@
 #'
 #' `step_image_quality()` creates a recipe step that measures the technical
 #' quality of an image: how sharp, bright, contrasty, noisy, colorful and
-#' saturated it is, and how much information it holds. It is an extraction step:
-#' the new columns are predictors, and pixels are decoded for the duration of
-#' the step and not stored.
+#' saturated it is, and how much information it holds.
+#'
+#' This is an extraction step: the new columns are predictors, and pixels are
+#' decoded for the duration of the step and not stored.
 #'
 #' The new columns are named `<column>_<measure>`, for example `path_blur` and
 #' `path_brightness`, and are ordered as in `measures`'s default, whatever order
