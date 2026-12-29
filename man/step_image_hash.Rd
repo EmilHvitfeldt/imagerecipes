@@ -82,9 +82,7 @@ feature, such as \code{"dhash_01"}, or \code{"dhash"} for \code{output = "string
 \description{
 \code{step_image_hash()} creates a recipe step that computes the perceptual hash
 of an image: a short fingerprint that is similar for images that look alike,
-even after resizing, small edits or recompression. It is an extraction step:
-the new columns are predictors, and pixels are decoded for the duration of
-the step and not stored.
+even after resizing, small edits or recompression.
 }
 \details{
 This is not feature hashing. Steps that hash categories or words into a fixed
@@ -142,10 +140,12 @@ of \code{size^2} characters. It is useful to find duplicates or to join on, and
 keeps the role given by \code{role} even though it is not a number, so change the
 role if it should not be a model input.
 
-The images do not need to have the same size, since each is scaled before
-hashing. A missing or unreadable image gives \code{NA} for every new column in
-that row. Images are coerced to the contract learned from the training set,
-see \code{\link[=image_contract]{image_contract()}}.
+This is an extraction step: the new columns are predictors, and pixels are
+decoded for the duration of the step and not stored. The images do not need
+to have the same size, since each is scaled before hashing. A missing or
+unreadable image gives \code{NA} for every new column in that row. Images are
+coerced to the contract learned from the training set, see
+\code{\link[=image_contract]{image_contract()}}.
 }
 
 \examples{

@@ -2,9 +2,7 @@
 #'
 #' `step_image_hash()` creates a recipe step that computes the perceptual hash
 #' of an image: a short fingerprint that is similar for images that look alike,
-#' even after resizing, small edits or recompression. It is an extraction step:
-#' the new columns are predictors, and pixels are decoded for the duration of
-#' the step and not stored.
+#' even after resizing, small edits or recompression.
 #'
 #' This is not feature hashing. Steps that hash categories or words into a fixed
 #' number of columns spread values over columns at random to save space. A
@@ -57,10 +55,12 @@
 #' keeps the role given by `role` even though it is not a number, so change the
 #' role if it should not be a model input.
 #'
-#' The images do not need to have the same size, since each is scaled before
-#' hashing. A missing or unreadable image gives `NA` for every new column in
-#' that row. Images are coerced to the contract learned from the training set,
-#' see [image_contract()].
+#' This is an extraction step: the new columns are predictors, and pixels are
+#' decoded for the duration of the step and not stored. The images do not need
+#' to have the same size, since each is scaled before hashing. A missing or
+#' unreadable image gives `NA` for every new column in that row. Images are
+#' coerced to the contract learned from the training set, see
+#' [image_contract()].
 #'
 #' @param recipe A recipe object. The step will be added to the sequence of
 #'   operations for this recipe.
