@@ -7,6 +7,12 @@ image data. It is an extension package in the same vein as
 [embed](https://embed.tidymodels.org/), and
 [themis](https://themis.tidymodels.org/).
 
+The goal is to turn images into features, using steps that fit into the
+recipes framework, so they can be combined with other preprocessing
+steps and used in modeling workflows. If you want to do “real” image
+work, such as image classification or segmentation, you will likely need
+a different tool, for example a deep learning framework.
+
 Images live in a data frame column. Reading a file path only makes a
 reference, and pixels are decoded one image at a time when a step needs
 them.
