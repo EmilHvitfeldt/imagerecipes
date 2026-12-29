@@ -78,11 +78,12 @@ and \code{NA} until the recipe is trained) and \code{id}.
 \description{
 \code{step_image_summary()} creates a recipe step that computes summary statistics
 of each color channel of an image: the mean, the standard deviation,
-percentiles and the entropy. It is an extraction step: the new columns are
-predictors, and pixels are decoded for the duration of the step and not
-stored.
+percentiles and the entropy.
 }
 \details{
+This is an extraction step: the new columns are predictors, and pixels are
+decoded for the duration of the step and not stored.
+
 The new columns are named \verb{<column>_<channel>_<feature>}, for example
 \code{path_r_mean}, \code{path_g_p50} and \code{path_b_entropy}. The channel is \code{r}, \code{g} and
 \code{b} for a color contract and \code{gray} for a grayscale contract, see
