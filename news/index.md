@@ -3,6 +3,21 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_hash()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md),
+  an extraction step that computes the perceptual hash of images, the
+  `"difference"`, `"average"`, `"perceptual"` (DCT) or `"wavelet"`
+  (Haar) hash chosen with `method`. A hash has `size^2` bits, returned
+  as integer 0/1 columns named `<column>_<hash>_<NN>` or, with
+  `output = "string"`, as one string of 0s and 1s. The images are scaled
+  with magick, so the images in a column can have different sizes. Added
+  [`image_hash_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hash_size.md),
+  a `dials` parameter, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `size` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#14](https://github.com/EmilHvitfeldt/imagerecipes/issues/14)).
+
+- Added
   [`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md),
   an extraction step that computes a binned histogram of each color
   channel, as the proportion of pixels in each of `bins` equal-width

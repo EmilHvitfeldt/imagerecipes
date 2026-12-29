@@ -205,6 +205,10 @@ desirability:
   documentation.
 - Internal functions should not have roxygen documentation.
 - Wrap roxygen2 comments to 80 characters.
+- Keep the first paragraph of a step’s documentation (the description)
+  to what the step computes or changes. Statements about the kind of
+  step, such as “it is an extraction step”, that the new columns are
+  predictors, or that pixels are not stored, go in a later paragraph.
 - Whenever you add a new (non-internal) documentation topic, also add
   the topic to `_pkgdown.yml`.
 - Always re-document the package after changing a roxygen2 comment.

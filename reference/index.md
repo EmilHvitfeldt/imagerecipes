@@ -42,6 +42,8 @@
 
 - [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md)
   : Number of histogram bins
+- [`image_hash_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hash_size.md)
+  : Perceptual hash size
 - [`image_cell_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
   [`image_block_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
   [`image_orientations()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
@@ -51,6 +53,9 @@
 
 ## Steps
 
+- [`step_image_hash()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md)
+  [`tidy(`*`<step_image_hash>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md)
+  : Perceptual hashes of images
 - [`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
   [`tidy(`*`<step_image_histogram>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
   : Color histograms of image channels
