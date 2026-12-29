@@ -195,7 +195,6 @@ prep.step_image_hog <- function(x, training, info = NULL, ...) {
   check_number_whole(x$cell_size, min = 2, arg = "cell_size")
   check_number_whole(x$block_size, min = 1, arg = "block_size")
   check_number_whole(x$orientations, min = 2, max = 180, arg = "orientations")
-  rlang::arg_match0(x$norm, hog_norms, arg_nm = "norm")
   check_bool(x$signed, arg = "signed")
   check_background(x$background, arg = "background")
   cell_size <- as.integer(x$cell_size)
