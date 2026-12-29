@@ -125,6 +125,7 @@ bake(prepped, new_data = NULL)$path
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_histogram]{step_image_histogram()}},
 \code{\link[=step_image_metadata]{step_image_metadata()}},
 \code{\link[=step_image_quality]{step_image_quality()}},
 \code{\link[=step_image_read]{step_image_read()}},

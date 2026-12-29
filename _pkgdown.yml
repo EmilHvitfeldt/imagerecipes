@@ -25,6 +25,7 @@ reference:
       - image_plot
   - title: Tuning parameters
     contents:
+      - image_bins
       - image_size
   - title: Steps
     contents:

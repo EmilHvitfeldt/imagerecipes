@@ -150,6 +150,7 @@ images. Human Vision and Electronic Imaging VIII, SPIE 5007.
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_histogram]{step_image_histogram()}},
 \code{\link[=step_image_metadata]{step_image_metadata()}},
 \code{\link[=step_image_normalize]{step_image_normalize()}},
 \code{\link[=step_image_read]{step_image_read()}},
