@@ -184,7 +184,7 @@
 </ul></div>
 <div class="section level2">
 <h2 id="comments">Comments<a class="anchor" aria-label="anchor" href="#comments"></a></h2>
-<p>Do not write comments, in R or anywhere else. The only exceptions are roxygen2 documentation on exported functions, the <code># Infrastructure ---</code> line that ends each step test file, and directives that tools read (such as <code># nolint</code> or <code># air-skip</code>).</p>
+<p>Do not write comments in code. The only exceptions are roxygen2 documentation on exported functions, the <code># Infrastructure ---</code> line that ends each step test file, and directives that tools read (such as <code># nolint</code>, <code># air-skip</code> or <code>## usethis namespace: start</code>).</p>
 <p>This is not “write fewer comments”, it is “write none”. Do not explain what the code does, justify a choice, label a section, flag a tricky line, or summarize a block. Not even one short line. If you think a comment is the exception because it explains something genuinely non-obvious, it is not.</p>
 <p>Comments already in the code stay. Leave them exactly as they are, and do not add new ones next to them.</p>
 <p>If something needs explaining, say it in the pull request or in your response, not in the source.</p>
