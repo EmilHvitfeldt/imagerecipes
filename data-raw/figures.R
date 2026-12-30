@@ -138,7 +138,7 @@ figures <- list(
     gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px))
     methods <- c("difference", "average", "perceptual", "wavelet")
     after <- lapply(methods, \(method) {
-      figure_hash_bits(hash_compute(gray, method, 8), 8)
+      figure_hash_bits(hash_gray(gray, method, 8), 8)
     })
     list(
       images = vctrs::vec_c(photo, !!!after),

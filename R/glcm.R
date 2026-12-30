@@ -61,7 +61,7 @@ glcm_matrix <- function(q, levels, distance, offset) {
   p / sum(p)
 }
 
-glcm_props <- function(p, features) {
+glcm_feature_values <- function(p, features) {
   i <- row(p) - 1
   j <- col(p) - 1
   d <- i - j
@@ -98,7 +98,7 @@ glcm_correlation <- function(p, i, j) {
   sum(p * (i - mean_i) * (j - mean_j)) / (sd_i * sd_j)
 }
 
-glcm_compute <- function(
+glcm_gray <- function(
   gray,
   levels = 16,
   distance = 1,
@@ -111,7 +111,7 @@ glcm_compute <- function(
   q <- glcm_quantize(gray, levels)
   per_angle <- purrr::map(glcm_offsets, \(offset) {
     p <- glcm_matrix(q, levels, distance, offset)
-    if (!is.null(p)) glcm_props(p, features)
+    if (!is.null(p)) glcm_feature_values(p, features)
   })
   per_angle <- purrr::compact(per_angle)
   if (length(per_angle) == 0L) {
@@ -120,11 +120,11 @@ glcm_compute <- function(
   rowMeans(matrix(unlist(per_angle), nrow = length(features)))
 }
 
-glcm_one <- function(px, levels, distance, features) {
+glcm_pixels <- function(px, levels, distance, features) {
   px <- pixels_as_double(px)
   if (dim(px)[3] != 1L) {
     px <- convert_channels(px, 1L, "white")
   }
   gray <- matrix(px, nrow = dim(px)[1], ncol = dim(px)[2])
-  glcm_compute(gray, levels, distance, features)
+  glcm_gray(gray, levels, distance, features)
 }

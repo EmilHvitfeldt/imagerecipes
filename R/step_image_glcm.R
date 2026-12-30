@@ -220,7 +220,7 @@ glcm_for_column <- function(new_data, col, object) {
   out_names <- glcm_names(col, object$features)
   values <- map_contract(
     new_data[[col]],
-    glcm_one,
+    glcm_pixels,
     contract = object$contracts[[col]],
     column = col,
     background = object$background,

@@ -9,7 +9,7 @@ hash_prefixes <- c(
   wavelet = "whash"
 )
 
-hash_eps <- 1e-10
+hash_tie_margin <- 1e-10
 
 hash_haar_levels <- 3L
 
@@ -37,12 +37,14 @@ hash_bits <- function(m) {
 
 hash_average <- function(gray, size) {
   m <- hash_resize(gray, size, size)
-  hash_bits(m > mean(m) + hash_eps)
+  hash_bits(m > mean(m) + hash_tie_margin)
 }
 
 hash_difference <- function(gray, size) {
   m <- hash_resize(gray, size, size + 1L)
-  hash_bits(m[, -1L, drop = FALSE] > m[, -(size + 1L), drop = FALSE] + hash_eps)
+  hash_bits(
+    m[, -1L, drop = FALSE] > m[, -(size + 1L), drop = FALSE] + hash_tie_margin
+  )
 }
 
 hash_dct_basis <- function(n) {
@@ -55,7 +57,7 @@ hash_perceptual <- function(gray, size) {
   m <- hash_resize(gray, n, n)
   basis <- hash_dct_basis(n)[seq_len(size), , drop = FALSE]
   coefs <- basis %*% m %*% t(basis)
-  hash_bits(coefs > stats::median(coefs[-1L]) + hash_eps)
+  hash_bits(coefs > stats::median(coefs[-1L]) + hash_tie_margin)
 }
 
 hash_haar_ll <- function(m) {
@@ -74,10 +76,10 @@ hash_wavelet <- function(gray, size) {
   for (level in seq_len(hash_haar_levels)) {
     m <- hash_haar_ll(m)
   }
-  hash_bits(m > stats::median(m) + hash_eps)
+  hash_bits(m > stats::median(m) + hash_tie_margin)
 }
 
-hash_compute <- function(gray, method, size) {
+hash_gray <- function(gray, method, size) {
   switch(
     method,
     average = hash_average(gray, size),
@@ -87,13 +89,13 @@ hash_compute <- function(gray, method, size) {
   )
 }
 
-hash_one <- function(px, method, size, output) {
+hash_pixels <- function(px, method, size, output) {
   px <- pixels_as_double(px)
   if (dim(px)[3] != 1L) {
     px <- convert_channels(px, 1L, "white")
   }
   gray <- matrix(px, nrow = dim(px)[1], ncol = dim(px)[2])
-  bits <- hash_compute(gray, method, size)
+  bits <- hash_gray(gray, method, size)
   if (identical(output, "string")) {
     return(paste(bits, collapse = ""))
   }

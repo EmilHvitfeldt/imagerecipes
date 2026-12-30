@@ -235,7 +235,7 @@ hash_for_column <- function(new_data, col, object) {
   out_names <- hash_names(col, object$method, object$size, object$output)
   values <- map_contract(
     new_data[[col]],
-    hash_one,
+    hash_pixels,
     contract = object$contracts[[col]],
     column = col,
     background = object$background,

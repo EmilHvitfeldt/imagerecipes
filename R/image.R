@@ -310,7 +310,7 @@ image_array <- function(x) {
       missing <- c(missing, i)
       next
     }
-    px <- pixels_for_use(px, norm)
+    px <- pixels_normalized(px, norm)
     if (is.null(out)) {
       first_dim <- dim(px)
       out <- array(0, dim = c(length(elements), first_dim))
@@ -542,7 +542,7 @@ pixels_as_double <- function(px) {
   out
 }
 
-pixels_for_use <- function(px, norm = NULL, call = rlang::caller_env()) {
+pixels_normalized <- function(px, norm = NULL, call = rlang::caller_env()) {
   px <- pixels_as_double(px)
   if (is.null(norm)) {
     return(px)

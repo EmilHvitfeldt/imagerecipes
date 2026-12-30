@@ -1,25 +1,25 @@
 hog_norms <- c("L2-Hys", "L2", "L1")
 
-hog_eps <- 1e-5
+hog_norm_epsilon <- 1e-5
 
 hog_layout <- function(width, height, cell_size, block_size) {
   cells <- c(x = width %/% cell_size, y = height %/% cell_size)
   list(cells = cells, blocks = pmax(cells - block_size + 1L, 0L))
 }
 
-hog_max_ncols <- 1e7
+hog_max_nfeatures <- 1e7
 
-hog_ncols <- function(width, height, cell_size, block_size, orientations) {
+hog_nfeatures <- function(width, height, cell_size, block_size, orientations) {
   layout <- hog_layout(width, height, cell_size, block_size)
   as.numeric(prod(as.numeric(layout$blocks))) * block_size^2 * orientations
 }
 
-hog_ncols_contract <- function(contract, step) {
+hog_nfeatures_contract <- function(contract, step) {
   size <- contract$size
   if (is.null(size)) {
     return(0)
   }
-  hog_ncols(
+  hog_nfeatures(
     size[2],
     size[1],
     step$cell_size,
@@ -101,16 +101,16 @@ hog_blocks <- function(cells, block_size) {
 }
 
 hog_normalize <- function(blocks, norm) {
-  l2 <- \(m) m / sqrt(rowSums(m^2) + hog_eps^2)
+  l2 <- \(m) m / sqrt(rowSums(m^2) + hog_norm_epsilon^2)
   switch(
     norm,
     "L2" = l2(blocks),
     "L2-Hys" = l2(pmin(l2(blocks), 0.2)),
-    "L1" = blocks / (rowSums(abs(blocks)) + hog_eps)
+    "L1" = blocks / (rowSums(abs(blocks)) + hog_norm_epsilon)
   )
 }
 
-hog_compute <- function(
+hog_gray <- function(
   gray,
   cell_size = 8,
   block_size = 2,
@@ -119,7 +119,13 @@ hog_compute <- function(
   signed = FALSE
 ) {
   if (anyNA(gray)) {
-    n <- hog_ncols(ncol(gray), nrow(gray), cell_size, block_size, orientations)
+    n <- hog_nfeatures(
+      ncol(gray),
+      nrow(gray),
+      cell_size,
+      block_size,
+      orientations
+    )
     return(rep(NA_real_, n))
   }
   cells <- hog_cells(gray, cell_size, orientations, signed)
@@ -127,11 +133,11 @@ hog_compute <- function(
   as.vector(t(hog_normalize(blocks, norm)))
 }
 
-hog_one <- function(px, cell_size, block_size, orientations, norm, signed) {
+hog_pixels <- function(px, cell_size, block_size, orientations, norm, signed) {
   px <- pixels_as_double(px)
   if (dim(px)[3] != 1L) {
     px <- convert_channels(px, 1L, "white")
   }
   gray <- matrix(px, nrow = dim(px)[1], ncol = dim(px)[2])
-  hog_compute(gray, cell_size, block_size, orientations, norm, signed)
+  hog_gray(gray, cell_size, block_size, orientations, norm, signed)
 }

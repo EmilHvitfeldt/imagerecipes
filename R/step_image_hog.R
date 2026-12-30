@@ -280,12 +280,12 @@ check_hog_size <- function(
       call = call
     )
   }
-  n <- hog_ncols(size[2], size[1], cell_size, block_size, orientations)
-  if (n > hog_max_ncols) {
+  n <- hog_nfeatures(size[2], size[1], cell_size, block_size, orientations)
+  if (n > hog_max_nfeatures) {
     cli::cli_abort(
       c(
         "The images in {.field {column}} would give too many features.",
-        x = "{format(n, big.mark = ',', scientific = FALSE)} features per image is more than the limit of {format(hog_max_ncols, big.mark = ',', scientific = FALSE)}.",
+        x = "{format(n, big.mark = ',', scientific = FALSE)} features per image is more than the limit of {format(hog_max_nfeatures, big.mark = ',', scientific = FALSE)}.",
         i = "Use a larger {.arg cell_size} or {.arg block_size}, fewer {.arg orientations}, or smaller images."
       ),
       class = "imagerecipes_hog_size",
@@ -310,13 +310,13 @@ bake.step_image_hog <- function(object, new_data, ...) {
 }
 
 hog_for_column <- function(new_data, col, object) {
-  n <- hog_ncols_contract(object$contracts[[col]], object)
+  n <- hog_nfeatures_contract(object$contracts[[col]], object)
   if (n == 0) {
     return(list())
   }
   values <- map_contract(
     new_data[[col]],
-    hog_one,
+    hog_pixels,
     contract = object$contracts[[col]],
     column = col,
     background = object$background,
@@ -362,7 +362,7 @@ tidy.step_image_hog <- function(x, ...) {
     ))
   }
   rows <- purrr::map(x$columns, \(col) {
-    n <- hog_ncols_contract(x$contracts[[col]], x)
+    n <- hog_nfeatures_contract(x$contracts[[col]], x)
     tibble::tibble(terms = rep(col, n), value = hog_labels(n))
   })
   res <- vctrs::vec_rbind(

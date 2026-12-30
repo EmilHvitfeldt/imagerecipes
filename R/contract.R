@@ -80,7 +80,7 @@ image_contract <- function(x, size = FALSE, background = "white", arg = "x") {
 image_headers <- function(x, background) {
   purrr::compact(purrr::map(
     vctrs::vec_data(x),
-    image_header,
+    element_header,
     background = background
   ))
 }
@@ -100,7 +100,7 @@ contract_from_heads <- function(heads, size = FALSE, arg = "x") {
       c(
         "The images in {.arg {arg}} have different numbers of channels.",
         stats::setNames(lines, rep("*", length(lines))),
-        i = "Using the most common, {modal(channels)}."
+        i = "Using the most common, {most_common(channels)}."
       ),
       class = "imagerecipes_contract_mixed"
     )
@@ -111,11 +111,15 @@ contract_from_heads <- function(heads, size = FALSE, arg = "x") {
   if (size && length(heads) > 0L) {
     sizes <- purrr::map(heads, "size")
     keys <- purrr::map_chr(sizes, paste, collapse = "x")
-    sizes <- sizes[[match(modal(keys), keys)]]
+    sizes <- sizes[[match(most_common(keys), keys)]]
   }
   new_image_contract(
-    channels = if (length(channels) > 0L) modal(channels) else NA_integer_,
-    depth = if (length(depths) > 0L) modal(depths) else NA_character_,
+    channels = if (length(channels) > 0L) {
+      most_common(channels)
+    } else {
+      NA_integer_
+    },
+    depth = if (length(depths) > 0L) most_common(depths) else NA_character_,
     size = sizes
   )
 }
@@ -132,7 +136,7 @@ check_image_contract <- function(
   check_contract(contract)
   check_background(background)
   for (i in seq_along(x)) {
-    head <- image_header(vctrs::vec_data(x)[[i]], background)
+    head <- element_header(vctrs::vec_data(x)[[i]], background)
     if (!is.null(head)) {
       check_header(head, contract, column = arg, row = i)
     }
@@ -196,7 +200,7 @@ print.imagerecipes_image_contract <- function(x, ...) {
   invisible(x)
 }
 
-image_header <- function(el, background) {
+element_header <- function(el, background) {
   if (is.null(el)) {
     return(NULL)
   }
@@ -354,7 +358,7 @@ coerce_pixels <- function(
   tally = NULL,
   background = "white"
 ) {
-  head <- image_header(px, background = "white")
+  head <- element_header(px, background = "white")
   check_header(head, contract, column = column, row = row)
   channels <- head$raw_channels
   target <- contract$channels
@@ -477,7 +481,7 @@ map_contract <- function(
   out
 }
 
-modal <- function(x) {
+most_common <- function(x) {
   u <- unique(x)
   u[which.max(tabulate(match(x, u)))]
 }

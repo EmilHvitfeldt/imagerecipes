@@ -1,10 +1,10 @@
 test_that("the number of columns follows from the points and the method", {
   g <- local_texture_matrix(20, 20)
 
-  expect_identical(length(lbp_compute(g, 8, 1, "uniform")), 59L)
-  expect_identical(length(lbp_compute(g, 8, 1, "riu2")), 10L)
-  expect_identical(length(lbp_compute(g, 8, 1, "default")), 256L)
-  expect_identical(length(lbp_compute(g, 12, 2, "uniform")), 135L)
+  expect_identical(length(lbp_gray(g, 8, 1, "uniform")), 59L)
+  expect_identical(length(lbp_gray(g, 8, 1, "riu2")), 10L)
+  expect_identical(length(lbp_gray(g, 8, 1, "default")), 256L)
+  expect_identical(length(lbp_gray(g, 12, 2, "uniform")), 135L)
   expect_identical(lbp_nbins(16, "default"), 65536)
 })
 
@@ -12,17 +12,17 @@ test_that("the features are proportions that sum to 1", {
   g <- local_texture_matrix(20, 20)
 
   for (method in c("uniform", "riu2", "default")) {
-    expect_equal(sum(lbp_compute(g, 8, 1.5, method)), 1, tolerance = 1e-12)
+    expect_equal(sum(lbp_gray(g, 8, 1.5, method)), 1, tolerance = 1e-12)
   }
 })
 
 test_that("a constant image has every neighbor at least the center", {
   g <- matrix(0.3, 10, 10)
 
-  expect_identical(which(lbp_compute(g, 8, 1, "default") > 0), 256L)
-  expect_identical(which(lbp_compute(g, 8, 1, "riu2") > 0), 9L)
-  expect_identical(which(lbp_compute(g, 8, 1, "uniform") > 0), 58L)
-  expect_identical(which(lbp_compute(g, 8, 2.5, "uniform") > 0), 58L)
+  expect_identical(which(lbp_gray(g, 8, 1, "default") > 0), 256L)
+  expect_identical(which(lbp_gray(g, 8, 1, "riu2") > 0), 9L)
+  expect_identical(which(lbp_gray(g, 8, 1, "uniform") > 0), 58L)
+  expect_identical(which(lbp_gray(g, 8, 2.5, "uniform") > 0), 58L)
 })
 
 test_that("neighbors are compared counterclockwise from the right", {
@@ -56,8 +56,8 @@ test_that("the rim of ceiling(radius) pixels is left out", {
   expect_shape(lbp_image(g, 8, 2, "uniform"), dim = c(8, 16))
   expect_shape(lbp_image(g, 8, 2.5, "uniform"), dim = c(6, 14))
   expect_null(lbp_image(g[1:2, ], 8, 1, "uniform"))
-  expect_all_equal(lbp_compute(g[1:6, 1:6], 8, 3, "riu2"), NA_real_)
-  expect_identical(sum(lbp_compute(g[1:7, 1:7], 8, 3, "riu2")), 1)
+  expect_all_equal(lbp_gray(g[1:6, 1:6], 8, 3, "riu2"), NA_real_)
+  expect_identical(sum(lbp_gray(g[1:7, 1:7], 8, 3, "riu2")), 1)
 })
 
 test_that("uniform patterns have their own bins", {
@@ -117,16 +117,16 @@ test_that("riu2 does not change when the image is rotated by 90 degrees", {
   rotated <- t(g[nrow(g):1, ])
 
   expect_identical(
-    lbp_compute(g, 8, 1, "riu2"),
-    lbp_compute(rotated, 8, 1, "riu2")
+    lbp_gray(g, 8, 1, "riu2"),
+    lbp_gray(rotated, 8, 1, "riu2")
   )
   expect_identical(
-    lbp_compute(g, 8, 2, "riu2"),
-    lbp_compute(rotated, 8, 2, "riu2")
+    lbp_gray(g, 8, 2, "riu2"),
+    lbp_gray(rotated, 8, 2, "riu2")
   )
   expect_gt(
     sum(abs(
-      lbp_compute(g, 8, 1, "default") - lbp_compute(rotated, 8, 1, "default")
+      lbp_gray(g, 8, 1, "default") - lbp_gray(rotated, 8, 1, "default")
     )),
     0
   )
@@ -135,21 +135,21 @@ test_that("riu2 does not change when the image is rotated by 90 degrees", {
 test_that("a radius too large for any image gives NA", {
   g <- local_texture_matrix(20, 20)
 
-  expect_identical(lbp_compute(g, 8, 1e10), rep(NA_real_, 59))
+  expect_identical(lbp_gray(g, 8, 1e10), rep(NA_real_, 59))
 })
 
 test_that("features do not change with the brightness or contrast", {
   g <- local_texture_matrix(20, 20)
 
-  expect_identical(lbp_compute(g), lbp_compute(g * 0.5 + 0.25))
+  expect_identical(lbp_gray(g), lbp_gray(g * 0.5 + 0.25))
 })
 
 test_that("a missing pixel gives NA for every feature", {
   g <- local_texture_matrix(20, 20)
   g[5, 5] <- NA
 
-  expect_all_equal(lbp_compute(g), NA_real_)
-  expect_length(lbp_compute(g), 59)
+  expect_all_equal(lbp_gray(g), NA_real_)
+  expect_length(lbp_gray(g), 59)
 })
 
 test_that("step_image_lbp() gives 59 columns by default", {
@@ -181,7 +181,7 @@ test_that("color images give the features of their gray conversion", {
     bake(new_data = NULL)
 
   gray <- convert_channels(pixels_as_double(color), 1L, "white")
-  expected <- lbp_compute(matrix(gray, 16, 16))
+  expected <- lbp_gray(matrix(gray, 16, 16))
   expect_identical(unlist(res[-1], use.names = FALSE), expected)
 })
 

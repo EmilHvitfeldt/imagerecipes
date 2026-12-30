@@ -279,7 +279,7 @@ summary_names <- function(column, channels, stats, probs) {
 }
 
 summary_one <- function(px, norm = NULL, stats, probs) {
-  px <- pixels_for_use(px, norm)
+  px <- pixels_normalized(px, norm)
   m <- matrix(px, ncol = dim(px)[3])
   probs <- sort(probs)
   values <- purrr::map(seq_len(ncol(m)), \(j) {

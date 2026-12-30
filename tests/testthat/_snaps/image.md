@@ -185,10 +185,10 @@
       Error in `decode_rgb_bytes()`:
       ! Unexpected number of bytes from magick.
 
-# pixels_for_use() errors on a channel mismatch
+# pixels_normalized() errors on a channel mismatch
 
     Code
-      pixels_for_use(px, list(mean = c(0, 0, 0), sd = c(1, 1, 1)))
+      pixels_normalized(px, list(mean = c(0, 0, 0), sd = c(1, 1, 1)))
     Condition
       Error:
       ! The normalization has 3 channels, but the image has 1.

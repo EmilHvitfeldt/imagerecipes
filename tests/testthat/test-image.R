@@ -496,21 +496,21 @@ test_that("pixels_as_double() uses the range of each depth", {
   )
 })
 
-test_that("pixels_for_use() applies norm per channel", {
+test_that("pixels_normalized() applies norm per channel", {
   px <- array(as.raw(c(255, 0, 255, 0, 255, 0)), dim = c(1, 2, 3))
   norm <- list(mean = c(0.5, 0, 1), sd = c(0.5, 1, 0.5))
 
   expect_identical(
-    as.vector(pixels_for_use(px, norm)),
+    as.vector(pixels_normalized(px, norm)),
     c(1, -1, 1, 0, 0, -2)
   )
 })
 
-test_that("pixels_for_use() errors on a channel mismatch", {
+test_that("pixels_normalized() errors on a channel mismatch", {
   px <- array(as.raw(1:2), dim = c(1, 2, 1))
 
   expect_snapshot(
-    pixels_for_use(px, list(mean = c(0, 0, 0), sd = c(1, 1, 1))),
+    pixels_normalized(px, list(mean = c(0, 0, 0), sd = c(1, 1, 1))),
     error = TRUE
   )
 })

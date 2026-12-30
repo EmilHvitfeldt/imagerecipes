@@ -22,7 +22,7 @@ lbp_margin <- function(radius) {
   as.integer(min(ceiling(radius), 1e9))
 }
 
-lbp_tolerance <- 1e-9
+lbp_center_tolerance <- 1e-9
 
 lbp_bits <- function(gray, points, radius) {
   margin <- lbp_margin(radius)
@@ -54,7 +54,7 @@ lbp_bits <- function(gray, points, radius) {
     if (fr > 0 && fc > 0) {
       neighbor <- neighbor + fr * fc * at(r0 + 1L, c0 + 1L)
     }
-    bits[, i] <- as.integer(neighbor - center >= -lbp_tolerance)
+    bits[, i] <- as.integer(neighbor - center >= -lbp_center_tolerance)
   }
   bits
 }
@@ -92,7 +92,7 @@ lbp_image <- function(gray, points, radius, method) {
   )
 }
 
-lbp_compute <- function(gray, points = 8, radius = 1, method = "uniform") {
+lbp_gray <- function(gray, points = 8, radius = 1, method = "uniform") {
   n <- lbp_nbins(points, method)
   if (anyNA(gray)) {
     return(rep(NA_real_, n))
@@ -104,11 +104,11 @@ lbp_compute <- function(gray, points = 8, radius = 1, method = "uniform") {
   tabulate(bins, nbins = n) / length(bins)
 }
 
-lbp_one <- function(px, points, radius, method) {
+lbp_pixels <- function(px, points, radius, method) {
   px <- pixels_as_double(px)
   if (dim(px)[3] != 1L) {
     px <- convert_channels(px, 1L, "white")
   }
   gray <- matrix(px, nrow = dim(px)[1], ncol = dim(px)[2])
-  lbp_compute(gray, points, radius, method)
+  lbp_gray(gray, points, radius, method)
 }

@@ -133,7 +133,7 @@ gabor_responses <- function(gray, design) {
   gabor_apply(gray, design, identity)
 }
 
-gabor_compute <- function(
+gabor_gray <- function(
   gray,
   scales = 4,
   orientations = 6,
@@ -155,7 +155,7 @@ gabor_compute <- function(
   as.numeric(unlist(values))
 }
 
-gabor_one <- function(
+gabor_pixels <- function(
   px,
   scales,
   orientations,
@@ -168,7 +168,7 @@ gabor_one <- function(
     px <- convert_channels(px, 1L, "white")
   }
   gray <- matrix(px, nrow = dim(px)[1], ncol = dim(px)[2])
-  gabor_compute(
+  gabor_gray(
     gray,
     scales,
     orientations,

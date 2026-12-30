@@ -285,7 +285,7 @@ gabor_for_column <- function(new_data, col, object) {
   )
   values <- map_contract(
     new_data[[col]],
-    gabor_one,
+    gabor_pixels,
     contract = object$contracts[[col]],
     column = col,
     background = object$background,

@@ -223,7 +223,7 @@ lbp_for_column <- function(new_data, col, object) {
   n <- lbp_nbins(object$points, object$method)
   values <- map_contract(
     new_data[[col]],
-    lbp_one,
+    lbp_pixels,
     contract = object$contracts[[col]],
     column = col,
     background = object$background,
