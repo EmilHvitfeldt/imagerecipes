@@ -14,8 +14,6 @@ test_that("the filter bank has the design of Manjunath and Ma", {
 
 test_that("neighboring filters meet at half their peak in frequency", {
   design <- gabor_design(4, 6, 0.05, 0.4)
-  # Half way between the centers 0.2 and 0.4 in the sense of the design, the
-  # point 2 * max / (a + 1) of the highest filter.
   meet <- 2 * 0.4 / 3
   at <- \(s) {
     gabor_transfer(
@@ -113,14 +111,11 @@ test_that("a cosine wave responds in the filter that matches it", {
   }
   peak <- \(m) as.vector(which(m == max(m), arr.ind = TRUE))
 
-  # Orientation 0 is vertical stripes, at the third of four scales (0.2).
   vertical <- response(stripes(1, 0, 0.2), 6)
   expect_identical(peak(vertical), c(1L, 3L))
   expect_gt(max(vertical), 1.5 * max(vertical[-1, ]))
   expect_gt(max(vertical), 1.5 * max(vertical[, -3]))
-  # 90 degrees is horizontal stripes.
   expect_identical(peak(response(stripes(0, 1, 0.2), 6)), c(4L, 3L))
-  # 45 degrees is counterclockwise, so up and to the right.
   expect_identical(
     peak(response(stripes(1 / sqrt(2), 1 / sqrt(2), 0.2), 8)),
     c(3L, 3L)
@@ -129,7 +124,6 @@ test_that("a cosine wave responds in the filter that matches it", {
     peak(response(stripes(1 / sqrt(2), -1 / sqrt(2), 0.2), 8)),
     c(7L, 3L)
   )
-  # The other frequencies go to the other scales.
   expect_identical(peak(response(stripes(1, 0, 0.1), 6)), c(1L, 2L))
   expect_identical(peak(response(stripes(1, 0, 0.4), 6)), c(1L, 4L))
 })

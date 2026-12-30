@@ -28,7 +28,6 @@ test_that("a constant image has every neighbor at least the center", {
 test_that("neighbors are compared counterclockwise from the right", {
   g <- matrix(c(1, 8, 4, 9, 5, 7, 3, 2, 6), 3, 3)
 
-  # East 2, north 9, west 8 and south 7 around the center 5.
   expect_identical(lbp_bits(g, 4, 1), matrix(c(0L, 1L, 1L, 1L), 1))
   expect_identical(lbp_bin_of_bits(lbp_bits(g, 4, 1), "default"), 15L)
 })
@@ -36,8 +35,6 @@ test_that("neighbors are compared counterclockwise from the right", {
 test_that("neighbors between pixels are linearly interpolated", {
   ramp <- matrix(rep(seq_len(8) / 10, each = 8), 8, 8)
 
-  # A ramp that rises to the right is as bright as the center at 90 and 270
-  # degrees, and brighter between 315 and 45 degrees.
   expect_identical(
     lbp_bits(ramp, 8, 1)[1, ],
     c(1L, 1L, 1L, 0L, 0L, 0L, 1L, 1L)
@@ -46,7 +43,6 @@ test_that("neighbors between pixels are linearly interpolated", {
     lbp_bits(ramp, 8, 2.5)[1, ],
     c(1L, 1L, 1L, 0L, 0L, 0L, 1L, 1L)
   )
-  # A ramp that rises downwards, as bright as the center to the right and left.
   expect_identical(
     lbp_bits(t(ramp), 8, 1)[1, ],
     c(1L, 0L, 0L, 0L, 1L, 1L, 1L, 1L)

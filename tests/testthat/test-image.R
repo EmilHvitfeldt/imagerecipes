@@ -142,8 +142,6 @@ test_that("empty inputs give empty image vectors", {
   expect_snapshot(print(new_image()))
 })
 
-# as_image() -------------------------------------------------------------------
-
 test_that("as_image() returns an image vector unchanged", {
   x <- new_image(list("a.png", NULL), norm = list(mean = 0, sd = 1))
 
@@ -185,8 +183,6 @@ test_that("as_image() errors on unsupported input", {
   expect_snapshot(as_image(list(1:3)), error = TRUE)
   expect_snapshot(as_image(array(1:16, c(2, 2, 2, 2))), error = TRUE)
 })
-
-# vctrs ------------------------------------------------------------------------
 
 test_that("slicing keeps class, norm and element states", {
   norm <- list(mean = c(0.1, 0.2, 0.3), sd = c(1, 1, 1))
@@ -320,8 +316,6 @@ test_that("vec_unique() and vec_group_id() work on mixed columns", {
   expect_identical(vctrs::vec_size(vctrs::vec_unique(x)), 3L)
 })
 
-# Printing ---------------------------------------------------------------------
-
 test_that("format_image_element() has a fallback for other types", {
   expect_identical(format_image_element(array(TRUE, c(1, 1, 1))), "px: 1x1x1 ?")
 })
@@ -349,8 +343,6 @@ test_that("a per-image norm is valid and noted in the header", {
   expect_identical(image_norm(x), list(per_image = TRUE))
   expect_snapshot(print(x))
 })
-
-# Decoding ---------------------------------------------------------------------
 
 test_that("16-bit files are decoded to integer pixels", {
   skip_if_not(magick_has_16bit())
@@ -489,8 +481,6 @@ test_that("decode_rgb_bytes() errors on an unexpected size", {
   expect_snapshot(decode_rgb_bytes(raw(5), width = 2, height = 1), error = TRUE)
 })
 
-# Pixels for use ---------------------------------------------------------------
-
 test_that("pixels_as_double() uses the range of each depth", {
   expect_identical(
     as.vector(pixels_as_double(array(as.raw(c(0, 255)), c(1, 2, 1)))),
@@ -524,8 +514,6 @@ test_that("pixels_for_use() errors on a channel mismatch", {
     error = TRUE
   )
 })
-
-# image_array() ----------------------------------------------------------------
 
 test_that("image_array() stacks images as unit-range doubles", {
   path <- local_image_files(2)

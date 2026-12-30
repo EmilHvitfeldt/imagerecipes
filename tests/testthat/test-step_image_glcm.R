@@ -23,7 +23,6 @@ test_that("the co-occurrence matrix counts pairs both ways round", {
 test_that("the offsets give the four directions", {
   q <- matrix(c(0L, 1L, 0L, 1L, 0L, 1L, 0L, 1L, 0L), 3, 3)
 
-  # A checkerboard: horizontal and vertical neighbors differ, diagonal ones don't.
   expect_identical(
     glcm_matrix(q, 2, 1, c(0L, 1L)),
     matrix(c(0, 0.5, 0.5, 0), 2)
@@ -88,8 +87,6 @@ test_that("the features match the formulas on the 4 by 4 example", {
     ),
     tolerance = 1e-12
   )
-  # By hand: the pairs 0-1 and 1-0 (2 each) and 2-3 and 3-2 (1 each) differ by
-  # 1, and 0-2 and 2-0 (1 each) by 2, so (4 + 2 + 2 * 4) / 24.
   expect_equal(res[[1]], 14 / 24, tolerance = 1e-12)
 })
 
@@ -115,7 +112,6 @@ test_that("features of alternating levels", {
 test_that("the features are averaged over the four angles", {
   checker <- outer(1:6, 1:6, \(i, j) (i + j) %% 2)
 
-  # Horizontal and vertical pairs always differ, and diagonal ones never do.
   expect_equal(
     glcm_compute(checker, 2, 1, c("contrast", "homogeneity")),
     c(0.5, 0.75),

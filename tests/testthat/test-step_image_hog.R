@@ -104,9 +104,6 @@ test_that("blocks are ordered by block row, block column, cell row, cell column 
 })
 
 test_that("a pixel votes between the two nearest bins", {
-  # A gradient of 45 degrees, with 9 bins of 20 degrees. It lies between the
-  # centers 30 (bin 2) and 50 (bin 3), and is 15 degrees from the first and 5
-  # from the second. The cell in the middle has no border pixels.
   g <- outer(1:32, 1:32, \(i, j) i + j) / 64
   cell <- hog_cells(g, 8, 9, signed = FALSE)[, 2, 2]
 

@@ -29,8 +29,6 @@ test_that("the wavelet hash is 1 where the low-pass band is above its median", {
 test_that("the perceptual hash follows the low frequencies", {
   grid <- \(m) matrix(hash_compute(m, "perceptual", 8), nrow = 8, byrow = TRUE)
 
-  # A ramp along x loads on the first horizontal frequency, with the sign of the
-  # slope. The first coefficient is the mean brightness.
   expect_identical(grid(ramp_x())[1, 1:2], c(1L, 0L))
   expect_identical(grid(1 - ramp_x())[1, 1:2], c(1L, 1L))
   expect_identical(grid(ramp_y())[1:2, 1], c(1L, 0L))
