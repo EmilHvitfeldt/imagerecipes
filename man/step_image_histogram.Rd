@@ -116,6 +116,7 @@ prep(rec) |>
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_glcm]{step_image_glcm()}},
 \code{\link[=step_image_hash]{step_image_hash()}},
 \code{\link[=step_image_hog]{step_image_hog()}},
 \code{\link[=step_image_lbp]{step_image_lbp()}},
