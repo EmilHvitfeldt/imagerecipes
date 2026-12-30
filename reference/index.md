@@ -48,6 +48,9 @@
   [`image_block_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
   [`image_orientations()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
   : Histogram of oriented gradients parameters
+- [`image_lbp_points()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_lbp_params.md)
+  [`image_lbp_radius()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_lbp_params.md)
+  : Local binary pattern parameters
 - [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md)
   : Image size
 
@@ -62,6 +65,9 @@
 - [`step_image_hog()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md)
   [`tidy(`*`<step_image_hog>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md)
   : Histogram of oriented gradients of images
+- [`step_image_lbp()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_lbp.md)
+  [`tidy(`*`<step_image_lbp>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_lbp.md)
+  : Local binary pattern histogram of images
 - [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
   [`tidy(`*`<step_image_metadata>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
   : File and EXIF metadata of images

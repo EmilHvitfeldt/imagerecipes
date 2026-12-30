@@ -17,6 +17,9 @@ tunable(x, ...)
 # S3 method for class 'step_image_hog'
 tunable(x, ...)
 
+# S3 method for class 'step_image_lbp'
+tunable(x, ...)
+
 # S3 method for class 'step_image_resize'
 tunable(x, ...)
 ```

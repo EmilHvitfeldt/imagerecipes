@@ -32,6 +32,9 @@ required_pkgs(x, ...)
 
 # S3 method for class 'step_image_hash'
 required_pkgs(x, ...)
+
+# S3 method for class 'step_image_lbp'
+required_pkgs(x, ...)
 ```
 
 ## Arguments

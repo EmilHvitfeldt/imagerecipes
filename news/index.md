@@ -51,6 +51,24 @@
   ([\#16](https://github.com/EmilHvitfeldt/imagerecipes/issues/16)).
 
 - Added
+  [`step_image_lbp()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_lbp.md),
+  an extraction step that computes the histogram of the local binary
+  patterns of images, a texture descriptor, with `points` neighbors on a
+  circle of `radius` pixels and the bins chosen with `method`
+  (`"uniform"`, `"riu2"` or `"default"`). It is written in base R and
+  needs no extra package. The number of columns, named
+  `<column>_lbp_<NN>`, depends on `points` and `method` and not on the
+  size of the images. Added
+  [`image_lbp_points()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_lbp_params.md)
+  and
+  [`image_lbp_radius()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_lbp_params.md),
+  `dials` parameters, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so both can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#17](https://github.com/EmilHvitfeldt/imagerecipes/issues/17)).
+
+- Added
   [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md),
   an extraction step that measures the blur (variance of the Laplacian),
   brightness, contrast, estimated noise, colorfulness, entropy and
