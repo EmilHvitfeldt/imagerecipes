@@ -81,3 +81,9 @@ required_pkgs.step_image_lbp <- function(x, ...) {
 required_pkgs.step_image_glcm <- function(x, ...) {
   c("imagerecipes", "magick")
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_gabor <- function(x, ...) {
+  c("imagerecipes", "magick")
+}

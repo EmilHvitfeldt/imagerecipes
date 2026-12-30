@@ -93,6 +93,22 @@ figure_lbp_image <- function(img, points, radius) {
   as_image(list(array(as.raw(round(out * 255)), dim = c(dim(out), 1L))))
 }
 
+# The magnitude of the response of one scale of the Gabor bank to an image, one
+# gray image for each orientation. They share one brightness scale, from 0 to
+# the 99th percentile of all of them, so they can be compared.
+figure_gabor_responses <- function(img, scales, orientations, scale) {
+  px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
+  gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px))
+  design <- gabor_design(scales, orientations, 0.05, 0.4)
+  responses <- gabor_responses(gray, design)
+  responses <- responses[(scale - 1) * orientations + seq_len(orientations)]
+  top <- stats::quantile(unlist(responses), 0.99)
+  lapply(responses, \(m) {
+    m <- pmin(m / top, 1)
+    as_image(list(array(as.raw(round(m * 255)), dim = c(dim(m), 1L))))
+  })
+}
+
 # The bits of a hash drawn as a black and white grid, 1 as white, scaled up
 # without smoothing.
 figure_hash_bits <- function(bits, size, scale = 16) {
@@ -104,6 +120,16 @@ figure_hash_bits <- function(bits, size, scale = 16) {
 # One entry for each step that has a figure. Each returns the images in the
 # strip, original first, and their labels.
 figures <- list(
+  "step-image-gabor" = function() {
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    after <- figure_gabor_responses(photo, 4, 4, 3)
+    list(
+      images = vctrs::vec_c(photo, !!!after),
+      labels = c("original", paste0("orientation = ", c(0, 45, 90, 135)))
+    )
+  },
   "step-image-hash" = function() {
     photo <- figure_apply(\(rec) {
       step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
