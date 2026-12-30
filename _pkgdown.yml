@@ -28,6 +28,7 @@ reference:
       - image_bins
       - image_hash_size
       - image_hog_params
+      - image_lbp_params
       - image_size
   - title: Steps
     contents:

@@ -45,17 +45,7 @@ hog_ncols_contract <- function(contract, step) {
 
 # The feature labels, such as "hog_0001" to "hog_3780".
 hog_labels <- function(n) {
-  if (n == 0) {
-    return(character())
-  }
-  paste0(
-    "hog_",
-    formatC(
-      seq_len(n),
-      width = nchar(format(n, scientific = FALSE)),
-      flag = "0"
-    )
-  )
+  numbered_labels("hog_", n)
 }
 
 hog_names <- function(column, n) {
