@@ -17,7 +17,7 @@ lbp_nbins <- function(points, method) {
   )
 }
 
-# The feature labels, such as "lbp_001" to "lbp_059".
+# The feature labels, such as "lbp_01" to "lbp_59".
 lbp_labels <- function(n) {
   numbered_labels("lbp_", n)
 }

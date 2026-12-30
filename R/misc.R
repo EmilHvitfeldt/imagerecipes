@@ -26,19 +26,13 @@ check_image_cols <- function(data, cols, call = rlang::caller_env()) {
 }
 
 # The labels `<prefix>1` to `<prefix>n`, with the number zero-padded to the width
-# of `n`, such as "lbp_001" to "lbp_059". No labels for `n` of 0.
+# of `n`, such as "lbp_01" to "lbp_59". It is `recipes::names0()`, except that
+# `n` of 0 gives no labels instead of an error.
 numbered_labels <- function(prefix, n) {
   if (n == 0) {
     return(character())
   }
-  paste0(
-    prefix,
-    formatC(
-      seq_len(n),
-      width = nchar(format(n, scientific = FALSE)),
-      flag = "0"
-    )
-  )
+  recipes::names0(n, prefix)
 }
 
 # The tail shared by the `bake()` methods of extraction steps: adds the columns
