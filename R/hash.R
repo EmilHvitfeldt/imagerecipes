@@ -28,8 +28,7 @@ hash_labels <- function(method, size, output) {
   if (identical(output, "string")) {
     return(prefix)
   }
-  n <- size^2
-  paste0(prefix, "_", formatC(seq_len(n), width = nchar(n), flag = "0"))
+  numbered_labels(paste0(prefix, "_"), size^2)
 }
 
 hash_names <- function(column, method, size, output) {

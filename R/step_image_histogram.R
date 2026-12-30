@@ -196,8 +196,7 @@ histogram_for_column <- function(new_data, col, object) {
 # The bin labels, such as "bin01" to "bin16". The number is zero-padded to the
 # width of the number of bins.
 histogram_bins <- function(bins) {
-  bins <- as.integer(bins)
-  paste0("bin", formatC(seq_len(bins), width = nchar(bins), flag = "0"))
+  numbered_labels("bin", as.integer(bins))
 }
 
 histogram_names <- function(column, channels, bins) {
