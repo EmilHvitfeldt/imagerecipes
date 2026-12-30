@@ -13,6 +13,7 @@
 \alias{required_pkgs.step_image_hash}
 \alias{required_pkgs.step_image_lbp}
 \alias{required_pkgs.step_image_glcm}
+\alias{required_pkgs.step_image_fft}
 \alias{required_pkgs.step_image_gabor}
 \title{S3 methods for tracking which additional packages are needed for steps.}
 \usage{
@@ -37,6 +38,8 @@
 \method{required_pkgs}{step_image_lbp}(x, ...)
 
 \method{required_pkgs}{step_image_glcm}(x, ...)
+
+\method{required_pkgs}{step_image_fft}(x, ...)
 
 \method{required_pkgs}{step_image_gabor}(x, ...)
 }

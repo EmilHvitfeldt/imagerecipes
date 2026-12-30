@@ -111,6 +111,7 @@ prep(rec) |>
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_fft]{step_image_fft()}},
 \code{\link[=step_image_gabor]{step_image_gabor()}},
 \code{\link[=step_image_glcm]{step_image_glcm()}},
 \code{\link[=step_image_hash]{step_image_hash()}},
