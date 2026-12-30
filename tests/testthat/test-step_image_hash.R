@@ -1,36 +1,34 @@
 test_that("the difference hash is 1 where a pixel is brighter than its left neighbor", {
-  expect_identical(hash_compute(ramp_x(), "difference", 8), rep(1L, 64))
-  expect_identical(hash_compute(ramp_y(), "difference", 8), rep(0L, 64))
-  expect_identical(hash_compute(1 - ramp_x(), "difference", 8), rep(0L, 64))
+  expect_identical(hash_gray(ramp_x(), "difference", 8), rep(1L, 64))
+  expect_identical(hash_gray(ramp_y(), "difference", 8), rep(0L, 64))
+  expect_identical(hash_gray(1 - ramp_x(), "difference", 8), rep(0L, 64))
 })
 
 test_that("the average hash is 1 where a pixel is brighter than the mean", {
   expect_identical(
-    hash_compute(ramp_x(), "average", 8),
+    hash_gray(ramp_x(), "average", 8),
     rep(c(0L, 0L, 0L, 0L, 1L, 1L, 1L, 1L), 8)
   )
   expect_identical(
-    hash_compute(ramp_y(), "average", 8),
+    hash_gray(ramp_y(), "average", 8),
     rep(c(0L, 1L), each = 32)
   )
 })
 
 test_that("the wavelet hash is 1 where the low-pass band is above its median", {
   expect_identical(
-    hash_compute(ramp_x(), "wavelet", 8),
+    hash_gray(ramp_x(), "wavelet", 8),
     rep(c(0L, 0L, 0L, 0L, 1L, 1L, 1L, 1L), 8)
   )
   expect_identical(
-    hash_compute(ramp_y(), "wavelet", 8),
+    hash_gray(ramp_y(), "wavelet", 8),
     rep(c(0L, 1L), each = 32)
   )
 })
 
 test_that("the perceptual hash follows the low frequencies", {
-  grid <- \(m) matrix(hash_compute(m, "perceptual", 8), nrow = 8, byrow = TRUE)
+  grid <- \(m) matrix(hash_gray(m, "perceptual", 8), nrow = 8, byrow = TRUE)
 
-  # A ramp along x loads on the first horizontal frequency, with the sign of the
-  # slope. The first coefficient is the mean brightness.
   expect_identical(grid(ramp_x())[1, 1:2], c(1L, 0L))
   expect_identical(grid(1 - ramp_x())[1, 1:2], c(1L, 1L))
   expect_identical(grid(ramp_y())[1:2, 1], c(1L, 0L))
@@ -41,7 +39,7 @@ test_that("every method gives size^2 bits of 0 and 1", {
   m <- local_texture_matrix()
   for (method in hash_methods) {
     for (size in c(2L, 5L, 8L)) {
-      bits <- hash_compute(m, method, size)
+      bits <- hash_gray(m, method, size)
       expect_identical(typeof(bits), "integer")
       expect_identical(length(bits), size * size)
       expect_in(bits, 0:1)
@@ -52,20 +50,20 @@ test_that("every method gives size^2 bits of 0 and 1", {
 test_that("a constant image gives all zero bits, except the perceptual DC bit", {
   m <- matrix(0.37, 32, 32)
   for (method in setdiff(hash_methods, "perceptual")) {
-    expect_all_equal(hash_compute(m, method, 8), 0L)
+    expect_all_equal(hash_gray(m, method, 8), 0L)
   }
-  phash <- hash_compute(m, "perceptual", 8)
+  phash <- hash_gray(m, "perceptual", 8)
   expect_identical(phash[[1]], 1L)
   expect_all_equal(phash[-1], 0L)
-  expect_all_equal(hash_compute(matrix(0, 32, 32), "perceptual", 8), 0L)
+  expect_all_equal(hash_gray(matrix(0, 32, 32), "perceptual", 8), 0L)
 })
 
 test_that("hashes do not change with brightness and contrast", {
   m <- local_texture_matrix()
   for (method in hash_methods) {
     expect_identical(
-      hash_compute(m * 0.5 + 0.2, method, 8),
-      hash_compute(m, method, 8)
+      hash_gray(m * 0.5 + 0.2, method, 8),
+      hash_gray(m, method, 8)
     )
   }
 })
@@ -74,7 +72,7 @@ test_that("hashes do not change when the image is scaled up", {
   m <- local_texture_matrix()
   big <- kronecker(m, matrix(1, 2, 2))
   for (method in c("average", "perceptual", "wavelet")) {
-    expect_identical(hash_compute(big, method, 8), hash_compute(m, method, 8))
+    expect_identical(hash_gray(big, method, 8), hash_gray(m, method, 8))
   }
 })
 
@@ -82,7 +80,7 @@ test_that("different images give different hashes", {
   a <- local_texture_matrix(phase = 0)
   b <- local_texture_matrix(phase = 2)
   for (method in hash_methods) {
-    expect_gt(sum(hash_compute(a, method, 8) != hash_compute(b, method, 8)), 0L)
+    expect_gt(sum(hash_gray(a, method, 8) != hash_gray(b, method, 8)), 0L)
   }
 })
 
@@ -116,11 +114,11 @@ test_that("step_image_hash() gives size^2 integer columns", {
   )
   expect_identical(
     unlist(res[1, -1], use.names = FALSE),
-    hash_compute(local_texture_matrix(phase = 0), "difference", 4)
+    hash_gray(local_texture_matrix(phase = 0), "difference", 4)
   )
   expect_identical(
     unlist(res[2, -1], use.names = FALSE),
-    hash_compute(local_texture_matrix(phase = 2), "difference", 4)
+    hash_gray(local_texture_matrix(phase = 2), "difference", 4)
   )
 })
 

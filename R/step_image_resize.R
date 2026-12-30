@@ -240,10 +240,6 @@ bake.step_image_resize <- function(object, new_data, ...) {
 resize_fits <- c("distort", "crop", "pad")
 resize_interpolations <- c("bilinear", "nearest", "bicubic", "lanczos", "area")
 
-# Resizing -------------------------------------------------------------------
-
-# Resizes one pixel array to `height` x `width`, and returns it at the depth it
-# came in.
 resize_one <- function(
   px,
   width,
@@ -272,10 +268,6 @@ resize_one <- function(
   out
 }
 
-# The size to scale to, and the offset of the final window. For "crop" the
-# offset is where the target window starts in the scaled image. For "pad" it is
-# where the scaled image starts in the target. Leftover pixels are on the bottom
-# and the right.
 resize_geometry <- function(src_h, src_w, height, width, fit) {
   if (fit == "distort") {
     return(list(
@@ -326,8 +318,6 @@ pad_pixels <- function(x, height, width, top, left, background) {
   out
 }
 
-# Back to the depth of `like`. Resampling can overshoot the unit range, which
-# does not fit in an integer type, so it is clamped there.
 pixels_from_double <- function(x, like) {
   if (is.raw(like)) {
     array(as.raw(round(pmin(pmax(x, 0), 1) * 255)), dim = dim(x))
@@ -338,7 +328,6 @@ pixels_from_double <- function(x, like) {
   }
 }
 
-# Scales unit-range doubles to `h` x `w`.
 scale_pixels <- function(x, h, w, interpolation, antialias) {
   d <- dim(x)
   if (d[1] == h && d[2] == w) {
@@ -372,10 +361,6 @@ scale_pixels <- function(x, h, w, interpolation, antialias) {
   pixels_as_double(out)
 }
 
-# Separable resampling in R. Each output pixel is a weighted mean of the source
-# pixels around the point it covers, with the weights of the filter evaluated
-# at the pixel centers. Without `antialias` the filter keeps its size when
-# shrinking.
 resample_r <- function(x, h, w, interpolation, antialias) {
   d <- dim(x)
   wy <- resample_weights(d[1], h, interpolation, antialias)

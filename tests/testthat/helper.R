@@ -1,5 +1,3 @@
-# Writes small synthetic images to a temporary directory and returns their
-# paths. Image i is a solid color that depends on i, so results are known.
 local_image_files <- function(
   n = 4,
   width = 40,
@@ -22,7 +20,6 @@ local_broken_file <- function(env = parent.frame()) {
   path
 }
 
-# A 2 x 2 PNG written at 16-bit. `local_image16_values()` are the samples.
 local_image16_values <- function() {
   c(0, 0.5, 1, 0.25, 0.123456, 0.9, 0.3, 0.6, 0.7, 0.1, 0.2, 0.8)
 }
@@ -60,7 +57,6 @@ local_multiframe_file <- function(env = parent.frame()) {
   path
 }
 
-# TRUE when ImageMagick can give 16 bits per sample. A Q8 build ignores `depth`.
 magick_has_16bit <- function() {
   img <- magick::image_blank(1, 1, color = "#336699")
   length(magick::image_write(img, format = "rgb", depth = 16)) == 6L
@@ -88,9 +84,6 @@ local_float_file <- function(env = parent.frame()) {
   path
 }
 
-# A 2 x 3 8-bit PNG where every sample differs, so any flip or transpose of
-# rows, columns or channels changes the result. `local_pixels8()` is the
-# expected raw array.
 local_pixels8 <- function() {
   array(as.raw(seq(10L, by = 13L, length.out = 18L)), dim = c(2, 3, 3))
 }
@@ -107,8 +100,6 @@ local_pixels8_file <- function(env = parent.frame()) {
   path
 }
 
-# A 16-bit PNG whose samples are all exact 8-bit values, so nothing is lost
-# when it is stored as 8-bit.
 local_image16_as8_file <- function(env = parent.frame()) {
   path <- withr::local_tempfile(fileext = ".png", .local_envir = env)
   img <- magick::image_read(local_pixels8_unit())
@@ -117,8 +108,6 @@ local_image16_as8_file <- function(env = parent.frame()) {
   path
 }
 
-# Starts two workers that have imagerecipes loaded, from source when the tests
-# run under `load_all()`.
 local_psock_cluster <- function(env = parent.frame()) {
   cl <- parallel::makeCluster(2)
   withr::defer(parallel::stopCluster(cl), envir = env)
@@ -134,7 +123,6 @@ local_psock_cluster <- function(env = parent.frame()) {
   cl
 }
 
-# Writes small solid gray PNG files, which decode to one channel.
 local_gray_files <- function(n = 3, env = parent.frame()) {
   dir <- withr::local_tempdir(.local_envir = env)
   paths <- file.path(dir, sprintf("gray%02d.png", seq_len(n)))
@@ -146,8 +134,6 @@ local_gray_files <- function(n = 3, env = parent.frame()) {
   paths
 }
 
-# An 8-bit pixel array with the given number of channels, whose samples all
-# differ.
 local_pixels_channels <- function(channels, height = 2, width = 3) {
   n <- height * width * channels
   array(
@@ -156,9 +142,6 @@ local_pixels_channels <- function(channels, height = 2, width = 3) {
   )
 }
 
-# A 4 x 2 JPEG (width x height) with a blue pixel in the top left corner and an
-# EXIF orientation flag of 6 (rotate 90 degrees clockwise). Decoded with
-# orient = TRUE it is 2 x 4, and without it 4 x 2.
 local_exif_file <- function(env = parent.frame()) {
   path <- withr::local_tempfile(fileext = ".jpg", .local_envir = env)
   img <- magick::image_blank(4, 2, color = "red")
@@ -210,14 +193,11 @@ local_exif_file <- function(env = parent.frame()) {
   path
 }
 
-# Draws on a null PDF device, so plots write no files.
 local_null_device <- function(env = parent.frame()) {
   grDevices::pdf(NULL)
   withr::defer(grDevices::dev.off(), envir = env)
 }
 
-# A small fake example-data root with two sets, and points `example_root()` at it.
-# Set "alpha" has labels "a" and "b" (two images each) and set "beta" has one.
 local_example_root <- function(env = parent.frame()) {
   root <- withr::local_tempdir(.local_envir = env)
   files <- c(
@@ -238,7 +218,6 @@ local_example_root <- function(env = parent.frame()) {
   root
 }
 
-# The names of the help topics of the package, from the source or the install.
 example_topics <- function() {
   path <- find.package("imagerecipes")
   rd <- if (dir.exists(file.path(path, "man"))) {
@@ -249,7 +228,6 @@ example_topics <- function() {
   sub("[.]Rd$", "", basename(names(rd)))
 }
 
-# The `no_figure` steps listed in data-raw/figures.R, without running the script.
 figure_exemptions <- function() {
   exprs <- parse(test_path("../../data-raw/figures.R"))
   assignments <- Filter(
@@ -263,10 +241,6 @@ figure_exemptions <- function() {
   eval(assignments[[1]][[3]])
 }
 
-# The bytes of a little-endian TIFF block from entries of the form
-# `list(tag, type, value)`. Types are 2 (ASCII, a string), 3 (SHORT), 4 (LONG)
-# and 5 (RATIONAL, a list of `c(numerator, denominator)`). `exif` and `gps` are
-# the entries of the Exif and GPS IFDs, which `ifd0` points to.
 tiff_bytes <- function(ifd0, exif = NULL, gps = NULL) {
   u <- function(x, size) {
     writeBin(as.integer(x), raw(), size = size, endian = "little")
@@ -329,9 +303,6 @@ tiff_bytes <- function(ifd0, exif = NULL, gps = NULL) {
   c(charToRaw("II"), u(42L, 2), u(8L, 4), do.call(c, unname(ifds)), data)
 }
 
-# A 6 x 4 red JPEG with the EXIF tags of a camera: the make and model, the
-# exposure, the ISO, the aperture, the focal length, the time and, with
-# `gps = TRUE`, a location of 40.5 degrees south and 10.25 degrees west.
 local_camera_file <- function(
   make = "Canon",
   model = "Canon EOS 5D",
@@ -369,24 +340,19 @@ local_camera_file <- function(
   path
 }
 
-# An 8-bit pixel array of `height x width` with the given number of channels,
-# every sample set to `value` (0 to 255).
 local_solid_pixels <- function(value, channels = 1, height = 4, width = 4) {
   array(as.raw(value), dim = c(height, width, channels))
 }
 
-# A gray 8-bit checkerboard of 0 and 255.
 local_checker_pixels <- function(height = 4, width = 4) {
   m <- outer(seq_len(height), seq_len(width), \(i, j) (i + j) %% 2 * 255)
   array(as.raw(m), dim = c(height, width, 1))
 }
 
-# A single-image data frame with a pixels column `img` and an outcome `y`.
 local_quality_data <- function(...) {
   tibble::tibble(img = as_image(list(...)), y = seq_len(...length()))
 }
 
-# A gray 8-bit array of `height x width` with gradients in every direction.
 local_hog_pixels <- function(height = 16, width = 16, channels = 1) {
   m <- outer(seq_len(height), seq_len(width), \(i, j) {
     (i * 7 + j * 13 + i * j) %% 256
@@ -394,8 +360,6 @@ local_hog_pixels <- function(height = 16, width = 16, channels = 1) {
   array(as.raw(rep(m, channels)), dim = c(height, width, channels))
 }
 
-# A gray matrix with a step edge in the middle. A horizontal edge is dark above
-# and bright below, a vertical edge is dark on the left and bright on the right.
 local_edge_matrix <- function(
   direction = c("horizontal", "vertical"),
   size = 32
@@ -411,7 +375,6 @@ local_edge_matrix <- function(
   m
 }
 
-# Gray ramps in 0 to 1, brighter to the right (x) or to the bottom (y).
 ramp_x <- function(n = 32) {
   matrix(rep(seq_len(n) / n, each = n), nrow = n)
 }
@@ -420,8 +383,6 @@ ramp_y <- function(n = 32) {
   t(ramp_x(n))
 }
 
-# A gray matrix in 0 to 1 with texture at every scale. `phase` gives different
-# images.
 local_texture_matrix <- function(height = 32, width = 32, phase = 0) {
   m <- outer(seq_len(height), seq_len(width), \(i, j) {
     sin(i * 0.9 + phase) + cos(j * 1.3 - phase) + sin(i * j / 9 + phase)
@@ -429,7 +390,6 @@ local_texture_matrix <- function(height = 32, width = 32, phase = 0) {
   (m - min(m)) / (max(m) - min(m))
 }
 
-# An 8-bit array with `channels` channels of the textured matrix.
 local_texture_pixels <- function(
   height = 32,
   width = 32,

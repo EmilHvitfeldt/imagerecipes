@@ -178,8 +178,6 @@ quality_measures <- c(
   "saturation"
 )
 
-# Matches `measures` against the measures, keeping at least one, in the order of
-# `quality_measures`.
 match_quality_measures <- function(
   measures,
   arg = rlang::caller_arg(measures),
@@ -191,7 +189,6 @@ match_quality_measures <- function(
       call = call
     )
   }
-  # `arg_match()` needs a symbol, so `measures` is matched under its own name.
   measures <- rlang::arg_match(
     measures,
     values = quality_measures,
@@ -236,7 +233,6 @@ bake.step_image_quality <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_<measure>`.
 quality_for_column <- function(new_data, col, object) {
   out_names <- paste0(col, "_", object$measures)
   values <- map_contract(
@@ -260,11 +256,9 @@ quality_for_column <- function(new_data, col, object) {
   rlang::set_names(lapply(seq_len(ncol(res)), \(i) res[, i]), out_names)
 }
 
-# The measures of one image, in the order of `measures`.
 quality_one <- function(px, measures) {
   px <- pixels_as_double(px)
   d <- dim(px)
-  # Contracts only give 1 (gray) or 3 (color) channels.
   stopifnot(d[3] %in% c(1L, 3L))
   lum <- image_luminance(px)
   rgb <- if (d[3] == 3L) {
@@ -285,7 +279,6 @@ quality_one <- function(px, measures) {
   values
 }
 
-# The Rec. 709 luminance as a height x width matrix.
 image_luminance <- function(px) {
   d <- dim(px)
   if (d[3] == 1L) {
@@ -302,8 +295,6 @@ pop_sd <- function(x) {
   sqrt(pop_var(x))
 }
 
-# Convolution with a 3 x 3 kernel over the pixels that have all eight
-# neighbors. The kernels used are symmetric, so there is no need to flip them.
 conv3 <- function(m, kernel) {
   h <- nrow(m)
   w <- ncol(m)
@@ -333,7 +324,6 @@ image_blur <- function(lum) {
   pop_var(conv3(lum, laplacian_kernel))
 }
 
-# Immerkaer's estimate of the standard deviation of the noise.
 image_noise <- function(lum) {
   if (!has_3x3(lum)) {
     return(NA_real_)
@@ -342,7 +332,6 @@ image_noise <- function(lum) {
   sqrt(pi / 2) * sum(abs(resp)) / (6 * length(resp))
 }
 
-# Hasler and Suesstrunk's colorfulness. A grayscale image has none.
 image_colorfulness <- function(rgb) {
   if (is.null(rgb)) {
     return(0)

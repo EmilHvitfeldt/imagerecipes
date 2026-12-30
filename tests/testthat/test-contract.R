@@ -94,8 +94,6 @@ test_that("contracts print", {
   expect_snapshot(image_contract(image_ref(NA)))
 })
 
-# Checking ---------------------------------------------------------------------
-
 test_that("check_image_contract() returns its input invisibly", {
   x <- as_image(list(local_pixels_channels(3), NULL, local_pixels_channels(1)))
   contract <- image_contract(x[1])
@@ -164,8 +162,6 @@ test_that("check_image_contract() checks its arguments", {
     error = TRUE
   )
 })
-
-# Coercion ---------------------------------------------------------------------
 
 test_that("grayscale is replicated to three channels", {
   gray <- local_pixels_channels(1)
@@ -312,8 +308,6 @@ test_that("files are decoded and coerced to the contract", {
   )
 })
 
-# Warnings ---------------------------------------------------------------------
-
 test_that("coercion is silent by default", {
   x <- as_image(list(local_pixels_channels(1), local_pixels_channels(1)))
 
@@ -395,8 +389,6 @@ test_that("the step coercion must be silent or warn", {
   expect_snapshot(step_image_normalize(rec, path, coercion = 1), error = TRUE)
   expect_snapshot(step_image_summary(rec, path, coercion = NA), error = TRUE)
 })
-
-# Steps ------------------------------------------------------------------------
 
 test_that("a color recipe coerces grayscale images when baked", {
   color <- local_image_files(3)

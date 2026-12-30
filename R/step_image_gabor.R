@@ -244,8 +244,6 @@ prep.step_image_gabor <- function(x, training, info = NULL, ...) {
   )
 }
 
-# The lowest frequency must be below the highest when there is more than one
-# scale, and must not be above it with one.
 check_gabor_frequencies <- function(
   scales,
   min_frequency,
@@ -278,8 +276,6 @@ bake.step_image_gabor <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named
-# `<column>_gabor_s<scale>_o<orientation>_<statistic>`.
 gabor_for_column <- function(new_data, col, object) {
   out_names <- gabor_names(
     col,
@@ -289,7 +285,7 @@ gabor_for_column <- function(new_data, col, object) {
   )
   values <- map_contract(
     new_data[[col]],
-    gabor_one,
+    gabor_pixels,
     contract = object$contracts[[col]],
     column = col,
     background = object$background,
@@ -327,7 +323,6 @@ print.step_image_gabor <- function(
 #' @param x A `step_image_gabor` object.
 #' @export
 tidy.step_image_gabor <- function(x, ...) {
-  # Untrained steps may hold `tune()`, which has no number of features to list.
   known <- is_trained(x) ||
     (gabor_count_known(x$scales, 1) && gabor_count_known(x$orientations, 2))
   features <- if (known) {

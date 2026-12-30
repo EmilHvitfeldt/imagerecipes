@@ -23,7 +23,6 @@ test_that("the co-occurrence matrix counts pairs both ways round", {
 test_that("the offsets give the four directions", {
   q <- matrix(c(0L, 1L, 0L, 1L, 0L, 1L, 0L, 1L, 0L), 3, 3)
 
-  # A checkerboard: horizontal and vertical neighbors differ, diagonal ones don't.
   expect_identical(
     glcm_matrix(q, 2, 1, c(0L, 1L)),
     matrix(c(0, 0.5, 0.5, 0), 2)
@@ -73,7 +72,7 @@ test_that("the features match the formulas on the 4 by 4 example", {
   mu <- sum(i * p)
   sigma <- sqrt(sum(p * (i - mu)^2))
 
-  res <- glcm_props(p, glcm_features)
+  res <- glcm_feature_values(p, glcm_features)
 
   expect_equal(
     res,
@@ -88,8 +87,6 @@ test_that("the features match the formulas on the 4 by 4 example", {
     ),
     tolerance = 1e-12
   )
-  # By hand: the pairs 0-1 and 1-0 (2 each) and 2-3 and 3-2 (1 each) differ by
-  # 1, and 0-2 and 2-0 (1 each) by 2, so (4 + 2 + 2 * 4) / 24.
   expect_equal(res[[1]], 14 / 24, tolerance = 1e-12)
 })
 
@@ -97,7 +94,7 @@ test_that("features of a matrix that is all one pair", {
   p <- matrix(c(0, 0, 0, 1), 2)
 
   expect_identical(
-    glcm_props(p, glcm_features),
+    glcm_feature_values(p, glcm_features),
     c(0, 0, 1, 1, 1, 1, 0)
   )
 })
@@ -106,7 +103,7 @@ test_that("features of alternating levels", {
   p <- matrix(c(0, 0.5, 0.5, 0), 2)
 
   expect_equal(
-    glcm_props(p, glcm_features),
+    glcm_feature_values(p, glcm_features),
     c(1, 1, 0.5, 0.5, sqrt(0.5), -1, 1),
     tolerance = 1e-12
   )
@@ -115,9 +112,8 @@ test_that("features of alternating levels", {
 test_that("the features are averaged over the four angles", {
   checker <- outer(1:6, 1:6, \(i, j) (i + j) %% 2)
 
-  # Horizontal and vertical pairs always differ, and diagonal ones never do.
   expect_equal(
-    glcm_compute(checker, 2, 1, c("contrast", "homogeneity")),
+    glcm_gray(checker, 2, 1, c("contrast", "homogeneity")),
     c(0.5, 0.75),
     tolerance = 1e-12
   )
@@ -127,7 +123,7 @@ test_that("a constant image has a single co-occurrence", {
   g <- matrix(0.4, 8, 8)
 
   expect_equal(
-    glcm_compute(g),
+    glcm_gray(g),
     c(0, 0, 1, 1, 1, 1, 0),
     tolerance = 1e-12
   )
@@ -136,11 +132,11 @@ test_that("a constant image has a single co-occurrence", {
 test_that("features are returned in the order they are asked for", {
   g <- local_texture_matrix(16, 16)
 
-  all <- glcm_compute(g)
+  all <- glcm_gray(g)
 
   expect_length(all, 7)
   expect_identical(
-    glcm_compute(g, features = c("entropy", "contrast")),
+    glcm_gray(g, features = c("entropy", "contrast")),
     all[c(7, 1)]
   )
 })
@@ -148,28 +144,28 @@ test_that("features are returned in the order they are asked for", {
 test_that("angles without pairs are left out of the average", {
   g <- matrix(c(0, 1, 0, 1, 0, 1), 1, 6)
 
-  expect_identical(glcm_compute(g, 2, 1, "contrast"), 1)
-  expect_identical(glcm_compute(g, 2, 2, "contrast"), 0)
-  expect_identical(glcm_compute(g, 2, 6, "contrast"), NA_real_)
+  expect_identical(glcm_gray(g, 2, 1, "contrast"), 1)
+  expect_identical(glcm_gray(g, 2, 2, "contrast"), 0)
+  expect_identical(glcm_gray(g, 2, 6, "contrast"), NA_real_)
 })
 
 test_that("a missing pixel gives NA for every feature", {
   g <- local_texture_matrix(16, 16)
   g[3, 3] <- NA
 
-  expect_all_equal(glcm_compute(g), NA_real_)
-  expect_length(glcm_compute(g), 7)
+  expect_all_equal(glcm_gray(g), NA_real_)
+  expect_length(glcm_gray(g), 7)
 })
 
 test_that("features do not change when the image is flipped", {
   g <- local_texture_matrix(16, 16)
 
   expect_equal(
-    glcm_compute(g),
-    glcm_compute(g[, ncol(g):1]),
+    glcm_gray(g),
+    glcm_gray(g[, ncol(g):1]),
     tolerance = 1e-12
   )
-  expect_equal(glcm_compute(g), glcm_compute(t(g)), tolerance = 1e-12)
+  expect_equal(glcm_gray(g), glcm_gray(t(g)), tolerance = 1e-12)
 })
 
 test_that("step_image_glcm() gives the seven features by default", {
@@ -223,7 +219,7 @@ test_that("color images give the features of their gray conversion", {
     bake(new_data = NULL)
 
   gray <- convert_channels(pixels_as_double(color), 1L, "white")
-  expected <- glcm_compute(matrix(gray, 16, 16))
+  expected <- glcm_gray(matrix(gray, 16, 16))
   expect_identical(unlist(res[-1], use.names = FALSE), expected)
 })
 

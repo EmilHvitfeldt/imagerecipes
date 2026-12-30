@@ -1,6 +1,3 @@
-# Recipes with several image steps, run through prep(), bake(), resampling and
-# serialization.
-
 make_image_recipe <- function(data) {
   recipe(y ~ path, data = data) |>
     step_image_read(path) |>

@@ -216,12 +216,11 @@ bake.step_image_glcm <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_glcm_<feature>`.
 glcm_for_column <- function(new_data, col, object) {
   out_names <- glcm_names(col, object$features)
   values <- map_contract(
     new_data[[col]],
-    glcm_one,
+    glcm_pixels,
     contract = object$contracts[[col]],
     column = col,
     background = object$background,

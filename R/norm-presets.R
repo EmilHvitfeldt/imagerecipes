@@ -1,6 +1,3 @@
-# Normalization constants of named encoders, on the unit range. Anything that
-# needs them, such as the embedding step later on, reads this table so the two
-# cannot disagree.
 norm_presets <- function() {
   list(
     imagenet = list(

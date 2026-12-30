@@ -96,7 +96,7 @@ image_plot <- function(
     if (is.null(px)) NULL else pixels_to_raster(px, bg)
   })
 
-  grid <- plot_grid(n, ncol)
+  grid <- plot_grid_size(n, ncol)
   label_h <- if (is.null(labels)) 0 else 0.2 * pmax(cex, 0.5)
   fg <- if (is_dark_color(bg)) "white" else "black"
 
@@ -160,20 +160,16 @@ image_plot <- function(
   invisible(input)
 }
 
-# The size of the grid for `n` images. The default is close to square.
-plot_grid <- function(n, ncol = NULL) {
+plot_grid_size <- function(n, ncol = NULL) {
   ncol <- if (is.null(ncol)) ceiling(sqrt(n)) else min(ncol, n)
   list(nrow = ceiling(n / ncol), ncol = ncol)
 }
 
-# The size of an image scaled to fit in a cell, keeping its aspect ratio.
 fit_cell <- function(width, height, cell_width = 1, cell_height = 1) {
   scale <- min(cell_width / width, cell_height / height)
   list(width = width * scale, height = height * scale)
 }
 
-# Pixels as a raster for drawing: unit range, alpha composited onto
-# `background`, and gray replicated to three channels.
 pixels_to_raster <- function(px, background) {
   px <- pixels_as_double(px)
   channels <- dim(px)[3]

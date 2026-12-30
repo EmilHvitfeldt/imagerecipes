@@ -10,7 +10,6 @@ resize_bake <- function(px, ...) {
   vctrs::vec_data(recipes::bake(rec, new_data = NULL)$img)[[1]]
 }
 
-# A 4 x 4 single channel image with samples 0, 16, 32, ..., 240.
 resize_gradient <- function() {
   array(as.raw(seq(0L, 240L, by = 16L)), dim = c(4, 4, 1))
 }

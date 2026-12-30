@@ -80,7 +80,7 @@ image_contract <- function(x, size = FALSE, background = "white", arg = "x") {
 image_headers <- function(x, background) {
   purrr::compact(purrr::map(
     vctrs::vec_data(x),
-    image_header,
+    element_header,
     background = background
   ))
 }
@@ -100,7 +100,7 @@ contract_from_heads <- function(heads, size = FALSE, arg = "x") {
       c(
         "The images in {.arg {arg}} have different numbers of channels.",
         stats::setNames(lines, rep("*", length(lines))),
-        i = "Using the most common, {modal(channels)}."
+        i = "Using the most common, {most_common(channels)}."
       ),
       class = "imagerecipes_contract_mixed"
     )
@@ -111,11 +111,15 @@ contract_from_heads <- function(heads, size = FALSE, arg = "x") {
   if (size && length(heads) > 0L) {
     sizes <- purrr::map(heads, "size")
     keys <- purrr::map_chr(sizes, paste, collapse = "x")
-    sizes <- sizes[[match(modal(keys), keys)]]
+    sizes <- sizes[[match(most_common(keys), keys)]]
   }
   new_image_contract(
-    channels = if (length(channels) > 0L) modal(channels) else NA_integer_,
-    depth = if (length(depths) > 0L) modal(depths) else NA_character_,
+    channels = if (length(channels) > 0L) {
+      most_common(channels)
+    } else {
+      NA_integer_
+    },
+    depth = if (length(depths) > 0L) most_common(depths) else NA_character_,
     size = sizes
   )
 }
@@ -132,15 +136,13 @@ check_image_contract <- function(
   check_contract(contract)
   check_background(background)
   for (i in seq_along(x)) {
-    head <- image_header(vctrs::vec_data(x)[[i]], background)
+    head <- element_header(vctrs::vec_data(x)[[i]], background)
     if (!is.null(head)) {
       check_header(head, contract, column = arg, row = i)
     }
   }
   invisible(x)
 }
-
-# Constructor and methods ------------------------------------------------------
 
 new_image_contract <- function(channels, depth, size = NULL) {
   structure(
@@ -198,19 +200,13 @@ print.imagerecipes_image_contract <- function(x, ...) {
   invisible(x)
 }
 
-# Headers ----------------------------------------------------------------------
-
-# What the contract needs to know about one element, without keeping pixels:
-# the channels the element has once alpha is composited, its depth (only known
-# for pixels) and its size (height, width). NULL for a missing element or an
-# unreadable file.
-image_header <- function(el, background) {
+element_header <- function(el, background) {
   if (is.null(el)) {
     return(NULL)
   }
   if (is.character(el)) {
     return(tryCatch(
-      file_header(ref_path(el), background, ref_options(el)),
+      file_header(ref_path(el), background, ref_decode_options(el)),
       error = \(e) NULL
     ))
   }
@@ -223,7 +219,7 @@ image_header <- function(el, background) {
   )
 }
 
-file_header <- function(path, background, opts = ref_options(path)) {
+file_header <- function(path, background, opts = ref_decode_options(path)) {
   img <- magick::image_read(path)[1]
   if (opts$orient) {
     img <- magick::image_orient(img)
@@ -249,7 +245,6 @@ file_header <- function(path, background, opts = ref_options(path)) {
   )
 }
 
-# The channels an element has once its alpha channel is composited away.
 header_channels <- function(channels) {
   switch(
     as.character(channels),
@@ -332,8 +327,6 @@ abort_contract_mismatch <- function(
   )
 }
 
-# Coercion ---------------------------------------------------------------------
-
 check_background <- function(
   x,
   arg = rlang::caller_arg(x),
@@ -357,8 +350,6 @@ is_gray_color <- function(color) {
   rgb[1] == rgb[2] && rgb[2] == rgb[3]
 }
 
-# Pixels coerced to the contract. `tally` is an environment that counts the
-# images that had to change.
 coerce_pixels <- function(
   px,
   contract,
@@ -367,7 +358,7 @@ coerce_pixels <- function(
   tally = NULL,
   background = "white"
 ) {
-  head <- image_header(px, background = "white")
+  head <- element_header(px, background = "white")
   check_header(head, contract, column = column, row = row)
   channels <- head$raw_channels
   target <- contract$channels
@@ -430,8 +421,6 @@ convert_depth <- function(px, depth) {
   }
 }
 
-# Decodes one element for a step, and coerces it to the contract. A missing or
-# unreadable image gives NULL.
 decode_for_contract <- function(
   el,
   contract,
@@ -454,9 +443,6 @@ decode_for_contract <- function(
   )
 }
 
-# Applies `f` to every image of `x`, decoded one at a time and coerced to the
-# contract. Missing images give NULL. Warns once at the end, when `coercion` is
-# "warn" and some images had to be coerced.
 map_contract <- function(
   x,
   f,
@@ -495,12 +481,11 @@ map_contract <- function(
   out
 }
 
-modal <- function(x) {
+most_common <- function(x) {
   u <- unique(x)
   u[which.max(tabulate(match(x, u)))]
 }
 
-# Contracts of the selected columns of a training set.
 image_contracts <- function(
   training,
   col_names,

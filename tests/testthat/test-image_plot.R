@@ -92,14 +92,14 @@ test_that("image_plot() checks its arguments", {
   })
 })
 
-test_that("plot_grid() picks a near-square grid", {
-  expect_identical(plot_grid(1), list(nrow = 1, ncol = 1))
-  expect_identical(plot_grid(2), list(nrow = 1, ncol = 2))
-  expect_identical(plot_grid(5), list(nrow = 2, ncol = 3))
-  expect_identical(plot_grid(16), list(nrow = 4, ncol = 4))
-  expect_identical(plot_grid(17), list(nrow = 4, ncol = 5))
-  expect_identical(plot_grid(10, ncol = 2), list(nrow = 5, ncol = 2))
-  expect_identical(plot_grid(3, ncol = 8), list(nrow = 1, ncol = 3))
+test_that("plot_grid_size() picks a near-square grid", {
+  expect_identical(plot_grid_size(1), list(nrow = 1, ncol = 1))
+  expect_identical(plot_grid_size(2), list(nrow = 1, ncol = 2))
+  expect_identical(plot_grid_size(5), list(nrow = 2, ncol = 3))
+  expect_identical(plot_grid_size(16), list(nrow = 4, ncol = 4))
+  expect_identical(plot_grid_size(17), list(nrow = 4, ncol = 5))
+  expect_identical(plot_grid_size(10, ncol = 2), list(nrow = 5, ncol = 2))
+  expect_identical(plot_grid_size(3, ncol = 8), list(nrow = 1, ncol = 3))
 })
 
 test_that("fit_cell() keeps the aspect ratio", {

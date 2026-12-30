@@ -1,5 +1,5 @@
 test_that("the filter bank has the design of Manjunath and Ma", {
-  design <- gabor_design(4, 6, 0.05, 0.4)
+  design <- gabor_filter_params(4, 6, 0.05, 0.4)
 
   expect_equal(design$center, c(0.05, 0.1, 0.2, 0.4), tolerance = 1e-12)
   expect_equal(design$theta, pi * (0:5) / 6, tolerance = 1e-12)
@@ -13,9 +13,7 @@ test_that("the filter bank has the design of Manjunath and Ma", {
 })
 
 test_that("neighboring filters meet at half their peak in frequency", {
-  design <- gabor_design(4, 6, 0.05, 0.4)
-  # Half way between the centers 0.2 and 0.4 in the sense of the design, the
-  # point 2 * max / (a + 1) of the highest filter.
+  design <- gabor_filter_params(4, 6, 0.05, 0.4)
   meet <- 2 * 0.4 / 3
   at <- \(s) {
     gabor_transfer(
@@ -34,7 +32,7 @@ test_that("neighboring filters meet at half their peak in frequency", {
 
 test_that("neighboring filters meet at half their peak in angle", {
   for (k in c(2, 4, 6, 8)) {
-    design <- gabor_design(4, k, 0.05, 0.4)
+    design <- gabor_filter_params(4, k, 0.05, 0.4)
     t <- tan(pi / (2 * k))
     u <- seq(0.01, 0.8, length.out = 40001)
 
@@ -52,7 +50,7 @@ test_that("neighboring filters meet at half their peak in angle", {
 })
 
 test_that("the transfer function peaks at 1 at the center", {
-  design <- gabor_design(3, 4, 0.05, 0.4)
+  design <- gabor_filter_params(3, 4, 0.05, 0.4)
   theta <- design$theta[[2]]
 
   expect_equal(
@@ -70,8 +68,8 @@ test_that("the transfer function peaks at 1 at the center", {
 })
 
 test_that("a bank of one scale uses a factor of 2", {
-  one <- gabor_design(1, 4, 0.05, 0.4)
-  two <- gabor_design(2, 4, 0.2, 0.4)
+  one <- gabor_filter_params(1, 4, 0.05, 0.4)
+  two <- gabor_filter_params(2, 4, 0.2, 0.4)
 
   expect_identical(one$center, 0.4)
   expect_equal(one$sigma_u, two$sigma_u[[2]], tolerance = 1e-12)
@@ -92,7 +90,7 @@ test_that("positions are mirrored without repeating the end pixels", {
 
 test_that("the transform size has no large prime factors", {
   expect_identical(
-    purrr::map_int(c(1, 7, 11, 13, 17, 31, 64, 97), gabor_fft_size),
+    purrr::map_int(c(1, 7, 11, 13, 17, 31, 64, 97), gabor_fast_fft_size),
     c(1L, 8L, 12L, 15L, 18L, 32L, 64L, 100L)
   )
 })
@@ -100,7 +98,7 @@ test_that("the transform size has no large prime factors", {
 test_that("a constant image gives no response", {
   g <- matrix(0.3, 20, 24)
 
-  expect_lt(max(abs(gabor_compute(g, 3, 4))), 1e-12)
+  expect_lt(max(abs(gabor_gray(g, 3, 4))), 1e-12)
 })
 
 test_that("a cosine wave responds in the filter that matches it", {
@@ -108,19 +106,16 @@ test_that("a cosine wave responds in the filter that matches it", {
     outer(1:128, 1:128, \(row, col) cos(2 * pi * f * (dx * col - dy * row)))
   }
   response <- \(img, orientations) {
-    r <- gabor_compute(img, 4, orientations, 0.05, 0.4, "mean")
+    r <- gabor_gray(img, 4, orientations, 0.05, 0.4, "mean")
     matrix(r, nrow = orientations)
   }
   peak <- \(m) as.vector(which(m == max(m), arr.ind = TRUE))
 
-  # Orientation 0 is vertical stripes, at the third of four scales (0.2).
   vertical <- response(stripes(1, 0, 0.2), 6)
   expect_identical(peak(vertical), c(1L, 3L))
   expect_gt(max(vertical), 1.5 * max(vertical[-1, ]))
   expect_gt(max(vertical), 1.5 * max(vertical[, -3]))
-  # 90 degrees is horizontal stripes.
   expect_identical(peak(response(stripes(0, 1, 0.2), 6)), c(4L, 3L))
-  # 45 degrees is counterclockwise, so up and to the right.
   expect_identical(
     peak(response(stripes(1 / sqrt(2), 1 / sqrt(2), 0.2), 8)),
     c(3L, 3L)
@@ -129,14 +124,13 @@ test_that("a cosine wave responds in the filter that matches it", {
     peak(response(stripes(1 / sqrt(2), -1 / sqrt(2), 0.2), 8)),
     c(7L, 3L)
   )
-  # The other frequencies go to the other scales.
   expect_identical(peak(response(stripes(1, 0, 0.1), 6)), c(1L, 2L))
   expect_identical(peak(response(stripes(1, 0, 0.4), 6)), c(1L, 4L))
 })
 
 test_that("a cosine wave of the center frequency has a magnitude of half its amplitude", {
   img <- outer(1:128, 1:128, \(row, col) 3 * cos(2 * pi * 0.2 * col))
-  design <- gabor_design(4, 6, 0.05, 0.4)
+  design <- gabor_filter_params(4, 6, 0.05, 0.4)
 
   magnitude <- gabor_responses(img, design)[[13]]
 
@@ -149,18 +143,18 @@ test_that("a cosine wave of the center frequency has a magnitude of half its amp
 
 test_that("features do not change with the brightness and scale with the contrast", {
   g <- local_texture_matrix(32, 32)
-  base <- gabor_compute(g, 3, 4)
+  base <- gabor_gray(g, 3, 4)
 
-  expect_equal(gabor_compute(g + 0.5, 3, 4), base, tolerance = 1e-9)
-  expect_equal(gabor_compute(g * 2, 3, 4), base * 2, tolerance = 1e-9)
+  expect_equal(gabor_gray(g + 0.5, 3, 4), base, tolerance = 1e-9)
+  expect_equal(gabor_gray(g * 2, 3, 4), base * 2, tolerance = 1e-9)
 })
 
 test_that("features follow the order of the labels", {
   g <- local_texture_matrix(32, 32)
 
-  all <- gabor_compute(g, 2, 3)
-  means <- gabor_compute(g, 2, 3, statistics = "mean")
-  sds <- gabor_compute(g, 2, 3, statistics = "sd")
+  all <- gabor_gray(g, 2, 3)
+  means <- gabor_gray(g, 2, 3, statistics = "mean")
+  sds <- gabor_gray(g, 2, 3, statistics = "sd")
 
   expect_length(all, 2 * 3 * 2)
   expect_identical(all[c(TRUE, FALSE)], means)
@@ -195,15 +189,15 @@ test_that("a missing pixel gives NA for every feature", {
   g <- local_texture_matrix(32, 32)
   g[5, 5] <- NA
 
-  expect_all_equal(gabor_compute(g, 2, 3), NA_real_)
-  expect_length(gabor_compute(g, 2, 3), 12)
+  expect_all_equal(gabor_gray(g, 2, 3), NA_real_)
+  expect_length(gabor_gray(g, 2, 3), 12)
 })
 
 test_that("very small images give values and not an error", {
-  expect_length(gabor_compute(matrix(c(0, 1), 1, 2), 2, 2), 8)
-  expect_length(gabor_compute(matrix(0.5, 1, 1), 2, 2), 8)
+  expect_length(gabor_gray(matrix(c(0, 1), 1, 2), 2, 2), 8)
+  expect_length(gabor_gray(matrix(0.5, 1, 1), 2, 2), 8)
   expect_all_equal(
-    gabor_compute(matrix(0.5, 1, 1), 2, 2, statistics = "mean"),
+    gabor_gray(matrix(0.5, 1, 1), 2, 2, statistics = "mean"),
     0
   )
 })
@@ -266,7 +260,7 @@ test_that("color images give the features of their gray conversion", {
     bake(new_data = NULL)
 
   gray <- convert_channels(pixels_as_double(color), 1L, "white")
-  expected <- gabor_compute(matrix(gray, 24, 24), 2, 3)
+  expected <- gabor_gray(matrix(gray, 24, 24), 2, 3)
   expect_identical(unlist(res[-1], use.names = FALSE), expected)
 })
 

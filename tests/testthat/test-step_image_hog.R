@@ -31,7 +31,7 @@ test_that("the number of columns follows the documented formula", {
     expected <- blocks * g$block_size^2 * g$orientations
 
     expect_identical(
-      length(hog_compute(
+      length(hog_gray(
         gray,
         g$cell_size,
         g$block_size,
@@ -40,14 +40,14 @@ test_that("the number of columns follows the documented formula", {
       as.integer(expected)
     )
     expect_identical(
-      hog_ncols(24, 32, g$cell_size, g$block_size, g$orientations),
+      hog_nfeatures(24, 32, g$cell_size, g$block_size, g$orientations),
       as.numeric(expected)
     )
   }
 })
 
 test_that("a constant image gives all zeros", {
-  expect_all_equal(hog_compute(matrix(0.5, 32, 32)), 0)
+  expect_all_equal(hog_gray(matrix(0.5, 32, 32)), 0)
 })
 
 test_that("the edge orientation picks the bin", {
@@ -61,7 +61,7 @@ test_that("the edge orientation picks the bin", {
 test_that("features do not change with the contrast", {
   g <- matrix(((seq_len(32 * 32) * 37) %% 101) / 101, 32, 32)
 
-  expect_equal(hog_compute(g), hog_compute(g * 0.5), tolerance = 1e-6)
+  expect_equal(hog_gray(g), hog_gray(g * 0.5), tolerance = 1e-6)
 })
 
 test_that("blocks are normalized by norm", {
@@ -104,9 +104,6 @@ test_that("blocks are ordered by block row, block column, cell row, cell column 
 })
 
 test_that("a pixel votes between the two nearest bins", {
-  # A gradient of 45 degrees, with 9 bins of 20 degrees. It lies between the
-  # centers 30 (bin 2) and 50 (bin 3), and is 15 degrees from the first and 5
-  # from the second. The cell in the middle has no border pixels.
   g <- outer(1:32, 1:32, \(i, j) i + j) / 64
   cell <- hog_cells(g, 8, 9, signed = FALSE)[, 2, 2]
 
@@ -137,7 +134,7 @@ test_that("color images give the features of their gray conversion", {
     bake(new_data = NULL)
 
   gray <- convert_channels(pixels_as_double(color), 1L, "white")
-  expected <- hog_compute(matrix(gray, 16, 16))
+  expected <- hog_gray(matrix(gray, 16, 16))
   expect_identical(unlist(res[-1], use.names = FALSE), expected)
 })
 
