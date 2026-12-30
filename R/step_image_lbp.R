@@ -219,7 +219,6 @@ bake.step_image_lbp <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_lbp_<NNN>`.
 lbp_for_column <- function(new_data, col, object) {
   n <- lbp_nbins(object$points, object$method)
   values <- map_contract(
@@ -260,7 +259,6 @@ print.step_image_lbp <- function(
 #' @param x A `step_image_lbp` object.
 #' @export
 tidy.step_image_lbp <- function(x, ...) {
-  # Untrained steps may hold `tune()`, which has no number of features to list.
   known <- is_trained(x) || lbp_points_known(x$points)
   features <- if (known) {
     lbp_labels(lbp_nbins(x$points, x$method))

@@ -1,6 +1,3 @@
-# One help topic for each example set, in the style of a data set topic. The
-# files are built by `data-raw/example-data.R`.
-
 #' Example set: fashion
 #'
 #' Small grayscale images of clothes and shoes, all the same size. Use it to

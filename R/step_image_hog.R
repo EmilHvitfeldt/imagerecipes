@@ -233,9 +233,6 @@ prep.step_image_hog <- function(x, training, info = NULL, ...) {
   )
 }
 
-# Errors unless the image headers `heads` all have one size that fits the cells
-# and blocks. Missing and unreadable images have no header and are skipped, and
-# a column without any readable image is not an error: it has no features.
 check_hog_size <- function(
   heads,
   column,
@@ -312,7 +309,6 @@ bake.step_image_hog <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_hog_<NNN>`.
 hog_for_column <- function(new_data, col, object) {
   n <- hog_ncols_contract(object$contracts[[col]], object)
   if (n == 0) {

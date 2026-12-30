@@ -169,7 +169,6 @@ bake.step_image_read <- function(object, new_data, ...) {
   new_data
 }
 
-# `NA` paths and paths that can't be opened.
 unreadable_references <- function(refs) {
   purrr::map_lgl(
     vctrs::vec_data(refs),
@@ -177,8 +176,6 @@ unreadable_references <- function(refs) {
   )
 }
 
-# Errors if any reference points at a file that doesn't exist or isn't
-# readable. The files are not opened.
 check_references <- function(
   refs,
   paths,
@@ -192,7 +189,6 @@ check_references <- function(
   invisible(NULL)
 }
 
-# Replaces the references that can't be read with missing images.
 drop_unreadable <- function(refs) {
   elements <- vctrs::vec_data(refs)
   elements[unreadable_references(refs)] <- list(NULL)
@@ -221,7 +217,6 @@ abort_read <- function(paths, rows, column, call = rlang::caller_env()) {
   cli::cli_abort(msg, call = call)
 }
 
-# The size as c(width, height), or NULL. A single number is used for both.
 image_size_vec <- function(size) {
   if (is.null(size)) {
     return(NULL)
@@ -267,8 +262,6 @@ format_image_size <- function(size) {
   paste0(format(size[[1]], trim = TRUE), "x", format(size[[2]], trim = TRUE))
 }
 
-# The options that differ from the defaults, as " (mode = gray, size = 4x4)".
-# Empty when all are at their defaults.
 format_read_options <- function(x) {
   opts <- character()
   if (!identical(x$mode, "asis")) {

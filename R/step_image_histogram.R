@@ -168,7 +168,6 @@ bake.step_image_histogram <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_<channel>_bin<NN>`.
 histogram_for_column <- function(new_data, col, object) {
   channels <- contract_channels(object$contracts[[col]])
   out_names <- histogram_names(col, channels, object$bins)
@@ -193,8 +192,6 @@ histogram_for_column <- function(new_data, col, object) {
   rlang::set_names(lapply(seq_len(ncol(res)), \(i) res[, i]), out_names)
 }
 
-# The bin labels, such as "bin01" to "bin16". The number is zero-padded to the
-# width of the number of bins.
 histogram_bins <- function(bins) {
   numbered_labels("bin", as.integer(bins))
 }
@@ -211,11 +208,6 @@ histogram_names <- function(column, channels, bins) {
   )
 }
 
-# The proportion of pixels in each of `bins` equal-width bins over 0 to 1, for
-# each channel in turn. The last bin includes 1. Values outside 0 to 1 go in the
-# first or last bin, and `NaN` is left out of the counts and the denominator.
-# The small offset keeps values on a bin edge, such as 29 / 255 * 100, from
-# falling into the lower bin through floating point error.
 histogram_one <- function(px, bins) {
   px <- pixels_as_double(px)
   m <- matrix(px, ncol = dim(px)[3])
@@ -246,7 +238,6 @@ print.step_image_histogram <- function(
 #' @param x A `step_image_histogram` object.
 #' @export
 tidy.step_image_histogram <- function(x, ...) {
-  # Untrained steps may hold `tune()`, which has no bins to list.
   features <- if (is_trained(x) || is_whole_number(x$bins)) {
     histogram_bins(x$bins)
   } else {

@@ -76,12 +76,10 @@ example_data <- function(name, call = rlang::caller_env()) {
   )
 }
 
-# Where the example files live. A function, so tests can point it at fixtures.
 example_root <- function() {
   system.file("extdata", package = "imagerecipes")
 }
 
-# The names of the sets: one directory for each set.
 example_sets <- function() {
   root <- example_root()
   if (!nzchar(root)) {

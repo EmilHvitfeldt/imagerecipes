@@ -161,8 +161,6 @@ step_image_metadata_new <- function(
   )
 }
 
-# Fields ----------------------------------------------------------------------
-
 file_fields <- c(
   "width",
   "height",
@@ -180,11 +178,8 @@ exif_fields <- c(
   "timestamp"
 )
 metadata_fields <- c(file_fields, exif_fields)
-# The file fields that need the image to be decoded. The size is read from the
-# file system.
 decoded_fields <- setdiff(file_fields, "file_size")
 
-# Matches `fields` against the fields, keeping at least one.
 match_metadata_fields <- function(
   fields,
   arg = rlang::caller_arg(fields),
@@ -196,7 +191,6 @@ match_metadata_fields <- function(
       call = call
     )
   }
-  # `arg_match()` needs a symbol, so `fields` is matched under its own name.
   fields <- rlang::arg_match(
     fields,
     values = metadata_fields,
@@ -207,12 +201,10 @@ match_metadata_fields <- function(
   unique(fields)
 }
 
-# The columns of a step, without the name of the image column.
 metadata_features <- function(fields, gps) {
   c(fields, if (isTRUE(gps)) c("latitude", "longitude"))
 }
 
-# TRUE when the step needs any EXIF tag.
 needs_exif <- function(fields, gps) {
   any(fields %in% exif_fields) || isTRUE(gps)
 }
@@ -233,8 +225,6 @@ metadata_ptypes <- list(
   latitude = double(),
   longitude = double()
 )
-
-# prep() and bake() ------------------------------------------------------------
 
 #' @export
 prep.step_image_metadata <- function(x, training, info = NULL, ...) {
@@ -269,7 +259,6 @@ bake.step_image_metadata <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_<field>`.
 metadata_for_column <- function(new_data, col, object) {
   res <- metadata_columns(
     image_source_paths(new_data[[col]]),
@@ -279,8 +268,6 @@ metadata_for_column <- function(new_data, col, object) {
   rlang::set_names(res, paste0(col, "_", names(res)))
 }
 
-# The file each image came from, `NA` for a missing image and for pixels with
-# no path.
 image_source_paths <- function(x) {
   purrr::map_chr(vctrs::vec_data(x), \(el) {
     path <- if (is.character(el)) ref_path(el) else attr(el, "path")
@@ -291,7 +278,6 @@ image_source_paths <- function(x) {
   })
 }
 
-# A list with one column per feature, one value per path.
 metadata_columns <- function(paths, fields, gps) {
   n <- length(paths)
   found <- which(!is.na(paths) & file.exists(paths) & !dir.exists(paths))
@@ -316,12 +302,6 @@ metadata_columns <- function(paths, fields, gps) {
   out
 }
 
-# File fields ------------------------------------------------------------------
-
-# The fields of one file that need it to be read with magick. The image is
-# decoded for the size, the format and the bit depth. For the EXIF fields only,
-# a JPEG is read at the smallest scale, which is much faster. The EXIF tags are
-# read before the orientation is applied.
 read_metadata_file <- function(path, fields, gps) {
   decode <- any(fields %in% decoded_fields)
   img <- read_first_frame(
@@ -351,7 +331,6 @@ read_metadata_file <- function(path, fields, gps) {
   out
 }
 
-# 8 or 16, in the same way as `decode_rgb_bytes()`.
 file_bit_depth <- function(img, width, height) {
   img <- magick::image_convert(img, colorspace = "sRGB", type = "TrueColor")
   bytes <- magick::image_write(img, format = "rgb", depth = 16)
@@ -363,17 +342,12 @@ file_bit_depth <- function(img, width, height) {
   if (identical(first, second)) 8L else 16L
 }
 
-# EXIF fields ------------------------------------------------------------------
-
-# The EXIF tags of a magick image, a character vector named by the tag.
 exif_attributes <- function(img) {
   attrs <- magick::image_attributes(img)
   attrs <- attrs[startsWith(attrs$property, "exif:"), , drop = FALSE]
   stats::setNames(attrs$value, sub("^exif:", "", attrs$property))
 }
 
-# The EXIF fields of one image, from its tags. Tags the image doesn't have give
-# `NA`. The location is only taken with `gps = TRUE`.
 exif_values <- function(tags, fields, gps) {
   tag <- function(...) {
     value <- trimws(tags[c(...)])
@@ -409,7 +383,6 @@ exif_values <- function(tags, fields, gps) {
   out
 }
 
-# A number, or a rational such as "1/250". `NA` for anything else.
 exif_number <- function(x) {
   if (is.na(x)) {
     return(NA_real_)
@@ -426,8 +399,6 @@ exif_number <- function(x) {
   NA_real_
 }
 
-# Degrees, minutes and seconds such as "40/1,30/1,0/1" as signed decimal
-# degrees. South and west are negative. `NA` without a reference.
 exif_degrees <- function(x, ref) {
   if (is.na(x) || is.na(ref) || !toupper(ref) %in% c("N", "S", "E", "W")) {
     return(NA_real_)
@@ -440,7 +411,6 @@ exif_degrees <- function(x, ref) {
   if (toupper(ref) %in% c("S", "W")) -degrees else degrees
 }
 
-# "Make Model", without repeating a make that the model starts with.
 camera_name <- function(make, model) {
   make <- trimws(make)
   model <- trimws(model)
@@ -455,8 +425,6 @@ camera_name <- function(make, model) {
   )
 }
 
-# EXIF times are local wall-clock times with no time zone, read as UTC. `x` is
-# tried first, then `fallback`.
 exif_timestamp <- function(x, fallback) {
   read <- function(v) {
     as.POSIXct(strptime(v, "%Y:%m:%d %H:%M:%S", tz = "UTC"), tz = "UTC")
@@ -466,8 +434,6 @@ exif_timestamp <- function(x, fallback) {
   out[missing] <- read(fallback)[missing]
   out
 }
-
-# print() and tidy() -----------------------------------------------------------
 
 #' @export
 print.step_image_metadata <- function(

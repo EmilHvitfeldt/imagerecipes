@@ -140,8 +140,6 @@ check_image_contract <- function(
   invisible(x)
 }
 
-# Constructor and methods ------------------------------------------------------
-
 new_image_contract <- function(channels, depth, size = NULL) {
   structure(
     list(
@@ -198,12 +196,6 @@ print.imagerecipes_image_contract <- function(x, ...) {
   invisible(x)
 }
 
-# Headers ----------------------------------------------------------------------
-
-# What the contract needs to know about one element, without keeping pixels:
-# the channels the element has once alpha is composited, its depth (only known
-# for pixels) and its size (height, width). NULL for a missing element or an
-# unreadable file.
 image_header <- function(el, background) {
   if (is.null(el)) {
     return(NULL)
@@ -249,7 +241,6 @@ file_header <- function(path, background, opts = ref_options(path)) {
   )
 }
 
-# The channels an element has once its alpha channel is composited away.
 header_channels <- function(channels) {
   switch(
     as.character(channels),
@@ -332,8 +323,6 @@ abort_contract_mismatch <- function(
   )
 }
 
-# Coercion ---------------------------------------------------------------------
-
 check_background <- function(
   x,
   arg = rlang::caller_arg(x),
@@ -357,8 +346,6 @@ is_gray_color <- function(color) {
   rgb[1] == rgb[2] && rgb[2] == rgb[3]
 }
 
-# Pixels coerced to the contract. `tally` is an environment that counts the
-# images that had to change.
 coerce_pixels <- function(
   px,
   contract,
@@ -430,8 +417,6 @@ convert_depth <- function(px, depth) {
   }
 }
 
-# Decodes one element for a step, and coerces it to the contract. A missing or
-# unreadable image gives NULL.
 decode_for_contract <- function(
   el,
   contract,
@@ -454,9 +439,6 @@ decode_for_contract <- function(
   )
 }
 
-# Applies `f` to every image of `x`, decoded one at a time and coerced to the
-# contract. Missing images give NULL. Warns once at the end, when `coercion` is
-# "warn" and some images had to be coerced.
 map_contract <- function(
   x,
   f,
@@ -500,7 +482,6 @@ modal <- function(x) {
   u[which.max(tabulate(match(x, u)))]
 }
 
-# Contracts of the selected columns of a training set.
 image_contracts <- function(
   training,
   col_names,

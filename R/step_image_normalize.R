@@ -170,7 +170,6 @@ prep.step_image_normalize <- function(x, training, info = NULL, ...) {
   )
 }
 
-# The `norm` field to record on one column.
 normalize_stats <- function(
   method,
   x,
@@ -202,8 +201,6 @@ normalize_stats <- function(
   )
 }
 
-# Streams one image at a time and merges the per-image moments, so the variance
-# stays stable and every image is decoded once.
 channel_stats <- function(x, contract, column, background, coercion) {
   channels <- contract_channels(contract)
   moments <- map_contract(
@@ -234,8 +231,6 @@ channel_moments <- function(px) {
   )
 }
 
-# Chan et al.'s update for combining the count, mean and centered sum of squares
-# of two groups.
 merge_moments <- function(a, b) {
   n <- a$n + b$n
   delta <- b$mean - a$mean
@@ -261,8 +256,6 @@ bake.step_image_normalize <- function(object, new_data, ...) {
         class = "imagerecipes_norm_exists"
       )
     }
-    # Only records the constants on the column. Nothing is decoded or rewritten,
-    # so references stay references and pixels stay at native depth.
     new_data[[col]] <- new_image(
       vctrs::vec_data(new_data[[col]]),
       norm = object$stats[[col]]

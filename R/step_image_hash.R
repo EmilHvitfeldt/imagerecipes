@@ -231,8 +231,6 @@ bake.step_image_hash <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_<hash>_<NN>` or
-# `<column>_<hash>`.
 hash_for_column <- function(new_data, col, object) {
   out_names <- hash_names(col, object$method, object$size, object$output)
   values <- map_contract(
@@ -280,7 +278,6 @@ print.step_image_hash <- function(
 #' @param x A `step_image_hash` object.
 #' @export
 tidy.step_image_hash <- function(x, ...) {
-  # Untrained steps may hold `tune()`, which has no size to list.
   features <- if (is_whole_number(x$size) && x$size >= 2) {
     hash_labels(x$method, x$size, x$output)
   } else {

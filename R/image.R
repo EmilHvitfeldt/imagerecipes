@@ -78,8 +78,6 @@
 #' @name image
 NULL
 
-# Constructor ------------------------------------------------------------------
-
 new_image <- function(x = list(), norm = NULL) {
   check_norm(norm, arg = "norm", call = rlang::caller_env())
   vctrs::new_vctr(
@@ -90,9 +88,6 @@ new_image <- function(x = list(), norm = NULL) {
   )
 }
 
-# The per-channel constants recorded by a normalization step, or NULL. They
-# belong to the whole vector, and are applied at use time (see
-# `pixels_for_use()`), never to the stored pixels.
 image_norm <- function(x) {
   attr(x, "norm", exact = TRUE)
 }
@@ -140,8 +135,6 @@ check_norm <- function(norm, arg, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
-# A one-line description of normalization constants, used in the header and in
-# errors.
 format_norm <- function(norm) {
   if (is.null(norm)) {
     return("none")
@@ -155,14 +148,11 @@ format_norm <- function(norm) {
   cli::format_inline("mean = ({means}), sd = ({sds})")
 }
 
-# Population standard deviation of each column of a pixels-by-channels matrix.
 population_sd <- function(m) {
   centered <- sweep(m, 2, colMeans(m), "-")
   sqrt(colMeans(centered^2))
 }
 
-# A channel whose standard deviation is below the tolerance is constant, so it is
-# centered but not scaled.
 safe_sd <- function(sd, tolerance = 1e-6) {
   sd[!is.na(sd) & sd < tolerance] <- 1
   sd
@@ -196,8 +186,6 @@ check_pixels <- function(x, arg = "x", call = rlang::caller_env()) {
   cli::cli_abort(msg, call = call)
 }
 
-# Creators and converters ------------------------------------------------------
-
 #' @rdname image
 #' @export
 image_ref <- function(x, orient = TRUE) {
@@ -205,13 +193,9 @@ image_ref <- function(x, orient = TRUE) {
   new_refs(x, orient = orient)
 }
 
-# References with decode options. The options are only attached when they differ
-# from the defaults that `image_decode_one()` assumes, so plain references stay
-# plain paths.
 new_refs <- function(x, mode = "asis", orient = TRUE, size = NULL) {
   x <- as.character(x)
   opts <- decode_options(mode, orient, size)
-  # vctrs treats NULL as the missing element of a list vector
   new_image(purrr::map(x, \(p) {
     if (is.na(p)) {
       return(NULL)
@@ -223,7 +207,6 @@ new_refs <- function(x, mode = "asis", orient = TRUE, size = NULL) {
   }))
 }
 
-# The decode options of a reference, with defaults filled in.
 ref_options <- function(el) {
   opts <- attr(el, "decode", exact = TRUE)
   list(
@@ -233,7 +216,6 @@ ref_options <- function(el) {
   )
 }
 
-# NULL when every option is at its default.
 decode_options <- function(mode, orient, size) {
   if (identical(mode, "asis") && isTRUE(orient) && is.null(size)) {
     return(NULL)
@@ -267,8 +249,6 @@ as_image.array <- function(x, ...) {
   new_image(list(x))
 }
 
-# An image vector is a list underneath, so it needs its own method or it would
-# be rebuilt element by element and lose `norm`.
 #' @export
 as_image.imagerecipes_image <- function(x, ...) {
   x
@@ -370,8 +350,6 @@ abort_array_missing <- function(elements, missing, call = rlang::caller_env()) {
   cli::cli_abort(msg, call = call)
 }
 
-# vctrs ------------------------------------------------------------------------
-
 #' @export
 vec_ptype_abbr.imagerecipes_image <- function(x, ...) "img"
 
@@ -420,8 +398,6 @@ vec_cast.imagerecipes_image.character <- function(x, to, ...) {
   new_image(vctrs::vec_data(out), norm = image_norm(to))
 }
 
-# Printing ---------------------------------------------------------------------
-
 #' @export
 format.imagerecipes_image <- function(x, ...) {
   purrr::map_chr(vctrs::vec_data(x), format_image_element)
@@ -449,14 +425,6 @@ obj_print_header.imagerecipes_image <- function(x, ...) {
   invisible(x)
 }
 
-# Decoding ---------------------------------------------------------------------
-
-# Returns pixels at native depth with dim c(height, width, channels), or NULL
-# when the file cannot be read. Pixels pass through untouched. This is the one
-# decode function every step uses. For a reference, the decode options it
-# carries apply (see `step_image_read()`). With `mode = "asis"`, grayscale files
-# give one channel and all others give three. In every mode, any alpha channel
-# is composited onto `background`.
 image_decode_one <- function(el, background = "white") {
   if (!is.character(el)) {
     return(el)
@@ -488,8 +456,6 @@ image_decode_one <- function(el, background = "white") {
   out
 }
 
-# Reads a file with magick and keeps the first frame, with a warning when there
-# are more.
 read_first_frame <- function(path, defines = NULL) {
   img <- magick::image_read(path, defines = defines)
   if (length(img) > 1L) {
@@ -500,9 +466,6 @@ read_first_frame <- function(path, defines = NULL) {
   img[1]
 }
 
-# Applies orientation, size, alpha and the channel policy to one magick frame.
-# Alpha is flattened before resizing so transparent pixels don't bleed into the
-# edges. Returns the image, either Gray or sRGB TrueColor, and its channel count.
 prepare_magick <- function(img, opts, background) {
   if (opts$orient) {
     img <- magick::image_orient(img)
@@ -532,8 +495,6 @@ is_gray_image <- function(img) {
   identical(as.character(magick::image_info(img)$colorspace), "Gray")
 }
 
-# Composites the alpha channel of a magick image onto `background`. A gray image
-# with a colored background becomes a color image.
 flatten_alpha <- function(img, background) {
   if (!isTRUE(magick::image_info(img)$matte)) {
     return(img)
@@ -544,9 +505,6 @@ flatten_alpha <- function(img, background) {
   magick::image_background(img, background, flatten = TRUE)
 }
 
-# `bytes` holds interleaved 16-bit samples. A source that is not 16-bit has
-# equal low and high bytes, and is stored as 8-bit `raw`. A Q8 build of
-# ImageMagick ignores the depth and gives 8-bit samples directly.
 decode_rgb_bytes <- function(bytes, width, height, channels = 3L) {
   n <- width * height * channels
   if (length(bytes) == n) {
@@ -573,7 +531,6 @@ decode_rgb_bytes <- function(bytes, width, height, channels = 3L) {
   aperm(px, c(3L, 2L, 1L))
 }
 
-# Pixels as unit-range doubles for arithmetic.
 pixels_as_double <- function(px) {
   out <- px
   if (is.raw(px)) {
@@ -585,9 +542,6 @@ pixels_as_double <- function(px) {
   out
 }
 
-# Pixels as a step uses them: unit-range doubles, with the recorded
-# normalization (if any) applied. This is the only place normalization is
-# applied, so the stored column stays at native depth.
 pixels_for_use <- function(px, norm = NULL, call = rlang::caller_env()) {
   px <- pixels_as_double(px)
   if (is.null(norm)) {
@@ -611,8 +565,6 @@ pixels_for_use <- function(px, norm = NULL, call = rlang::caller_env()) {
   out
 }
 
-# The magick boundary: magick objects are external pointers, so they only exist
-# inside a step.
 pixels_to_magick <- function(px) {
   magick::image_read(pixels_as_double(px))
 }

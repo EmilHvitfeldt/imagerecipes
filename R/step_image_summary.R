@@ -147,7 +147,6 @@ step_image_summary_new <- function(
 
 summary_stats <- c("mean", "sd", "percentile", "entropy")
 
-# Matches `stats` against the statistics, keeping at least one.
 match_summary_stats <- function(
   stats,
   arg = rlang::caller_arg(stats),
@@ -159,7 +158,6 @@ match_summary_stats <- function(
       call = call
     )
   }
-  # `arg_match()` needs a symbol, so `stats` is matched under its own name.
   rlang::arg_match(
     stats,
     values = summary_stats,
@@ -205,7 +203,6 @@ bake.step_image_summary <- function(object, new_data, ...) {
   )
 }
 
-# The new columns of one image column, named `<column>_<channel>_<feature>`.
 summary_for_column <- function(new_data, col, object) {
   channels <- contract_channels(object$contracts[[col]])
   out_names <- summary_names(col, channels, object$stats, object$probs)
@@ -232,8 +229,6 @@ summary_for_column <- function(new_data, col, object) {
   rlang::set_names(lapply(seq_len(ncol(res)), \(i) res[, i]), out_names)
 }
 
-# The number of channels of a contract. A contract learned from a column with
-# no readable images has none, and is treated as color.
 contract_channels <- function(contract) {
   channels <- contract$channels
   if (is.na(channels)) 3L else channels
@@ -243,8 +238,6 @@ summary_channels <- function(channels) {
   if (channels == 1L) "gray" else c("r", "g", "b")
 }
 
-# The percentile names, such as "p05" and "p50". The integer part of the percent
-# is zero-padded to the same width, and a fractional part follows an underscore.
 percentile_names <- function(probs) {
   if (length(probs) == 0L) {
     return(character())
@@ -264,7 +257,6 @@ percentile_names <- function(probs) {
   paste0("p", whole, fraction)
 }
 
-# The statistics of one channel, in the order of the columns.
 summary_features <- function(stats, probs) {
   c(
     if ("mean" %in% stats) "mean",
@@ -304,8 +296,6 @@ summary_one <- function(px, norm = NULL, stats, probs) {
   unlist(values)
 }
 
-# Shannon entropy in bits of a histogram with equal-width bins between the
-# minimum and the maximum of `x`.
 channel_entropy <- function(x, bins = 256L) {
   range <- range(x)
   if (range[[1]] == range[[2]]) {
