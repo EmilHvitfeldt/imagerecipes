@@ -145,6 +145,9 @@ By contributing to this project, you agree to abide by its terms.
 
 - [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md)
   : Number of histogram bins
+- [`image_glcm_levels()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_glcm_params.md)
+  [`image_glcm_distance()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_glcm_params.md)
+  : Gray-level co-occurrence matrix parameters
 - [`image_hash_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hash_size.md)
   : Perceptual hash size
 - [`image_cell_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.md)
@@ -159,6 +162,9 @@ By contributing to this project, you agree to abide by its terms.
 
 ## Steps
 
+- [`step_image_glcm()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md)
+  [`tidy(`*`<step_image_glcm>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md)
+  : Gray-level co-occurrence matrix features of images
 - [`step_image_hash()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md)
   [`tidy(`*`<step_image_hash>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md)
   : Perceptual hashes of images

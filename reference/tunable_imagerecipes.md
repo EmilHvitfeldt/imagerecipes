@@ -8,6 +8,9 @@ characteristics.
 ## Usage
 
 ``` r
+# S3 method for class 'step_image_glcm'
+tunable(x, ...)
+
 # S3 method for class 'step_image_hash'
 tunable(x, ...)
 

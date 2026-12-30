@@ -3,6 +3,26 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_glcm()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md),
+  an extraction step that computes Haralick texture features from the
+  gray-level co-occurrence matrix of images: the `contrast`,
+  `dissimilarity`, `homogeneity`, `asm`, `energy`, `correlation` and
+  `entropy`, chosen with `features`. The gray values are quantized to
+  `levels`, pairs of pixels `distance` apart are counted for the angles
+  0, 45, 90 and 135 degrees, and the features are averaged over the
+  angles. It is written in base R and needs no extra package, and the
+  columns, named `<column>_glcm_<feature>`, do not depend on the size of
+  the images. Added
+  [`image_glcm_levels()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_glcm_params.md)
+  and
+  [`image_glcm_distance()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_glcm_params.md),
+  `dials` parameters, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so both can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#17](https://github.com/EmilHvitfeldt/imagerecipes/issues/17)).
+
+- Added
   [`step_image_hash()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md),
   an extraction step that computes the perceptual hash of images, the
   `"difference"`, `"average"`, `"perceptual"` (DCT) or `"wavelet"`

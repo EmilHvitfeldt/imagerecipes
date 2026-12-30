@@ -35,6 +35,9 @@ required_pkgs(x, ...)
 
 # S3 method for class 'step_image_lbp'
 required_pkgs(x, ...)
+
+# S3 method for class 'step_image_glcm'
+required_pkgs(x, ...)
 ```
 
 ## Arguments
