@@ -156,7 +156,7 @@ Record a note here for each backend, as each extra package is added.
 
 ## Comments
 
-Do not write comments, in R or anywhere else. The only exceptions are roxygen2 documentation on exported functions, the `# Infrastructure ---` line that ends each step test file, and directives that tools read (such as `# nolint` or `# air-skip`).
+Do not write comments in code. The only exceptions are roxygen2 documentation on exported functions, the `# Infrastructure ---` line that ends each step test file, and directives that tools read (such as `# nolint`, `# air-skip` or `## usethis namespace: start`).
 
 This is not "write fewer comments", it is "write none". Do not explain what the code does, justify a choice, label a section, flag a tricky line, or summarize a block. Not even one short line. If you think a comment is the exception because it explains something genuinely non-obvious, it is not.
 
