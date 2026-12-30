@@ -52,10 +52,10 @@ test_that("neighbors between pixels are linearly interpolated", {
 test_that("the rim of ceiling(radius) pixels is left out", {
   g <- local_texture_matrix(12, 20)
 
-  expect_shape(lbp_image(g, 8, 1, "uniform"), dim = c(10, 18))
-  expect_shape(lbp_image(g, 8, 2, "uniform"), dim = c(8, 16))
-  expect_shape(lbp_image(g, 8, 2.5, "uniform"), dim = c(6, 14))
-  expect_null(lbp_image(g[1:2, ], 8, 1, "uniform"))
+  expect_shape(lbp_bin_image(g, 8, 1, "uniform"), dim = c(10, 18))
+  expect_shape(lbp_bin_image(g, 8, 2, "uniform"), dim = c(8, 16))
+  expect_shape(lbp_bin_image(g, 8, 2.5, "uniform"), dim = c(6, 14))
+  expect_null(lbp_bin_image(g[1:2, ], 8, 1, "uniform"))
   expect_all_equal(lbp_gray(g[1:6, 1:6], 8, 3, "riu2"), NA_real_)
   expect_identical(sum(lbp_gray(g[1:7, 1:7], 8, 3, "riu2")), 1)
 })

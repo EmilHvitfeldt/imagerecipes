@@ -82,7 +82,7 @@ figure_hog_glyphs <- function(img, cell_size, orientations = 9) {
 figure_lbp_image <- function(img, points, radius) {
   px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
   gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px))
-  bins <- lbp_image(gray, points, radius, "riu2")
+  bins <- lbp_bin_image(gray, points, radius, "riu2")
   scaled <- (bins - 1) / (lbp_nbins(points, "riu2") - 1)
   margin <- lbp_margin(radius)
   out <- matrix(0, nrow(gray), ncol(gray))
@@ -99,7 +99,7 @@ figure_lbp_image <- function(img, points, radius) {
 figure_gabor_responses <- function(img, scales, orientations, scale) {
   px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
   gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px))
-  design <- gabor_design(scales, orientations, 0.05, 0.4)
+  design <- gabor_filter_params(scales, orientations, 0.05, 0.4)
   responses <- gabor_responses(gray, design)
   responses <- responses[(scale - 1) * orientations + seq_len(orientations)]
   top <- stats::quantile(unlist(responses), 0.99)

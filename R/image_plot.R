@@ -96,7 +96,7 @@ image_plot <- function(
     if (is.null(px)) NULL else pixels_to_raster(px, bg)
   })
 
-  grid <- plot_grid(n, ncol)
+  grid <- plot_grid_size(n, ncol)
   label_h <- if (is.null(labels)) 0 else 0.2 * pmax(cex, 0.5)
   fg <- if (is_dark_color(bg)) "white" else "black"
 
@@ -160,7 +160,7 @@ image_plot <- function(
   invisible(input)
 }
 
-plot_grid <- function(n, ncol = NULL) {
+plot_grid_size <- function(n, ncol = NULL) {
   ncol <- if (is.null(ncol)) ceiling(sqrt(n)) else min(ncol, n)
   list(nrow = ceiling(n / ncol), ncol = ncol)
 }

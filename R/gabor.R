@@ -41,7 +41,12 @@ gabor_nfeatures <- function(scales, orientations, statistics) {
   scales * orientations * length(statistics)
 }
 
-gabor_design <- function(scales, orientations, min_frequency, max_frequency) {
+gabor_filter_params <- function(
+  scales,
+  orientations,
+  min_frequency,
+  max_frequency
+) {
   a <- if (scales > 1) {
     (max_frequency / min_frequency)^(1 / (scales - 1))
   } else {
@@ -79,7 +84,7 @@ gabor_mirror <- function(k, n) {
   as.integer(ifelse(m >= n, 2L * (n - 1L) - m, m) + 1L)
 }
 
-gabor_fft_size <- function(n) {
+gabor_fast_fft_size <- function(n) {
   repeat {
     m <- n
     for (p in c(2L, 3L, 5L)) {
@@ -94,12 +99,12 @@ gabor_fft_size <- function(n) {
   }
 }
 
-gabor_apply <- function(gray, design, f) {
+gabor_map_responses <- function(gray, design, f) {
   h <- nrow(gray)
   w <- ncol(gray)
   pad <- as.integer(ceiling(3 / (2 * pi * min(design$sigma_u))))
-  nr <- gabor_fft_size(h + 2L * pad)
-  nc <- gabor_fft_size(w + 2L * pad)
+  nr <- gabor_fast_fft_size(h + 2L * pad)
+  nc <- gabor_fast_fft_size(w + 2L * pad)
   before_r <- (nr - h) %/% 2L
   before_c <- (nc - w) %/% 2L
   rows <- gabor_mirror(seq_len(nr) - before_r, h)
@@ -130,7 +135,7 @@ gabor_apply <- function(gray, design, f) {
 }
 
 gabor_responses <- function(gray, design) {
-  gabor_apply(gray, design, identity)
+  gabor_map_responses(gray, design, identity)
 }
 
 gabor_gray <- function(
@@ -145,8 +150,13 @@ gabor_gray <- function(
   if (anyNA(gray)) {
     return(rep(NA_real_, n))
   }
-  design <- gabor_design(scales, orientations, min_frequency, max_frequency)
-  values <- gabor_apply(gray, design, \(magnitude) {
+  design <- gabor_filter_params(
+    scales,
+    orientations,
+    min_frequency,
+    max_frequency
+  )
+  values <- gabor_map_responses(gray, design, \(magnitude) {
     c(
       if ("mean" %in% statistics) mean(magnitude),
       if ("sd" %in% statistics) stats::sd(magnitude)

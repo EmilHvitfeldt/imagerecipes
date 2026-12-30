@@ -25,7 +25,7 @@ hash_names <- function(column, method, size, output) {
   paste0(column, "_", hash_labels(method, size, output))
 }
 
-hash_resize <- function(gray, h, w) {
+hash_thumbnail <- function(gray, h, w) {
   x <- array(gray, dim = c(nrow(gray), ncol(gray), 1L))
   out <- scale_pixels(x, h, w, interpolation = "area", antialias = TRUE)
   matrix(out, nrow = h, ncol = w)
@@ -36,12 +36,12 @@ hash_bits <- function(m) {
 }
 
 hash_average <- function(gray, size) {
-  m <- hash_resize(gray, size, size)
+  m <- hash_thumbnail(gray, size, size)
   hash_bits(m > mean(m) + hash_tie_margin)
 }
 
 hash_difference <- function(gray, size) {
-  m <- hash_resize(gray, size, size + 1L)
+  m <- hash_thumbnail(gray, size, size + 1L)
   hash_bits(
     m[, -1L, drop = FALSE] > m[, -(size + 1L), drop = FALSE] + hash_tie_margin
   )
@@ -54,7 +54,7 @@ hash_dct_basis <- function(n) {
 
 hash_perceptual <- function(gray, size) {
   n <- 4L * size
-  m <- hash_resize(gray, n, n)
+  m <- hash_thumbnail(gray, n, n)
   basis <- hash_dct_basis(n)[seq_len(size), , drop = FALSE]
   coefs <- basis %*% m %*% t(basis)
   hash_bits(coefs > stats::median(coefs[-1L]) + hash_tie_margin)
@@ -72,7 +72,7 @@ hash_haar_ll <- function(m) {
 
 hash_wavelet <- function(gray, size) {
   n <- size * 2L^hash_haar_levels
-  m <- hash_resize(gray, n, n)
+  m <- hash_thumbnail(gray, n, n)
   for (level in seq_len(hash_haar_levels)) {
     m <- hash_haar_ll(m)
   }

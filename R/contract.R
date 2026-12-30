@@ -206,7 +206,7 @@ element_header <- function(el, background) {
   }
   if (is.character(el)) {
     return(tryCatch(
-      file_header(ref_path(el), background, ref_options(el)),
+      file_header(ref_path(el), background, ref_decode_options(el)),
       error = \(e) NULL
     ))
   }
@@ -219,7 +219,7 @@ element_header <- function(el, background) {
   )
 }
 
-file_header <- function(path, background, opts = ref_options(path)) {
+file_header <- function(path, background, opts = ref_decode_options(path)) {
   img <- magick::image_read(path)[1]
   if (opts$orient) {
     img <- magick::image_orient(img)

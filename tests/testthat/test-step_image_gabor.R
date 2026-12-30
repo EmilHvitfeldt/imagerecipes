@@ -1,5 +1,5 @@
 test_that("the filter bank has the design of Manjunath and Ma", {
-  design <- gabor_design(4, 6, 0.05, 0.4)
+  design <- gabor_filter_params(4, 6, 0.05, 0.4)
 
   expect_equal(design$center, c(0.05, 0.1, 0.2, 0.4), tolerance = 1e-12)
   expect_equal(design$theta, pi * (0:5) / 6, tolerance = 1e-12)
@@ -13,7 +13,7 @@ test_that("the filter bank has the design of Manjunath and Ma", {
 })
 
 test_that("neighboring filters meet at half their peak in frequency", {
-  design <- gabor_design(4, 6, 0.05, 0.4)
+  design <- gabor_filter_params(4, 6, 0.05, 0.4)
   meet <- 2 * 0.4 / 3
   at <- \(s) {
     gabor_transfer(
@@ -32,7 +32,7 @@ test_that("neighboring filters meet at half their peak in frequency", {
 
 test_that("neighboring filters meet at half their peak in angle", {
   for (k in c(2, 4, 6, 8)) {
-    design <- gabor_design(4, k, 0.05, 0.4)
+    design <- gabor_filter_params(4, k, 0.05, 0.4)
     t <- tan(pi / (2 * k))
     u <- seq(0.01, 0.8, length.out = 40001)
 
@@ -50,7 +50,7 @@ test_that("neighboring filters meet at half their peak in angle", {
 })
 
 test_that("the transfer function peaks at 1 at the center", {
-  design <- gabor_design(3, 4, 0.05, 0.4)
+  design <- gabor_filter_params(3, 4, 0.05, 0.4)
   theta <- design$theta[[2]]
 
   expect_equal(
@@ -68,8 +68,8 @@ test_that("the transfer function peaks at 1 at the center", {
 })
 
 test_that("a bank of one scale uses a factor of 2", {
-  one <- gabor_design(1, 4, 0.05, 0.4)
-  two <- gabor_design(2, 4, 0.2, 0.4)
+  one <- gabor_filter_params(1, 4, 0.05, 0.4)
+  two <- gabor_filter_params(2, 4, 0.2, 0.4)
 
   expect_identical(one$center, 0.4)
   expect_equal(one$sigma_u, two$sigma_u[[2]], tolerance = 1e-12)
@@ -90,7 +90,7 @@ test_that("positions are mirrored without repeating the end pixels", {
 
 test_that("the transform size has no large prime factors", {
   expect_identical(
-    purrr::map_int(c(1, 7, 11, 13, 17, 31, 64, 97), gabor_fft_size),
+    purrr::map_int(c(1, 7, 11, 13, 17, 31, 64, 97), gabor_fast_fft_size),
     c(1L, 8L, 12L, 15L, 18L, 32L, 64L, 100L)
   )
 })
@@ -130,7 +130,7 @@ test_that("a cosine wave responds in the filter that matches it", {
 
 test_that("a cosine wave of the center frequency has a magnitude of half its amplitude", {
   img <- outer(1:128, 1:128, \(row, col) 3 * cos(2 * pi * 0.2 * col))
-  design <- gabor_design(4, 6, 0.05, 0.4)
+  design <- gabor_filter_params(4, 6, 0.05, 0.4)
 
   magnitude <- gabor_responses(img, design)[[13]]
 

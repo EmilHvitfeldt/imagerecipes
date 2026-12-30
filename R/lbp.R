@@ -79,7 +79,7 @@ lbp_bin_of_bits <- function(bits, method) {
   as.integer(bin)
 }
 
-lbp_image <- function(gray, points, radius, method) {
+lbp_bin_image <- function(gray, points, radius, method) {
   bits <- lbp_bits(gray, points, radius)
   if (is.null(bits)) {
     return(NULL)
@@ -97,7 +97,7 @@ lbp_gray <- function(gray, points = 8, radius = 1, method = "uniform") {
   if (anyNA(gray)) {
     return(rep(NA_real_, n))
   }
-  bins <- lbp_image(gray, points, radius, method)
+  bins <- lbp_bin_image(gray, points, radius, method)
   if (is.null(bins)) {
     return(rep(NA_real_, n))
   }

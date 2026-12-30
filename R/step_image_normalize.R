@@ -218,7 +218,7 @@ channel_stats <- function(x, contract, column, background, coercion) {
     list(n = 0, mean = rep(0, channels), m2 = rep(0, channels))
   )
   sd <- if (total$n > 0) sqrt(total$m2 / total$n) else rep(1, channels)
-  list(mean = total$mean, sd = safe_sd(sd))
+  list(mean = total$mean, sd = nonzero_sd(sd))
 }
 
 channel_moments <- function(px) {

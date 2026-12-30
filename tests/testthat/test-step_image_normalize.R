@@ -16,7 +16,7 @@ test_that("channel constants match the mean and population sd of the pixels", {
   m <- do.call(rbind, px)
 
   expect_equal(stats$mean, colMeans(m), tolerance = 1e-12)
-  expect_equal(stats$sd, safe_sd(population_sd(m)), tolerance = 1e-12)
+  expect_equal(stats$sd, nonzero_sd(population_sd(m)), tolerance = 1e-12)
 })
 
 test_that("the merged moments equal the pooled moments", {

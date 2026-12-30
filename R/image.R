@@ -153,7 +153,7 @@ population_sd <- function(m) {
   sqrt(colMeans(centered^2))
 }
 
-safe_sd <- function(sd, tolerance = 1e-6) {
+nonzero_sd <- function(sd, tolerance = 1e-6) {
   sd[!is.na(sd) & sd < tolerance] <- 1
   sd
 }
@@ -195,7 +195,7 @@ image_ref <- function(x, orient = TRUE) {
 
 new_refs <- function(x, mode = "asis", orient = TRUE, size = NULL) {
   x <- as.character(x)
-  opts <- decode_options(mode, orient, size)
+  opts <- compact_decode_options(mode, orient, size)
   new_image(purrr::map(x, \(p) {
     if (is.na(p)) {
       return(NULL)
@@ -207,7 +207,7 @@ new_refs <- function(x, mode = "asis", orient = TRUE, size = NULL) {
   }))
 }
 
-ref_options <- function(el) {
+ref_decode_options <- function(el) {
   opts <- attr(el, "decode", exact = TRUE)
   list(
     mode = opts$mode %||% "asis",
@@ -216,7 +216,7 @@ ref_options <- function(el) {
   )
 }
 
-decode_options <- function(mode, orient, size) {
+compact_decode_options <- function(mode, orient, size) {
   if (identical(mode, "asis") && isTRUE(orient) && is.null(size)) {
     return(NULL)
   }
@@ -429,12 +429,12 @@ image_decode_one <- function(el, background = "white") {
   if (!is.character(el)) {
     return(el)
   }
-  opts <- ref_options(el)
+  opts <- ref_decode_options(el)
   path <- ref_path(el)
   out <- tryCatch(
     {
       img <- read_first_frame(path)
-      prepared <- prepare_magick(img, opts, background)
+      prepared <- orient_resize_flatten(img, opts, background)
       img <- prepared$img
       channels <- prepared$channels
       info <- magick::image_info(img)
@@ -466,7 +466,7 @@ read_first_frame <- function(path, defines = NULL) {
   img[1]
 }
 
-prepare_magick <- function(img, opts, background) {
+orient_resize_flatten <- function(img, opts, background) {
   if (opts$orient) {
     img <- magick::image_orient(img)
   }
@@ -559,7 +559,7 @@ pixels_normalized <- function(px, norm = NULL, call = rlang::caller_env()) {
     )
   }
   m <- sweep(m, 2, norm$mean, "-")
-  m <- sweep(m, 2, safe_sd(norm$sd), "/")
+  m <- sweep(m, 2, nonzero_sd(norm$sd), "/")
   out <- array(m, dim = d)
   attr(out, "path") <- attr(px, "path")
   out
