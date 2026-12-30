@@ -5,7 +5,7 @@
 #' bands of spatial frequency (a radial power spectrum) or the magnitudes of the
 #' lowest spatial frequencies.
 #'
-#' \if{html}{\figure{step-image-fft.png}{options: alt='A strip of one photo, the original first, then its centered log power spectrum, and then the radial bands of frequency for bins 4 and 8, from the lowest frequencies in black to the highest in white.'}}
+#' \if{html}{\figure{step-image-fft.png}{options: alt='A strip of one photo, the original first, then its centered log power spectrum, and then the photo filtered to each of 4 radial bands of frequency, from the coarse shapes of band 1 to the fine edges of band 4.'}}
 #'
 #' This is an extraction step: the new columns are predictors, and pixels are
 #' decoded for the duration of the step and not stored.

@@ -124,13 +124,19 @@ figure_fft_spectrum <- function(img) {
   as_image(list(array(as.raw(round(m * 255)), dim = c(dim(m), 1L))))
 }
 
-figure_fft_bands <- function(size, bins) {
-  fy <- fft_frequencies(size)
-  radius <- sqrt(outer(fy^2, fy^2, "+")) / 0.5
+figure_fft_band_images <- function(img, bins) {
+  px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
+  gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px)) * 255
+  spectrum <- stats::fft(gray - mean(gray))
+  fy <- fft_frequencies(nrow(gray))
+  fx <- fft_frequencies(ncol(gray))
+  radius <- sqrt(outer(fy^2, fx^2, "+")) / 0.5
   band <- pmin(floor(radius * bins + 1e-9) + 1L, bins)
-  centered <- c((size %/% 2 + 1):size, 1:(size %/% 2))
-  m <- (band[centered, centered] - 1) / (bins - 1)
-  as_image(list(array(as.raw(round(m * 255)), dim = c(dim(m), 1L))))
+  lapply(seq_len(bins), \(b) {
+    x <- Re(stats::fft(spectrum * (band == b), inverse = TRUE)) / length(gray)
+    m <- pmin(pmax(0.5 + 0.5 * x / stats::quantile(abs(x), 0.99), 0), 1)
+    as_image(list(array(as.raw(round(m * 255)), dim = c(dim(m), 1L))))
+  })
 }
 
 # The bits of a hash drawn as a black and white grid, 1 as white, scaled up
@@ -148,11 +154,15 @@ figures <- list(
     photo <- figure_apply(\(rec) {
       step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
     })
-    bins <- c(4, 8)
-    after <- lapply(bins, \(b) figure_fft_bands(128, b))
+    bins <- 4
+    after <- figure_fft_band_images(photo, bins)
     list(
       images = vctrs::vec_c(photo, figure_fft_spectrum(photo), !!!after),
-      labels = c("original", "log power spectrum", paste0("bins = ", bins))
+      labels = c(
+        "original",
+        "log power spectrum",
+        paste0("band ", seq_len(bins), " of ", bins)
+      )
     )
   },
   "step-image-gabor" = function() {
