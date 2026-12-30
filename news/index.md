@@ -3,6 +3,29 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_gabor()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md),
+  an extraction step that filters images with a bank of Gabor filters
+  and summarizes the magnitude of each response by its mean and standard
+  deviation, chosen with `statistics`. The bank has `scales` center
+  frequencies from `min_frequency` to `max_frequency` and `orientations`
+  angles, designed as in Manjunath and Ma (1996) so that neighboring
+  filters meet at half their peak. The filtering is done in the
+  frequency domain in base R with
+  [`stats::fft()`](https://rdrr.io/r/stats/fft.html), and needs no extra
+  package. The columns, named
+  `<column>_gabor_s<scale>_o<orientation>_<statistic>`, do not depend on
+  the size of the images. Added
+  [`image_gabor_scales()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md),
+  [`image_gabor_orientations()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md)
+  and
+  [`image_gabor_max_frequency()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md),
+  `dials` parameters, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so the three can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#17](https://github.com/EmilHvitfeldt/imagerecipes/issues/17)).
+
+- Added
   [`step_image_glcm()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md),
   an extraction step that computes Haralick texture features from the
   gray-level co-occurrence matrix of images: the `contrast`,

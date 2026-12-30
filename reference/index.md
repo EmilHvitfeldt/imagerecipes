@@ -42,6 +42,10 @@
 
 - [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md)
   : Number of histogram bins
+- [`image_gabor_scales()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md)
+  [`image_gabor_orientations()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md)
+  [`image_gabor_max_frequency()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md)
+  : Gabor filter bank parameters
 - [`image_glcm_levels()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_glcm_params.md)
   [`image_glcm_distance()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_glcm_params.md)
   : Gray-level co-occurrence matrix parameters
@@ -59,6 +63,9 @@
 
 ## Steps
 
+- [`step_image_gabor()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md)
+  [`tidy(`*`<step_image_gabor>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md)
+  : Gabor filter bank features of images
 - [`step_image_glcm()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md)
   [`tidy(`*`<step_image_glcm>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md)
   : Gray-level co-occurrence matrix features of images
