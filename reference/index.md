@@ -42,6 +42,9 @@
 
 - [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md)
   : Number of histogram bins
+- [`image_fft_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_fft_params.md)
+  [`image_fft_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_fft_params.md)
+  : Fourier spectrum parameters
 - [`image_gabor_scales()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md)
   [`image_gabor_orientations()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md)
   [`image_gabor_max_frequency()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_gabor_params.md)
@@ -63,6 +66,9 @@
 
 ## Steps
 
+- [`step_image_fft()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md)
+  [`tidy(`*`<step_image_fft>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md)
+  : Fourier spectrum features of images
 - [`step_image_gabor()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md)
   [`tidy(`*`<step_image_gabor>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md)
   : Gabor filter bank features of images

@@ -3,6 +3,28 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_fft()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md),
+  an extraction step that computes features from the two-dimensional
+  Fourier transform of images. With `type = "radial"` the features are
+  the mean power in `bins` bands of spatial frequency, and with
+  `type = "coefficients"` they are the magnitudes of the lowest `size`
+  frequencies along each axis. The mean is removed first, and
+  `log = TRUE` applies [`log1p()`](https://rdrr.io/r/base/Log.html) to
+  the features. It is written in base R with
+  [`stats::fft()`](https://rdrr.io/r/stats/fft.html) and needs no extra
+  package, and the columns, named `<column>_fft_radial_<NN>` or
+  `<column>_fft_coef_<u>_<v>`, do not depend on the size of the images.
+  Added
+  [`image_fft_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_fft_params.md)
+  and
+  [`image_fft_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_fft_params.md),
+  `dials` parameters, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `bins` or `size` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#18](https://github.com/EmilHvitfeldt/imagerecipes/issues/18)).
+
+- Added
   [`step_image_gabor()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md),
   an extraction step that filters images with a bank of Gabor filters
   and summarizes the magnitude of each response by its mean and standard
