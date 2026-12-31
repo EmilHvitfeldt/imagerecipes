@@ -184,6 +184,7 @@ and Machine Intelligence, 18(8), 837-842.
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_fft]{step_image_fft()}},
 \code{\link[=step_image_glcm]{step_image_glcm()}},
 \code{\link[=step_image_hash]{step_image_hash()}},
 \code{\link[=step_image_histogram]{step_image_histogram()}},

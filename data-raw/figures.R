@@ -109,6 +109,36 @@ figure_gabor_responses <- function(img, scales, orientations, scale) {
   })
 }
 
+figure_fft_spectrum <- function(img) {
+  px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
+  gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px)) * 255
+  power <- Mod(stats::fft(gray - mean(gray)))^2 / length(gray)^2
+  h <- nrow(power)
+  w <- ncol(power)
+  power <- power[
+    c((h %/% 2 + 1):h, 1:(h %/% 2)),
+    c((w %/% 2 + 1):w, 1:(w %/% 2))
+  ]
+  m <- log1p(power)
+  m <- pmin(m / stats::quantile(m, 0.995), 1)
+  as_image(list(array(as.raw(round(m * 255)), dim = c(dim(m), 1L))))
+}
+
+figure_fft_band_images <- function(img, bins) {
+  px <- pixels_as_double(image_decode_one(vctrs::vec_data(img)[[1]]))
+  gray <- matrix(convert_channels(px, 1L, "white"), nrow(px), ncol(px)) * 255
+  spectrum <- stats::fft(gray - mean(gray))
+  fy <- fft_frequencies(nrow(gray))
+  fx <- fft_frequencies(ncol(gray))
+  radius <- sqrt(outer(fy^2, fx^2, "+")) / 0.5
+  band <- pmin(floor(radius * bins + 1e-9) + 1L, bins)
+  lapply(seq_len(bins), \(b) {
+    x <- Re(stats::fft(spectrum * (band == b), inverse = TRUE)) / length(gray)
+    m <- pmin(pmax(0.5 + 0.5 * x / stats::quantile(abs(x), 0.99), 0), 1)
+    as_image(list(array(as.raw(round(m * 255)), dim = c(dim(m), 1L))))
+  })
+}
+
 # The bits of a hash drawn as a black and white grid, 1 as white, scaled up
 # without smoothing.
 figure_hash_bits <- function(bits, size, scale = 16) {
@@ -120,6 +150,21 @@ figure_hash_bits <- function(bits, size, scale = 16) {
 # One entry for each step that has a figure. Each returns the images in the
 # strip, original first, and their labels.
 figures <- list(
+  "step-image-fft" = function() {
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    bins <- 4
+    after <- figure_fft_band_images(photo, bins)
+    list(
+      images = vctrs::vec_c(photo, figure_fft_spectrum(photo), !!!after),
+      labels = c(
+        "original",
+        "log power spectrum",
+        paste0("band ", seq_len(bins), " of ", bins)
+      )
+    )
+  },
   "step-image-gabor" = function() {
     photo <- figure_apply(\(rec) {
       step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
