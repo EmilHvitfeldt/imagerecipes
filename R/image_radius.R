@@ -1,7 +1,8 @@
 #' Filter radius
 #'
-#' The `radius` of [step_image_denoise()] and [step_image_sharpen()], the
-#' half-width of the filter window in pixels, for use with [tune::tune()].
+#' The `radius` of [step_image_denoise()] and [step_image_sharpen()], in pixels,
+#' for use with [tune::tune()]. It is the half-width of the filter window of the
+#' first, and the standard deviation of the blur of the second.
 #'
 #' @inheritParams dials::Laplace
 #' @param range A two-element vector holding the _defaults_ for the smallest and

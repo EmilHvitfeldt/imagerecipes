@@ -292,6 +292,23 @@ figures <- list(
       labels = c("noisy", paste0("method = \"", variants, "\""))
     )
   },
+  "step-image-sharpen" = function() {
+    amounts <- c(1, 2, 4)
+    after <- lapply(amounts, \(amount) {
+      figure_apply(\(rec) {
+        rec |>
+          step_image_resize(photo, width = 128, height = 128, fit = "crop") |>
+          step_image_sharpen(photo, amount = amount, radius = 1.5)
+      })
+    })
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    list(
+      images = vctrs::vec_c(photo, !!!after),
+      labels = c("original", paste0("amount = ", amounts))
+    )
+  },
   "step-image-grayscale" = function() {
     variants <- c("rec709", "rec601", "mean")
     after <- lapply(variants, \(weights) {
