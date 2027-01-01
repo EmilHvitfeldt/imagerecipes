@@ -188,6 +188,7 @@ Other image steps:
 \code{\link[=step_image_edges]{step_image_edges()}},
 \code{\link[=step_image_fft]{step_image_fft()}},
 \code{\link[=step_image_glcm]{step_image_glcm()}},
+\code{\link[=step_image_grayscale]{step_image_grayscale()}},
 \code{\link[=step_image_hash]{step_image_hash()}},
 \code{\link[=step_image_histogram]{step_image_histogram()}},
 \code{\link[=step_image_hog]{step_image_hog()}},

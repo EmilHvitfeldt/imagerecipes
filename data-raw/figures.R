@@ -236,6 +236,23 @@ figures <- list(
       labels = c("original", paste0("radius = ", radii))
     )
   },
+  "step-image-grayscale" = function() {
+    variants <- c("rec709", "rec601", "mean")
+    after <- lapply(variants, \(weights) {
+      figure_apply(\(rec) {
+        rec |>
+          step_image_resize(photo, width = 128, height = 128, fit = "crop") |>
+          step_image_grayscale(photo, weights = weights)
+      })
+    })
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    list(
+      images = vctrs::vec_c(photo, !!!after),
+      labels = c("original", paste0("weights = \"", variants, "\""))
+    )
+  },
   "step-image-resize" = function() {
     variants <- c("distort", "crop", "pad")
     after <- lapply(variants, \(fit) {

@@ -305,7 +305,7 @@ pad_pixels <- function(x, height, width, top, left, background) {
   channels <- dim(x)[3]
   fill <- as.numeric(grDevices::col2rgb(background)) / 255
   if (channels == 1L) {
-    fill <- sum(fill * c(0.2126, 0.7152, 0.0722))
+    fill <- sum(fill * luma_weights("rec709"))
   }
   out <- array(
     rep(fill, each = height * width),

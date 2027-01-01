@@ -390,7 +390,7 @@ convert_channels <- function(px, target, background) {
   if (target == 3L) {
     return(array(rep(px, 3L), dim = c(d[1:2], 3L)))
   }
-  weights <- c(0.2126, 0.7152, 0.0722)
+  weights <- luma_weights("rec709")
   gray <- px[,, 1] * weights[1] + px[,, 2] * weights[2] + px[,, 3] * weights[3]
   array(gray, dim = c(d[1:2], 1L))
 }
@@ -400,7 +400,7 @@ composite_alpha <- function(px, background) {
   k <- d[3] - 1L
   alpha <- px[,, d[3]]
   bg <- grDevices::col2rgb(background)[, 1] / 255
-  bg <- if (k == 1L) sum(bg * c(0.2126, 0.7152, 0.0722)) else bg
+  bg <- if (k == 1L) sum(bg * luma_weights("rec709")) else bg
   out <- array(0, dim = c(d[1:2], k))
   for (j in seq_len(k)) {
     out[,, j] <- px[,, j] * alpha + bg[[j]] * (1 - alpha)

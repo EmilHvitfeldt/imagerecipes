@@ -4,6 +4,9 @@ template:
   bootstrap: 5
   package: tidytemplate
 
+development:
+  mode: auto
+
 reference:
   - title: Selectors
     contents:
@@ -34,6 +37,27 @@ reference:
       - image_hog_params
       - image_lbp_params
       - image_size
-  - title: Steps
+  - title: Reading images
     contents:
-      - starts_with("step_image_")
+      - step_image_read
+      - step_image_metadata
+  - title: Transforming images
+    contents:
+      - step_image_resize
+      - step_image_grayscale
+      - step_image_edge_map
+      - step_image_normalize
+  - title: Intensity and quality features
+    contents:
+      - step_image_histogram
+      - step_image_quality
+      - step_image_summary
+  - title: Texture and shape features
+    contents:
+      - step_image_edges
+      - step_image_fft
+      - step_image_gabor
+      - step_image_glcm
+      - step_image_hash
+      - step_image_hog
+      - step_image_lbp
