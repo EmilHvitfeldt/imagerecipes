@@ -236,6 +236,37 @@ figures <- list(
       labels = c("original", paste0("radius = ", radii))
     )
   },
+  "step-image-contrast" = function() {
+    variants <- list(
+      list(method = "equalize", label = "method = \"equalize\""),
+      list(method = "clahe", label = "method = \"clahe\""),
+      list(method = "gamma", gamma = 0.5, label = "gamma = 0.5")
+    )
+    after <- lapply(variants, \(v) {
+      figure_apply(\(rec) {
+        rec <- step_image_resize(
+          rec,
+          photo,
+          width = 128,
+          height = 128,
+          fit = "crop"
+        )
+        step_image_contrast(
+          rec,
+          photo,
+          method = v$method,
+          gamma = if (is.null(v$gamma)) 1 else v$gamma
+        )
+      })
+    })
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    list(
+      images = vctrs::vec_c(photo, !!!after),
+      labels = c("original", vapply(variants, \(v) v$label, character(1)))
+    )
+  },
   "step-image-grayscale" = function() {
     variants <- c("rec709", "rec601", "mean")
     after <- lapply(variants, \(weights) {
