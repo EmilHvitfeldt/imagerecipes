@@ -95,6 +95,7 @@ contrast_one <- function(px, method, gamma, clip_limit, tiles, background) {
 
 check_positive_number <- function(
   x,
+  allow_null = FALSE,
   arg = rlang::caller_arg(x),
   call = rlang::caller_env()
 ) {
@@ -102,10 +103,11 @@ check_positive_number <- function(
     x,
     min = 0,
     allow_infinite = FALSE,
+    allow_null = allow_null,
     arg = arg,
     call = call
   )
-  if (x == 0) {
+  if (!is.null(x) && x == 0) {
     cli::cli_abort("{.arg {arg}} must be greater than 0.", call = call)
   }
   invisible(x)

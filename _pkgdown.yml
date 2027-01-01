@@ -30,6 +30,7 @@ reference:
     contents:
       - image_bins
       - image_contrast_method
+      - image_denoise_method
       - image_edge_threshold
       - image_fft_params
       - image_gabor_params
@@ -37,6 +38,7 @@ reference:
       - image_hash_size
       - image_hog_params
       - image_lbp_params
+      - image_radius
       - image_size
   - title: Reading images
     contents:
@@ -47,6 +49,7 @@ reference:
       - step_image_resize
       - step_image_grayscale
       - step_image_contrast
+      - step_image_denoise
       - step_image_edge_map
       - step_image_normalize
   - title: Intensity and quality features
