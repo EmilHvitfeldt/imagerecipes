@@ -105,3 +105,9 @@ required_pkgs.step_image_edges <- function(x, ...) {
 required_pkgs.step_image_edge_map <- function(x, ...) {
   c("imagerecipes", "magick")
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_grayscale <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
