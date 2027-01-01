@@ -93,3 +93,15 @@ required_pkgs.step_image_fft <- function(x, ...) {
 required_pkgs.step_image_gabor <- function(x, ...) {
   c("imagerecipes", "magick")
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_edges <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_edge_map <- function(x, ...) {
+  c("imagerecipes", "magick")
+}

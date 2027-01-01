@@ -151,6 +151,8 @@ prep(rec) |>
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_edge_map]{step_image_edge_map()}},
+\code{\link[=step_image_edges]{step_image_edges()}},
 \code{\link[=step_image_fft]{step_image_fft()}},
 \code{\link[=step_image_gabor]{step_image_gabor()}},
 \code{\link[=step_image_hash]{step_image_hash()}},
