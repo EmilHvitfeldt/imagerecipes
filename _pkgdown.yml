@@ -26,6 +26,7 @@ reference:
   - title: Tuning parameters
     contents:
       - image_bins
+      - image_edge_threshold
       - image_fft_params
       - image_gabor_params
       - image_glcm_params

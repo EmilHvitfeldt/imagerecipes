@@ -184,6 +184,8 @@ and Machine Intelligence, 18(8), 837-842.
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_edge_map]{step_image_edge_map()}},
+\code{\link[=step_image_edges]{step_image_edges()}},
 \code{\link[=step_image_fft]{step_image_fft()}},
 \code{\link[=step_image_glcm]{step_image_glcm()}},
 \code{\link[=step_image_hash]{step_image_hash()}},
