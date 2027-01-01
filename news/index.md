@@ -3,6 +3,35 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_edge_map()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md),
+  a transform step that replaces images with their edge map, one 8-bit
+  gray channel of the same size. With `method = "sobel"` the map is the
+  gradient magnitude of the Sobel operator, and with `method = "canny"`
+  it is the thin white lines of the Canny detector (ImageMagick) for the
+  high `threshold`, with a low threshold of 0.4 times it. Added
+  [`image_edge_threshold()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_edge_threshold.md),
+  a `dials` parameter, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `threshold` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#19](https://github.com/EmilHvitfeldt/imagerecipes/issues/19)).
+
+- Added
+  [`step_image_edges()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.md),
+  an extraction step that summarizes the Sobel gradient magnitude of
+  images, scaled to the range 0 to 1, with the `mean`, `sd`, `max`,
+  `median` and 90th percentile `q90`, and the `density` of edges, the
+  proportion of pixels from `threshold` with `method = "sobel"` or on a
+  Canny edge with `method = "canny"`. The columns are named
+  `<column>_edges_<statistic>`, chosen with `statistics`, and do not
+  depend on the size of the images. It uses
+  [`image_edge_threshold()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_edge_threshold.md)
+  and a [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `threshold` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#19](https://github.com/EmilHvitfeldt/imagerecipes/issues/19)).
+
+- Added
   [`step_image_fft()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md),
   an extraction step that computes features from the two-dimensional
   Fourier transform of images. With `type = "radial"` the features are

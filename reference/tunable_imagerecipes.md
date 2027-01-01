@@ -8,6 +8,12 @@ characteristics.
 ## Usage
 
 ``` r
+# S3 method for class 'step_image_edge_map'
+tunable(x, ...)
+
+# S3 method for class 'step_image_edges'
+tunable(x, ...)
+
 # S3 method for class 'step_image_fft'
 tunable(x, ...)
 

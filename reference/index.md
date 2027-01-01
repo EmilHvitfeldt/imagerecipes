@@ -42,6 +42,8 @@
 
 - [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md)
   : Number of histogram bins
+- [`image_edge_threshold()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_edge_threshold.md)
+  : Edge threshold parameter
 - [`image_fft_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_fft_params.md)
   [`image_fft_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_fft_params.md)
   : Fourier spectrum parameters
@@ -66,6 +68,12 @@
 
 ## Steps
 
+- [`step_image_edge_map()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md)
+  [`tidy(`*`<step_image_edge_map>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md)
+  : Edge maps of images
+- [`step_image_edges()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.md)
+  [`tidy(`*`<step_image_edges>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.md)
+  : Edge and gradient features of images
 - [`step_image_fft()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md)
   [`tidy(`*`<step_image_fft>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md)
   : Fourier spectrum features of images

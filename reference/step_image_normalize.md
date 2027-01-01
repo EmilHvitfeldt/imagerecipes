@@ -152,6 +152,8 @@ can't be combined.
 ## See also
 
 Other image steps:
+[`step_image_edge_map()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md),
+[`step_image_edges()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.md),
 [`step_image_fft()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md),
 [`step_image_gabor()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md),
 [`step_image_glcm()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md),
@@ -181,9 +183,9 @@ tidy(prepped, number = 2)
 #> # A tibble: 3 × 6
 #>   terms method  channel  mean    sd id                   
 #>   <chr> <chr>   <chr>   <dbl> <dbl> <chr>                
-#> 1 path  channel r       0.347 0.195 image_normalize_2zbiP
-#> 2 path  channel g       0.386 0.134 image_normalize_2zbiP
-#> 3 path  channel b       0.406 0.115 image_normalize_2zbiP
+#> 1 path  channel r       0.347 0.195 image_normalize_hL68a
+#> 2 path  channel g       0.386 0.134 image_normalize_hL68a
+#> 3 path  channel b       0.406 0.115 image_normalize_hL68a
 bake(prepped, new_data = NULL)$path
 #> <image[50]>
 #> norm: mean = (0.347, 0.386, 0.406), sd = (0.195, 0.134, 0.115)

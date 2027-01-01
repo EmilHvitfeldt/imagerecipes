@@ -185,6 +185,8 @@ combined.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other image steps:
+<code><a href="step_image_edge_map.html">step_image_edge_map()</a></code>,
+<code><a href="step_image_edges.html">step_image_edges()</a></code>,
 <code><a href="step_image_fft.html">step_image_fft()</a></code>,
 <code><a href="step_image_gabor.html">step_image_gabor()</a></code>,
 <code><a href="step_image_glcm.html">step_image_glcm()</a></code>,
@@ -214,9 +216,9 @@ combined.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   terms method  channel  mean    sd id                   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> path  channel r       0.347 0.195 image_normalize_2zbiP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> path  channel g       0.386 0.134 image_normalize_2zbiP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> path  channel b       0.406 0.115 image_normalize_2zbiP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> path  channel r       0.347 0.195 image_normalize_hL68a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> path  channel g       0.386 0.134 image_normalize_hL68a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> path  channel b       0.406 0.115 image_normalize_hL68a</span>
 <span class="r-in"><span><span class="fu"><a href="https://recipes.tidymodels.org/reference/bake.html" class="external-link">bake</a></span><span class="op">(</span><span class="va">prepped</span>, new_data <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">$</span><span class="va">path</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;image[50]&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> norm: mean = (0.347, 0.386, 0.406), sd = (0.195, 0.134, 0.115)</span>

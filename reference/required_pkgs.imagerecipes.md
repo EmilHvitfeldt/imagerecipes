@@ -44,6 +44,12 @@ required_pkgs(x, ...)
 
 # S3 method for class 'step_image_gabor'
 required_pkgs(x, ...)
+
+# S3 method for class 'step_image_edges'
+required_pkgs(x, ...)
+
+# S3 method for class 'step_image_edge_map'
+required_pkgs(x, ...)
 ```
 
 ## Arguments

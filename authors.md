@@ -14,14 +14,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/EmilHvitfeldt/imagerecipes/blob/main/DESCRIPTION)
 
-Hvitfeldt E (2026). *imagerecipes: Image Preprocessing Steps for the
+Hvitfeldt E (2027). *imagerecipes: Image Preprocessing Steps for the
 'recipes' Package*. R package version 0.0.0.9000,
 <https://github.com/EmilHvitfeldt/imagerecipes>.
 
     @Manual{,
       title = {imagerecipes: Image Preprocessing Steps for the 'recipes' Package},
       author = {Emil Hvitfeldt},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.0.0.9000},
       url = {https://github.com/EmilHvitfeldt/imagerecipes},
     }

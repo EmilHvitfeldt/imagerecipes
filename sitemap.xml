@@ -12,6 +12,7 @@
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_edge_threshold.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_data.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_fashion.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_leaves.html</loc></url>
@@ -29,6 +30,8 @@
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/imagerecipes-package.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/index.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/required_pkgs.imagerecipes.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.html</loc></url>
