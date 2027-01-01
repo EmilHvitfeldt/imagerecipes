@@ -150,6 +150,30 @@ figure_hash_bits <- function(bits, size, scale = 16) {
 # One entry for each step that has a figure. Each returns the images in the
 # strip, original first, and their labels.
 figures <- list(
+  "step-image-edge-map" = function() {
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    edge_map <- \(method, threshold) {
+      dat <- tibble::tibble(photo = photo)
+      rec <- recipes::recipe(~photo, data = dat) |>
+        step_image_edge_map(photo, method = method, threshold = threshold)
+      recipes::bake(recipes::prep(rec), new_data = NULL)$photo
+    }
+    thresholds <- c(0.05, 0.15)
+    list(
+      images = vctrs::vec_c(
+        photo,
+        edge_map("sobel", 0.1),
+        !!!lapply(thresholds, \(t) edge_map("canny", t))
+      ),
+      labels = c(
+        "original",
+        "method = \"sobel\"",
+        paste0("canny, threshold = ", thresholds)
+      )
+    )
+  },
   "step-image-fft" = function() {
     photo <- figure_apply(\(rec) {
       step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
@@ -238,6 +262,7 @@ figures <- list(
 no_figure <- c(
   "step-image-read" = "Makes references to files, there are no pixels to show.",
   "step-image-normalize" = "Records the constants and applies them when a step uses the pixels, so the image is drawn as it was.",
+  "step-image-edges" = "Extraction step, the result is numeric columns. See step-image-edge-map for the edges drawn.",
   "step-image-glcm" = "Extraction step, the result is numeric columns.",
   "step-image-histogram" = "Extraction step, the result is numeric columns.",
   "step-image-metadata" = "Extraction step, the result is columns of file and EXIF values.",
