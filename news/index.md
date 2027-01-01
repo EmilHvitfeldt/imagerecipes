@@ -97,6 +97,16 @@
   ([\#17](https://github.com/EmilHvitfeldt/imagerecipes/issues/17)).
 
 - Added
+  [`step_image_grayscale()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_grayscale.md),
+  a transform step that converts color images to one gray channel, with
+  the luma `weights` `"rec709"` (the default), `"rec601"`, `"rec2020"`
+  or `"mean"`, or three numbers for the red, green and blue channels.
+  The weights are applied to the stored values, images that are already
+  gray are not changed, alpha is composited onto `background`, and the
+  depth is kept. Later steps learn a grayscale image contract
+  ([\#20](https://github.com/EmilHvitfeldt/imagerecipes/issues/20)).
+
+- Added
   [`step_image_hash()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md),
   an extraction step that computes the perceptual hash of images, the
   `"difference"`, `"average"`, `"perceptual"` (DCT) or `"wavelet"`

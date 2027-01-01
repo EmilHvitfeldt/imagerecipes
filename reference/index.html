@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">imagerecipes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -210,7 +210,7 @@
         </dt>
         <dd>Image size</dd>
       </dl></div><div class="section level2">
-      <h2 id="steps">Steps<a class="anchor" aria-label="anchor" href="#steps"></a></h2>
+      <h2 id="reading-images">Reading images<a class="anchor" aria-label="anchor" href="#reading-images"></a></h2>
 
 
 
@@ -221,12 +221,95 @@
 
       <dl><dt>
 
+          <code><a href="step_image_read.html">step_image_read()</a></code> <code><a href="step_image_read.html">tidy(<i>&lt;step_image_read&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Read images from file paths</dd>
+
+        <dt>
+
+          <code><a href="step_image_metadata.html">step_image_metadata()</a></code> <code><a href="step_image_metadata.html">tidy(<i>&lt;step_image_metadata&gt;</i>)</a></code>
+
+        </dt>
+        <dd>File and EXIF metadata of images</dd>
+      </dl></div><div class="section level2">
+      <h2 id="transforming-images">Transforming images<a class="anchor" aria-label="anchor" href="#transforming-images"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="step_image_resize.html">step_image_resize()</a></code> <code><a href="step_image_resize.html">tidy(<i>&lt;step_image_resize&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Resize images</dd>
+
+        <dt>
+
+          <code><a href="step_image_grayscale.html">step_image_grayscale()</a></code> <code><a href="step_image_grayscale.html">tidy(<i>&lt;step_image_grayscale&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Convert images to grayscale</dd>
+
+        <dt>
+
           <code><a href="step_image_edge_map.html">step_image_edge_map()</a></code> <code><a href="step_image_edge_map.html">tidy(<i>&lt;step_image_edge_map&gt;</i>)</a></code>
 
         </dt>
         <dd>Edge maps of images</dd>
 
         <dt>
+
+          <code><a href="step_image_normalize.html">step_image_normalize()</a></code> <code><a href="step_image_normalize.html">tidy(<i>&lt;step_image_normalize&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Normalize images by channel</dd>
+      </dl></div><div class="section level2">
+      <h2 id="intensity-and-quality-features">Intensity and quality features<a class="anchor" aria-label="anchor" href="#intensity-and-quality-features"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="step_image_histogram.html">step_image_histogram()</a></code> <code><a href="step_image_histogram.html">tidy(<i>&lt;step_image_histogram&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Color histograms of image channels</dd>
+
+        <dt>
+
+          <code><a href="step_image_quality.html">step_image_quality()</a></code> <code><a href="step_image_quality.html">tidy(<i>&lt;step_image_quality&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Quality measures of images</dd>
+
+        <dt>
+
+          <code><a href="step_image_summary.html">step_image_summary()</a></code> <code><a href="step_image_summary.html">tidy(<i>&lt;step_image_summary&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Summary statistics of image channels</dd>
+      </dl></div><div class="section level2">
+      <h2 id="texture-and-shape-features">Texture and shape features<a class="anchor" aria-label="anchor" href="#texture-and-shape-features"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="step_image_edges.html">step_image_edges()</a></code> <code><a href="step_image_edges.html">tidy(<i>&lt;step_image_edges&gt;</i>)</a></code>
 
@@ -263,13 +346,6 @@
 
         <dt>
 
-          <code><a href="step_image_histogram.html">step_image_histogram()</a></code> <code><a href="step_image_histogram.html">tidy(<i>&lt;step_image_histogram&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Color histograms of image channels</dd>
-
-        <dt>
-
           <code><a href="step_image_hog.html">step_image_hog()</a></code> <code><a href="step_image_hog.html">tidy(<i>&lt;step_image_hog&gt;</i>)</a></code>
 
         </dt>
@@ -281,48 +357,6 @@
 
         </dt>
         <dd>Local binary pattern histogram of images</dd>
-
-        <dt>
-
-          <code><a href="step_image_metadata.html">step_image_metadata()</a></code> <code><a href="step_image_metadata.html">tidy(<i>&lt;step_image_metadata&gt;</i>)</a></code>
-
-        </dt>
-        <dd>File and EXIF metadata of images</dd>
-
-        <dt>
-
-          <code><a href="step_image_normalize.html">step_image_normalize()</a></code> <code><a href="step_image_normalize.html">tidy(<i>&lt;step_image_normalize&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Normalize images by channel</dd>
-
-        <dt>
-
-          <code><a href="step_image_quality.html">step_image_quality()</a></code> <code><a href="step_image_quality.html">tidy(<i>&lt;step_image_quality&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Quality measures of images</dd>
-
-        <dt>
-
-          <code><a href="step_image_read.html">step_image_read()</a></code> <code><a href="step_image_read.html">tidy(<i>&lt;step_image_read&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Read images from file paths</dd>
-
-        <dt>
-
-          <code><a href="step_image_resize.html">step_image_resize()</a></code> <code><a href="step_image_resize.html">tidy(<i>&lt;step_image_resize&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Resize images</dd>
-
-        <dt>
-
-          <code><a href="step_image_summary.html">step_image_summary()</a></code> <code><a href="step_image_summary.html">tidy(<i>&lt;step_image_summary&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Summary statistics of image channels</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

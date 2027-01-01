@@ -169,11 +169,44 @@ By contributing to this project, you agree to abide by its terms.
 - [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md)
   : Image size
 
-## Steps
+## Reading images
 
+- [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
+  [`tidy(`*`<step_image_read>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
+  : Read images from file paths
+- [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
+  [`tidy(`*`<step_image_metadata>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
+  : File and EXIF metadata of images
+
+## Transforming images
+
+- [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md)
+  [`tidy(`*`<step_image_resize>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md)
+  : Resize images
+- [`step_image_grayscale()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_grayscale.md)
+  [`tidy(`*`<step_image_grayscale>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_grayscale.md)
+  : Convert images to grayscale
 - [`step_image_edge_map()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md)
   [`tidy(`*`<step_image_edge_map>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md)
   : Edge maps of images
+- [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
+  [`tidy(`*`<step_image_normalize>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
+  : Normalize images by channel
+
+## Intensity and quality features
+
+- [`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
+  [`tidy(`*`<step_image_histogram>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
+  : Color histograms of image channels
+- [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md)
+  [`tidy(`*`<step_image_quality>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md)
+  : Quality measures of images
+- [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
+  [`tidy(`*`<step_image_summary>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
+  : Summary statistics of image channels
+
+## Texture and shape features
+
 - [`step_image_edges()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.md)
   [`tidy(`*`<step_image_edges>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.md)
   : Edge and gradient features of images
@@ -189,31 +222,10 @@ By contributing to this project, you agree to abide by its terms.
 - [`step_image_hash()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md)
   [`tidy(`*`<step_image_hash>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md)
   : Perceptual hashes of images
-- [`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
-  [`tidy(`*`<step_image_histogram>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md)
-  : Color histograms of image channels
 - [`step_image_hog()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md)
   [`tidy(`*`<step_image_hog>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md)
   : Histogram of oriented gradients of images
 - [`step_image_lbp()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_lbp.md)
   [`tidy(`*`<step_image_lbp>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_lbp.md)
   : Local binary pattern histogram of images
-- [`step_image_metadata()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
-  [`tidy(`*`<step_image_metadata>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_metadata.md)
-  : File and EXIF metadata of images
-- [`step_image_normalize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
-  [`tidy(`*`<step_image_normalize>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_normalize.md)
-  : Normalize images by channel
-- [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md)
-  [`tidy(`*`<step_image_quality>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md)
-  : Quality measures of images
-- [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
-  [`tidy(`*`<step_image_read>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md)
-  : Read images from file paths
-- [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md)
-  [`tidy(`*`<step_image_resize>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md)
-  : Resize images
-- [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
-  [`tidy(`*`<step_image_summary>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
-  : Summary statistics of image channels
 

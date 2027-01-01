@@ -157,6 +157,7 @@ Other image steps:
 [`step_image_fft()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md),
 [`step_image_gabor()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_gabor.md),
 [`step_image_glcm()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_glcm.md),
+[`step_image_grayscale()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_grayscale.md),
 [`step_image_hash()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hash.md),
 [`step_image_histogram()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_histogram.md),
 [`step_image_hog()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_hog.md),
@@ -183,9 +184,9 @@ tidy(prepped, number = 2)
 #> # A tibble: 3 × 6
 #>   terms method  channel  mean    sd id                   
 #>   <chr> <chr>   <chr>   <dbl> <dbl> <chr>                
-#> 1 path  channel r       0.347 0.195 image_normalize_hL68a
-#> 2 path  channel g       0.386 0.134 image_normalize_hL68a
-#> 3 path  channel b       0.406 0.115 image_normalize_hL68a
+#> 1 path  channel r       0.347 0.195 image_normalize_ufP8g
+#> 2 path  channel g       0.386 0.134 image_normalize_ufP8g
+#> 3 path  channel b       0.406 0.115 image_normalize_ufP8g
 bake(prepped, new_data = NULL)$path
 #> <image[50]>
 #> norm: mean = (0.347, 0.386, 0.406), sd = (0.195, 0.134, 0.115)
