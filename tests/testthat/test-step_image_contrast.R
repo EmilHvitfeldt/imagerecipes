@@ -196,6 +196,14 @@ test_that("tunable() lists method", {
   expect_identical(res$component_id, "c")
 })
 
+test_that("method can be a tune() placeholder", {
+  dat <- tibble::tibble(img = as_image(list(low_contrast(3))), y = 1L)
+  rec <- recipe(y ~ img, data = dat) |>
+    step_image_contrast(img, method = hardhat::tune())
+
+  expect_identical(rec$steps[[1]]$method, quote(tune()))
+})
+
 test_that("image_contrast_method() is a qualitative parameter", {
   skip_if_not_installed("dials")
 

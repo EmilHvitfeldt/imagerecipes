@@ -201,6 +201,14 @@ test_that("tunable() lists method and radius", {
   expect_identical(res$component_id, c("d", "d"))
 })
 
+test_that("method can be a tune() placeholder", {
+  dat <- tibble::tibble(img = as_image(list(noisy_flat(3))), y = 1L)
+  rec <- recipe(y ~ img, data = dat) |>
+    step_image_denoise(img, method = hardhat::tune())
+
+  expect_identical(rec$steps[[1]]$method, quote(tune()))
+})
+
 test_that("the tuning parameters are dials parameters", {
   skip_if_not_installed("dials")
 

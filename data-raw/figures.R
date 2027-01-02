@@ -344,6 +344,53 @@ figures <- list(
       images = vctrs::vec_c(image_ref(figure_photo()), !!!after),
       labels = c("original", paste0("fit = \"", variants, "\""))
     )
+  },
+  "step-image-threshold" = function() {
+    variants <- list(
+      list(method = "fixed", label = "method = \"fixed\""),
+      list(method = "otsu", label = "method = \"otsu\""),
+      list(
+        method = "adaptive_gaussian",
+        label = "method = \"adaptive_gaussian\""
+      )
+    )
+    after <- lapply(variants, \(v) {
+      figure_apply(\(rec) {
+        rec |>
+          step_image_resize(photo, width = 128, height = 128, fit = "crop") |>
+          step_image_threshold(photo, method = v$method, block_size = 21)
+      })
+    })
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    list(
+      images = vctrs::vec_c(photo, !!!after),
+      labels = c("original", vapply(variants, \(v) v$label, character(1)))
+    )
+  },
+  "step-image-morphology" = function() {
+    operations <- c("erode", "dilate", "open", "close")
+    binary <- function(rec) {
+      rec |>
+        step_image_resize(photo, width = 128, height = 128, fit = "crop") |>
+        step_image_threshold(photo, method = "otsu")
+    }
+    after <- lapply(operations, \(operation) {
+      figure_apply(\(rec) {
+        binary(rec) |>
+          step_image_morphology(
+            photo,
+            operation = operation,
+            shape = "disk",
+            radius = 2
+          )
+      })
+    })
+    list(
+      images = vctrs::vec_c(figure_apply(binary), !!!after),
+      labels = c("thresholded", paste0("operation = \"", operations, "\""))
+    )
   }
 )
 

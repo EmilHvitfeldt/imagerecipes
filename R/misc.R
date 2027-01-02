@@ -40,3 +40,23 @@ bake_new_columns <- function(
   new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
   recipes::remove_original_cols(new_data, object, object$columns)
 }
+
+tidy_whole <- function(x) {
+  if (is.numeric(x)) as.integer(x) else x
+}
+
+is_tune_call <- function(x) {
+  is.call(x) && identical(x[[1]], quote(tune))
+}
+
+arg_match_tunable <- function(
+  arg,
+  values,
+  arg_nm = rlang::caller_arg(arg),
+  call = rlang::caller_env()
+) {
+  if (is_tune_call(arg)) {
+    return(arg)
+  }
+  rlang::arg_match(arg, values, error_arg = arg_nm, error_call = call)
+}

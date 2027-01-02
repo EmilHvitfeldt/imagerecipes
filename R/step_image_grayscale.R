@@ -184,15 +184,27 @@ bake.step_image_grayscale <- function(object, new_data, ...) {
   new_data
 }
 
-check_norm_channels <- function(norm, column, call = rlang::caller_env()) {
-  if (is.null(norm) || isTRUE(norm$per_image) || length(norm$mean) == 1L) {
+check_norm_channels <- function(
+  norm,
+  column,
+  channels = 1L,
+  action = "convert {.field {column}} to grayscale",
+  step = "step_image_grayscale",
+  call = rlang::caller_env()
+) {
+  if (
+    is.null(norm) ||
+      isTRUE(norm$per_image) ||
+      length(norm$mean) == channels
+  ) {
     return(invisible(NULL))
   }
+  what <- cli::format_inline(action)
   cli::cli_abort(
     c(
-      "Can't convert {.field {column}} to grayscale.",
+      "Can't {what}.",
       x = "It is normalized with constants for {length(norm$mean)} channels.",
-      i = "Put {.fn step_image_normalize} after {.fn step_image_grayscale}."
+      i = "Put {.fn step_image_normalize} after {.fn {step}}."
     ),
     class = "imagerecipes_norm_channels",
     call = call

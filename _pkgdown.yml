@@ -38,8 +38,11 @@ reference:
       - image_hash_size
       - image_hog_params
       - image_lbp_params
+      - image_morphology_operation
       - image_radius
       - image_size
+      - image_threshold_level
+      - image_threshold_method
   - title: Reading images
     contents:
       - step_image_read
@@ -52,6 +55,8 @@ reference:
       - step_image_denoise
       - step_image_sharpen
       - step_image_edge_map
+      - step_image_threshold
+      - step_image_morphology
       - step_image_normalize
   - title: Intensity and quality features
     contents:
