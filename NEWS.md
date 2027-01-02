@@ -26,9 +26,13 @@
 
 * Added `step_image_lbp()`, an extraction step that computes the histogram of the local binary patterns of images, a texture descriptor, with `points` neighbors on a circle of `radius` pixels and the bins chosen with `method` (`"uniform"`, `"riu2"` or `"default"`). It is written in base R and needs no extra package. The number of columns, named `<column>_lbp_<NN>`, depends on `points` and `method` and not on the size of the images. Added `image_lbp_points()` and `image_lbp_radius()`, `dials` parameters, and a `tunable()` method so both can be tuned with `tune::tune()` (#17).
 
+* Added `step_image_morphology()`, a transform step that erodes, dilates, opens or closes images with `operation`, using a `"square"`, `"cross"` or `"disk"` structuring element of `radius` pixels and `iterations`. It works on black and white, gray and color images, keeps the depth, and composites alpha onto `background`. Added `image_morphology_operation()`, a `dials` parameter, and a `tunable()` method so `operation` and `radius` can be tuned with `tune::tune()` (#23).
+
 * Added `step_image_quality()`, an extraction step that measures the blur (variance of the Laplacian), brightness, contrast, estimated noise, colorfulness, entropy and saturation of images, chosen with `measures`. The columns work as features, or as the input to `recipes::step_filter()` to find unusable images (#13).
 
 * Added `step_image_metadata()`, an extraction step for file and EXIF metadata: the width, height, aspect ratio, file size, format, bit depth, camera, ISO, exposure, aperture, focal length and timestamp, chosen with `fields`. It reads the original file through the path of the image, so it works after any other step. The latitude and longitude are only extracted with `gps = TRUE`. The EXIF fields are read with magick (#12).
+
+* Added `step_image_threshold()`, a transform step that turns images into black and white 8-bit gray images (0 or 255) with `method = "otsu"` (the default, found for each image), `"fixed"` (`level`), `"adaptive_mean"` or `"adaptive_gaussian"` (the mean of a window of `block_size` pixels minus `offset`), with `invert` to swap the colors. Color images are converted to gray first and alpha is composited onto `background`. Added `image_threshold_method()` and `image_threshold_level()`, `dials` parameters, and a `tunable()` method so `method` and `level` can be tuned with `tune::tune()` (#23).
 
 * Added `image_size()`, a `dials` parameter for the target size of `step_image_resize()`, and a `tunable()` method so `width` and `height` can be tuned with `tune::tune()` (#11).
 
