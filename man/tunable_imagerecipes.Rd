@@ -3,7 +3,7 @@
 %   R/step_image_denoise.R, R/step_image_edge_map.R, R/step_image_edges.R,
 %   R/step_image_fft.R, R/step_image_gabor.R, R/step_image_glcm.R,
 %   R/step_image_hash.R, R/step_image_histogram.R, R/step_image_hog.R,
-%   R/step_image_lbp.R, R/step_image_resize.R
+%   R/step_image_lbp.R, R/step_image_resize.R, R/step_image_sharpen.R
 \name{tunable_imagerecipes}
 \alias{tunable_imagerecipes}
 \alias{tunable.step_image_contrast}
@@ -18,6 +18,7 @@
 \alias{tunable.step_image_hog}
 \alias{tunable.step_image_lbp}
 \alias{tunable.step_image_resize}
+\alias{tunable.step_image_sharpen}
 \title{tunable methods for imagerecipes}
 \usage{
 \method{tunable}{step_image_contrast}(x, ...)
@@ -43,6 +44,8 @@
 \method{tunable}{step_image_lbp}(x, ...)
 
 \method{tunable}{step_image_resize}(x, ...)
+
+\method{tunable}{step_image_sharpen}(x, ...)
 }
 \arguments{
 \item{x}{A recipe step object}

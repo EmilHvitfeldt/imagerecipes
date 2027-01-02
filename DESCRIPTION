@@ -77,6 +77,7 @@ Collate:
     'norm-presets.R'
     'required_pkgs.R'
     'selections.R'
+    'sharpen.R'
     'tunable.R'
     'step_image_contrast.R'
     'step_image_denoise.R'
@@ -95,4 +96,5 @@ Collate:
     'step_image_quality.R'
     'step_image_read.R'
     'step_image_resize.R'
+    'step_image_sharpen.R'
     'step_image_summary.R'

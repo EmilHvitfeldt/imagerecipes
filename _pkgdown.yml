@@ -50,6 +50,7 @@ reference:
       - step_image_grayscale
       - step_image_contrast
       - step_image_denoise
+      - step_image_sharpen
       - step_image_edge_map
       - step_image_normalize
   - title: Intensity and quality features

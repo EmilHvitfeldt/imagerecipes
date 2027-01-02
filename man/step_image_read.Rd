@@ -127,6 +127,7 @@ Other image steps:
 \code{\link[=step_image_normalize]{step_image_normalize()}},
 \code{\link[=step_image_quality]{step_image_quality()}},
 \code{\link[=step_image_resize]{step_image_resize()}},
+\code{\link[=step_image_sharpen]{step_image_sharpen()}},
 \code{\link[=step_image_summary]{step_image_summary()}}
 }
 \concept{image steps}

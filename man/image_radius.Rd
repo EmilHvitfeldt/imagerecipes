@@ -19,12 +19,13 @@ transformation, \code{NULL}.}
 A dials quantitative parameter object.
 }
 \description{
-The \code{radius} of \code{\link[=step_image_denoise]{step_image_denoise()}}, the half-width of the filter window in
-pixels, for use with \code{\link[tune:tune]{tune::tune()}}.
+The \code{radius} of \code{\link[=step_image_denoise]{step_image_denoise()}} and \code{\link[=step_image_sharpen]{step_image_sharpen()}}, in pixels,
+for use with \code{\link[tune:tune]{tune::tune()}}. It is the half-width of the filter window of the
+first, and the standard deviation of the blur of the second.
 }
 \examples{
 image_radius()
 }
 \seealso{
-\code{\link[=step_image_denoise]{step_image_denoise()}}
+\code{\link[=step_image_denoise]{step_image_denoise()}}, \code{\link[=step_image_sharpen]{step_image_sharpen()}}
 }
