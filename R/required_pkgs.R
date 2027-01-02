@@ -117,3 +117,9 @@ required_pkgs.step_image_grayscale <- function(x, ...) {
 required_pkgs.step_image_contrast <- function(x, ...) {
   c("imagerecipes", "magick")
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_denoise <- function(x, ...) {
+  c("imagerecipes", "magick")
+}

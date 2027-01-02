@@ -19,6 +19,7 @@
 \alias{required_pkgs.step_image_edge_map}
 \alias{required_pkgs.step_image_grayscale}
 \alias{required_pkgs.step_image_contrast}
+\alias{required_pkgs.step_image_denoise}
 \title{S3 methods for tracking which additional packages are needed for steps.}
 \usage{
 \method{required_pkgs}{step_image_read}(x, ...)
@@ -54,6 +55,8 @@
 \method{required_pkgs}{step_image_grayscale}(x, ...)
 
 \method{required_pkgs}{step_image_contrast}(x, ...)
+
+\method{required_pkgs}{step_image_denoise}(x, ...)
 }
 \arguments{
 \item{x}{A recipe step}

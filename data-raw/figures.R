@@ -267,6 +267,31 @@ figures <- list(
       labels = c("original", vapply(variants, \(v) v$label, character(1)))
     )
   },
+  "step-image-denoise" = function() {
+    variants <- c("gaussian", "median", "bilateral")
+    photo <- figure_apply(\(rec) {
+      step_image_resize(rec, photo, width = 128, height = 128, fit = "crop")
+    })
+    px <- pixels_as_double(image_decode_one(vctrs::vec_data(photo)[[1]]))
+    noise <- withr::with_seed(1, rnorm(length(px), 0, 0.08))
+    px <- array(pmin(pmax(px + noise, 0), 1), dim = dim(px))
+    noisy <- as_image(list(array(as.raw(round(px * 255)), dim = dim(px))))
+    dat <- tibble::tibble(photo = noisy)
+    after <- lapply(variants, \(method) {
+      rec <- recipes::recipe(~photo, data = dat) |>
+        step_image_denoise(
+          photo,
+          method = method,
+          radius = 2,
+          sigma_color = 0.3
+        )
+      recipes::bake(recipes::prep(rec), new_data = NULL)$photo
+    })
+    list(
+      images = vctrs::vec_c(noisy, !!!after),
+      labels = c("noisy", paste0("method = \"", variants, "\""))
+    )
+  },
   "step-image-grayscale" = function() {
     variants <- c("rec709", "rec601", "mean")
     after <- lapply(variants, \(weights) {
