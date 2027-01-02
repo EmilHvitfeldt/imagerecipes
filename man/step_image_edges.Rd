@@ -157,6 +157,7 @@ IEEE Transactions on Pattern Analysis and Machine Intelligence, 8(6),
 }
 \seealso{
 Other image steps:
+\code{\link[=step_image_contrast]{step_image_contrast()}},
 \code{\link[=step_image_edge_map]{step_image_edge_map()}},
 \code{\link[=step_image_fft]{step_image_fft()}},
 \code{\link[=step_image_gabor]{step_image_gabor()}},

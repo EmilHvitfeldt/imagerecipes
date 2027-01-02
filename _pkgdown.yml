@@ -29,6 +29,7 @@ reference:
   - title: Tuning parameters
     contents:
       - image_bins
+      - image_contrast_method
       - image_edge_threshold
       - image_fft_params
       - image_gabor_params
@@ -45,6 +46,7 @@ reference:
     contents:
       - step_image_resize
       - step_image_grayscale
+      - step_image_contrast
       - step_image_edge_map
       - step_image_normalize
   - title: Intensity and quality features
