@@ -86,7 +86,7 @@ step_image_denoise <- function(
   skip = FALSE,
   id = rand_id("image_denoise")
 ) {
-  method <- rlang::arg_match(method)
+  method <- arg_match_tunable(method, c("gaussian", "median", "bilateral"))
   add_step(
     recipe,
     step_image_denoise_new(

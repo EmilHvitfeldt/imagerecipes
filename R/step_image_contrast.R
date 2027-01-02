@@ -104,7 +104,7 @@ step_image_contrast <- function(
   skip = FALSE,
   id = rand_id("image_contrast")
 ) {
-  method <- rlang::arg_match(method)
+  method <- arg_match_tunable(method, c("equalize", "clahe", "gamma"))
   add_step(
     recipe,
     step_image_contrast_new(
