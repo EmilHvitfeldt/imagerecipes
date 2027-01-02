@@ -12,6 +12,8 @@
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_contract.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_contrast_method.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_denoise_method.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_edge_threshold.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_data.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_example_fashion.html</loc></url>
@@ -26,10 +28,13 @@
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_hog_params.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_lbp_params.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_plot.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_radius.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/imagerecipes-package.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/index.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/required_pkgs.imagerecipes.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_contrast.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_denoise.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.html</loc></url>
@@ -45,6 +50,7 @@
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.html</loc></url>
+<url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_sharpen.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.html</loc></url>
 <url><loc>https://emilhvitfeldt.github.io/imagerecipes/reference/tunable_imagerecipes.html</loc></url>
 </urlset>

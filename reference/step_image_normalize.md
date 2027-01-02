@@ -152,6 +152,8 @@ can't be combined.
 ## See also
 
 Other image steps:
+[`step_image_contrast()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_contrast.md),
+[`step_image_denoise()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_denoise.md),
 [`step_image_edge_map()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md),
 [`step_image_edges()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edges.md),
 [`step_image_fft()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_fft.md),
@@ -166,6 +168,7 @@ Other image steps:
 [`step_image_quality()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_quality.md),
 [`step_image_read()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_read.md),
 [`step_image_resize()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_resize.md),
+[`step_image_sharpen()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_sharpen.md),
 [`step_image_summary()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_summary.md)
 
 ## Examples
@@ -184,9 +187,9 @@ tidy(prepped, number = 2)
 #> # A tibble: 3 × 6
 #>   terms method  channel  mean    sd id                   
 #>   <chr> <chr>   <chr>   <dbl> <dbl> <chr>                
-#> 1 path  channel r       0.347 0.195 image_normalize_ufP8g
-#> 2 path  channel g       0.386 0.134 image_normalize_ufP8g
-#> 3 path  channel b       0.406 0.115 image_normalize_ufP8g
+#> 1 path  channel r       0.347 0.195 image_normalize_mQjeF
+#> 2 path  channel g       0.386 0.134 image_normalize_mQjeF
+#> 3 path  channel b       0.406 0.115 image_normalize_mQjeF
 bake(prepped, new_data = NULL)$path
 #> <image[50]>
 #> norm: mean = (0.347, 0.386, 0.406), sd = (0.195, 0.134, 0.115)

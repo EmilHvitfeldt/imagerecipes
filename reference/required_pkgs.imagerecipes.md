@@ -53,6 +53,15 @@ required_pkgs(x, ...)
 
 # S3 method for class 'step_image_grayscale'
 required_pkgs(x, ...)
+
+# S3 method for class 'step_image_contrast'
+required_pkgs(x, ...)
+
+# S3 method for class 'step_image_denoise'
+required_pkgs(x, ...)
+
+# S3 method for class 'step_image_sharpen'
+required_pkgs(x, ...)
 ```
 
 ## Arguments

@@ -3,6 +3,54 @@
 ## imagerecipes (development version)
 
 - Added
+  [`step_image_contrast()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_contrast.md),
+  a transform step that changes the contrast of images with
+  `method = "equalize"` (histogram equalization, the default), `"clahe"`
+  (contrast limited adaptive histogram equalization, with `clip_limit`
+  and `tiles`) or `"gamma"` (a power law with `gamma`). Color images are
+  adjusted on their CIE Lab lightness so the hues do not shift, the
+  depth is kept, and alpha is composited onto `background`. It is
+  written in base R. Added
+  [`image_contrast_method()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contrast_method.md),
+  a `dials` parameter, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `method` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#22](https://github.com/EmilHvitfeldt/imagerecipes/issues/22)).
+
+- Added
+  [`step_image_denoise()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_denoise.md),
+  a transform step that smooths images with `method = "gaussian"` (the
+  default), `"median"` or `"bilateral"` over a window of `radius` pixels
+  on each side, with `sigma` for the distance weights and `sigma_color`
+  for the color weights of the bilateral filter. The filters are written
+  in base R, borders take the value of the nearest pixel, the depth is
+  kept, and alpha is composited onto `background`. Added
+  [`image_denoise_method()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_denoise_method.md)
+  and
+  [`image_radius()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_radius.md),
+  `dials` parameters, and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `method` and `radius` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#22](https://github.com/EmilHvitfeldt/imagerecipes/issues/22)).
+
+- Added
+  [`step_image_sharpen()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_sharpen.md),
+  a transform step that sharpens images with an unsharp mask: the
+  difference between an image and a Gaussian blur of it (standard
+  deviation `radius`) is scaled by `amount` and added back, for detail
+  of at least `threshold`. Color images are sharpened on their CIE Lab
+  lightness so there are no color fringes, the depth is kept, and alpha
+  is composited onto `background`. It uses the
+  [`image_radius()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_radius.md)
+  parameter and a
+  [`tunable()`](https://generics.r-lib.org/reference/tunable.html)
+  method so `radius` can be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html)
+  ([\#22](https://github.com/EmilHvitfeldt/imagerecipes/issues/22)).
+
+- Added
   [`step_image_edge_map()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md),
   a transform step that replaces images with their edge map, one 8-bit
   gray channel of the same size. With `method = "sobel"` the map is the

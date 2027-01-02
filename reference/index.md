@@ -42,6 +42,10 @@
 
 - [`image_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_bins.md)
   : Number of histogram bins
+- [`image_contrast_method()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_contrast_method.md)
+  : Contrast method
+- [`image_denoise_method()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_denoise_method.md)
+  : Denoise method
 - [`image_edge_threshold()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_edge_threshold.md)
   : Edge threshold parameter
 - [`image_fft_bins()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_fft_params.md)
@@ -63,6 +67,8 @@
 - [`image_lbp_points()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_lbp_params.md)
   [`image_lbp_radius()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_lbp_params.md)
   : Local binary pattern parameters
+- [`image_radius()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_radius.md)
+  : Filter radius
 - [`image_size()`](https://emilhvitfeldt.github.io/imagerecipes/reference/image_size.md)
   : Image size
 
@@ -83,6 +89,15 @@
 - [`step_image_grayscale()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_grayscale.md)
   [`tidy(`*`<step_image_grayscale>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_grayscale.md)
   : Convert images to grayscale
+- [`step_image_contrast()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_contrast.md)
+  [`tidy(`*`<step_image_contrast>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_contrast.md)
+  : Adjust the contrast of images
+- [`step_image_denoise()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_denoise.md)
+  [`tidy(`*`<step_image_denoise>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_denoise.md)
+  : Smooth and denoise images
+- [`step_image_sharpen()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_sharpen.md)
+  [`tidy(`*`<step_image_sharpen>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_sharpen.md)
+  : Sharpen images
 - [`step_image_edge_map()`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md)
   [`tidy(`*`<step_image_edge_map>`*`)`](https://emilhvitfeldt.github.io/imagerecipes/reference/step_image_edge_map.md)
   : Edge maps of images
