@@ -129,3 +129,15 @@ required_pkgs.step_image_denoise <- function(x, ...) {
 required_pkgs.step_image_sharpen <- function(x, ...) {
   c("imagerecipes", "magick")
 }
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_threshold <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
+
+#' @rdname required_pkgs.imagerecipes
+#' @export
+required_pkgs.step_image_morphology <- function(x, ...) {
+  c("imagerecipes", "magick")
+}
